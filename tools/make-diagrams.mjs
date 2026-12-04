@@ -342,14 +342,16 @@ for (const [name, diagram] of Object.entries(diagrams)) {
   const lightPath = join(root, `examples/02-html-drawio-svg/assets/${name}-light.drawio.svg`);
   const darkPath = join(root, `examples/02-html-drawio-svg/assets/${name}-dark.drawio.svg`);
   const paperPath = join(root, `examples/03-markdown/assets/${name}.drawio.svg`);
+  const paperDarkPath = join(root, `examples/03-markdown/assets/${name}-dark.drawio.svg`);
 
   if (!check) {
     writeFileSync(lightPath, `${lightSvg}\n`);
     writeFileSync(darkPath, `${darkSvg}\n`);
     writeFileSync(paperPath, `${paperSvg}\n`);
+    writeFileSync(paperDarkPath, `${darkSvg}\n`);
   }
 
-  expected.push(lightPath, darkPath, paperPath);
+  expected.push(lightPath, darkPath, paperPath, paperDarkPath);
 }
 
 if (check) {

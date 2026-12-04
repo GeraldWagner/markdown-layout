@@ -8,7 +8,7 @@
 
 Eine lokale VS-Code-Extension, die den eingebauten Markdown-Preview gezielt verfeinert und explizite Spalten im Markdown erlaubt.
 
-Die Basis bleibt der VS-Code-Default-Preview: Schrift, Größen, Zeilenabstand, Seitenhintergrund und das komplette Code-Highlighting werden **nicht** ersetzt. Die Extension legt eine dünne Feinschliff-Schicht darüber: abgerundete Ecken, ruhige Flächen und Akzentfarben für die Elemente, die tatsächlich sichtbar sind.
+Die Basis bleibt der VS-Code-Default-Preview: Größen, Zeilenabstand, Seitenhintergrund und das komplette Code-Highlighting werden **nicht** ersetzt. Dazu kommen IBM Plex Sans (lokal gebündelt), eine leichte Farbabstufung der Überschriften, abgerundete Ecken, ruhige Flächen und Akzentfarben für die Elemente, die tatsächlich sichtbar sind.
 
 Zusätzlich entstehen drei Beispiele, die denselben Inhalt in drei Formen zeigen:
 
@@ -22,8 +22,8 @@ Die Beispiele vergleichen **Inhalt, Struktur und Diagrammtreue**, nicht Pixel-Gl
 
 - Kein Marketplace-Release, kein `.vsix` in v1.
 - Kein eigenes Sidebar-Panel und keine Theme-Auswahl-UI.
-- Kein vollständiges Re-Theme des Previews. Die VS-Code-Defaults bleiben die Basis.
-- Keine gebündelten Schriften, keine eigene Typografie, kein eigener Seitenhintergrund.
+- Kein vollständiges Re-Theme des Previews. Größen, Zeilenabstand, Seitenhintergrund und Code-Highlighting bleiben die Basis.
+- Kein eigener Seitenhintergrund und keine eigene Code-Typografie. IBM Plex Sans wird lokal gebündelt; Code bleibt der VS-Code-Editor-Font.
 - Keine Spezialkomponenten (Facts-Grid, Chips, Steps, Findings, Panels) als eigene Markdown-Syntax. Im Markdown-Beispiel werden sie zu Tabellen, Listen und Zitaten.
 - Keine Editor-Unterstützung (Syntax-Highlighting, Vorschau-Snippets) für `:::`.
 - Keine PDF-/HTML-Export-Funktion.
@@ -51,9 +51,14 @@ Aus der Vorlage übernehmen wir nur die Farb-DNA, nicht das komplette Layout. Di
 
 ### 3.2 Typografie
 
-Basis ist die VS-Code-Default-Typografie des Markdown-Previews. Die Extension setzt weder `font-family` noch `font-size` noch `line-height` auf dem Body und überschreibt damit auch nicht `markdown.preview.fontFamily`, `markdown.preview.fontSize` oder `markdown.preview.lineHeight`.
-
-Einzige typografische Anpassung: `h1` und `h2` bekommen `letter-spacing: -0.01em`, damit die Überschriften etwas ruhiger wirken. Alles andere bleibt Default.
+- Fließtext: IBM Plex Sans, lokal als woff2 gebündelt (OFL). Der Nutzer kann über `markdown.preview.fontFamily` weiterhin eine eigene Schrift erzwingen.
+- Code: bleibt der VS-Code-Editor-Font (`--vscode-editor-font-family`), damit das Syntax-Highlighting unverändert bleibt.
+- Größen und Zeilenabstand: weiterhin die VS-Code-Settings (`--markdown-font-size`, `--markdown-line-height`).
+- Überschriften-Hierarchie über Farbe statt über zusätzliche Größen:
+  - H1: fast schwarzes Ink, 2px Unterstrich in `--md-accent-soft`
+  - H2: Akzentfarbe, 1px Unterstrich in `--md-accent-soft`
+  - H3: gedämpftes Blaugrau
+  - H4–H6: `--md-muted`
 
 ### 3.3 Light/Dark
 
@@ -76,8 +81,15 @@ extension/
 ├── extension.js
 ├── lib/columns.js
 ├── media/
+│   ├── fonts.css
 │   ├── design.css
-│   └── columns.css
+│   ├── columns.css
+│   ├── preview.js
+│   └── fonts/
+│       ├── ibm-plex-sans.woff2
+│       ├── ibm-plex-mono-400.woff2
+│       ├── ibm-plex-mono-500.woff2
+│       └── LICENSE.txt
 ├── test/columns.test.js
 └── scripts/install-local.mjs
 ```
@@ -96,8 +108,12 @@ extension/
   "main": "./extension.js",
   "contributes": {
     "markdown.previewStyles": [
+      "./media/fonts.css",
       "./media/design.css",
       "./media/columns.css"
+    ],
+    "markdown.previewScripts": [
+      "./media/preview.js"
     ],
     "markdown.markdownItPlugins": true
   },
@@ -105,12 +121,12 @@ extension/
     "markdown-it": "^14.0.0"
   },
   "scripts": {
-    "test": "node --test test/"
+    "test": "node --test test/*.test.js"
   }
 }
 ```
 
-`markdown.markdownItPlugins: true` aktiviert die Extension lazy beim ersten Preview. `markdown.previewStyles` wird nach den eingebauten Styles und vor `markdown.styles` geladen.
+`markdown.markdownItPlugins: true` aktiviert die Extension lazy beim ersten Preview. `markdown.previewStyles` wird nach den eingebauten Styles und vor `markdown.styles` geladen. `markdown.previewScripts` tauscht `.drawio.svg`-Bilder im Dark Mode gegen `*-dark.drawio.svg`, sofern vorhanden.
 
 ### 4.3 Einstiegspunkt
 
@@ -182,59 +198,67 @@ Die Extension definiert nur Tokens, die sie tatsächlich braucht, auf den Theme-
 
 ```css
 body.vscode-light {
+  --md-ink: #16202c;
+  --md-body: #24313f;
   --md-surface: #ffffff;
+  --md-tint: #f7f9fc;
   --md-muted: #586474;
   --md-line: #ccd3dc;
   --md-accent: #1d5ea8;
   --md-accent-soft: #e2ebf7;
+  --md-h1: #0f1b26;
+  --md-h2: #1d5ea8;
+  --md-h3: #35506b;
+  --md-h4: #586474;
 }
 
 body.vscode-dark {
+  --md-ink: #e3e8ef;
+  --md-body: #d7dee7;
   --md-surface: #19202a;
+  --md-tint: #141b24;
   --md-muted: #98a4b3;
   --md-line: #2e3845;
   --md-accent: #72a9ea;
   --md-accent-soft: #1b2a3d;
+  --md-h1: #f2f5f9;
+  --md-h2: #8bbcf0;
+  --md-h3: #b7cde6;
+  --md-h4: #98a4b3;
 }
 ```
 
-`body.vscode-high-contrast` und `body.vscode-high-contrast-light` mappen dieselben Tokens auf `--vscode-*`-Variablen, damit hoher Kontrast erhalten bleibt:
-
-```css
-body.vscode-high-contrast,
-body.vscode-high-contrast-light {
-  --md-surface: var(--vscode-editor-background);
-  --md-muted: var(--vscode-descriptionForeground);
-  --md-line: var(--vscode-contrastBorder, var(--vscode-editor-foreground));
-  --md-accent: var(--vscode-textLink-foreground);
-  --md-accent-soft: var(--vscode-editor-background);
-}
-```
+`body.vscode-high-contrast` und `body.vscode-high-contrast-light` mappen dieselben Tokens auf `--vscode-*`-Variablen, damit hoher Kontrast erhalten bleibt.
 
 ### 5.2 Grundregel
 
-**Nicht anfassen:** Body-Hintergrund, `font-family`, `font-size`, `line-height`, Code-Hintergrund, Code-Textfarben, Highlight.js-Tokenfarben, Copy-Button.
+**Nicht anfassen:** Body-Hintergrund, `font-size`, `line-height`, Code-Hintergrund, Code-Textfarben, Highlight.js-Tokenfarben, Copy-Button.
 
-**Anfassen:** `border-radius`, `border-color`, Flächen von Karten, Akzentfarbe von Links und Zitatkanten, Abstände innerhalb der Karten.
+**Anfassen:** `font-family` (IBM Plex Sans mit VS-Code-Fallback), Überschriftenfarben, `border-radius`, `border-color`, Flächen von Karten, Akzentfarbe von Links und Zitatkanten, Abstände innerhalb der Karten.
 
 ### 5.3 Element-Mapping
 
 | Element | Änderung |
 |---|---|
-| `h1`, `h2` | `letter-spacing: -0.01em` |
+| Body | `font-family: var(--markdown-font-family, "IBM Plex Sans", …)`, `color: var(--md-body)` |
+| `h1` | `color: var(--md-h1)`, 2px Unterstrich in `--md-accent-soft`, `padding-bottom: .2em` |
+| `h2` | `color: var(--md-h2)`, 1px Unterstrich in `--md-accent-soft` |
+| `h3` | `color: var(--md-h3)` |
+| `h4`–`h6` | `color: var(--md-h4)` |
 | `a` | `color: var(--md-accent)` |
 | `code` inline | `background: var(--md-accent-soft)`, `padding: 1px 5px`, `border-radius: 4px` |
-| `pre` | `border: 1px solid var(--md-line)`, `border-radius: 10px`, `padding: 14px 16px`; Hintergrund und Textfarben bleiben Default |
+| `pre` | `border-color: var(--md-line)`, `border-radius: 10px`, `overflow: hidden`; Hintergrund und Textfarben bleiben Default |
 | `pre code` | kein eigener Hintergrund, kein zusätzliches Padding |
-| `blockquote` | `background: var(--md-surface)`, `border: 1px solid var(--md-line)`, `border-left: 3px solid var(--md-accent)`, `border-radius: 8px`, `padding: 12px 16px` |
-| `table` | `border-collapse: separate; border-spacing: 0`, `border: 1px solid var(--md-line)`, `border-radius: 8px`; Kopfzellen mit `--md-surface`; erste/letzte Zelle der Kopf- und Schlusszeile passend abgerundet |
+| `blockquote` | `background: var(--md-tint)`, `border: 1px solid var(--md-line)`, `border-left: 3px solid var(--md-accent)`, `border-radius: 8px`, `padding: 12px 16px` |
+| `table` | `border: 1px solid var(--md-line)`, `border-collapse: collapse`, `clip-path: inset(0 round 8px)` |
+| `thead th` | `background: var(--md-tint)`, `color: var(--md-h3)`, `font-weight: 600` |
 | `hr` | `border-color: var(--md-line)` |
 | `img` | `border-radius: 8px` |
 | `kbd` | `border-radius: 4px`, `border: 1px solid var(--md-line)` |
-| `details` | `background: var(--md-surface)`, `border: 1px solid var(--md-line)`, `border-radius: 8px`, `padding: 8px 12px` |
+| `details` | `background: var(--md-tint)`, `border: 1px solid var(--md-line)`, `border-radius: 8px`, `padding: 8px 12px` |
 | `mark` | `background: var(--md-accent-soft)`, `color: inherit` |
 
-Für die abgerundeten Tabellenecken werden gezielt die vier Eckzellen gerundet, weil `border-radius` auf `table` mit `border-collapse: collapse` nicht zuverlässig greift. Deshalb `border-collapse: separate` plus `border-spacing: 0`; die Zellrahmen werden so gesetzt, dass keine doppelten Linien entstehen.
+Die abgerundeten Tabellenecken entstehen über `clip-path: inset(0 round 8px)`. Das funktioniert auch mit `border-collapse: collapse` und erhält die kompakten Zellrahmen.
 
 ### 5.4 Spalten-CSS
 
@@ -304,7 +328,7 @@ Kein HTML, keine Inline-SVGs, keine `<picture>`-Elemente. Die Spezialkomponenten
 | Zwei-Spalten-Blöcke | `::: columns` + `::: column` |
 | Diagramme | `![…](assets/….drawio.svg)` |
 
-Weil `<img>`-SVGs die Theme-Variablen nicht erben, sind die Diagramme hier mit einem hellen Figuren-Hintergrund gebacken und funktionieren in beiden Themes als „Abbildung auf Papier". Die Extension gibt Bildern nur abgerundete Ecken, keinen eigenen Rahmen.
+Weil `<img>`-SVGs die Theme-Variablen nicht erben, liegt neben jedem Diagramm eine `*-dark.drawio.svg`. Das Markdown referenziert nur die helle Datei; `media/preview.js` tauscht im Dark Mode auf die dunkle Variante und fällt bei fehlender Datei auf die helle zurück. Die Extension gibt Bildern nur abgerundete Ecken, keinen eigenen Rahmen.
 
 ## 7. draw.io-SVG-Erzeugung
 
@@ -312,7 +336,7 @@ Weil `<img>`-SVGs die Theme-Variablen nicht erben, sind die Diagramme hier mit e
 
 - `examples/01-original-html/diagrams/*.svg` — eigenständige SVGs, die inline eingebettet werden
 - `examples/02-html-drawio-svg/assets/*-light.drawio.svg` und `*-dark.drawio.svg`
-- `examples/03-markdown/assets/*.drawio.svg`
+- `examples/03-markdown/assets/*.drawio.svg` und `*-dark.drawio.svg`
 
 Jede `.drawio.svg` besteht aus:
 
@@ -388,6 +412,16 @@ Das Repo wird in `markdown-layout/` initialisiert. `.gitignore` enthält `node_m
 ## 11. Annahmen
 
 - `::: columns` gilt als „Markdown" im Sinne der Vorgabe „nur Markdown und drawio.svg". Verboten sind rohe HTML-Blöcke und Inline-SVGs. Falls `:::` ebenfalls ausgeschlossen sein soll, kann das Markdown-Beispiel die Spalten nicht zeigen.
-- Referenzierte SVGs erben keine Theme-Variablen. Deshalb bekommen die Markdown-Diagramme einen gebackenen hellen Figuren-Hintergrund. Ein späterer Preview-Script könnte stattdessen Light/Dark-Paare automatisch tauschen; das ist nicht Teil von v1.
+- Referenzierte SVGs erben keine Theme-Variablen. Deshalb bekommen die Markdown-Diagramme eine helle und eine dunkle `.drawio.svg`-Variante; `media/preview.js` tauscht sie zur Laufzeit. Das Markdown selbst bleibt bei einer Referenz.
 - Die Extension fügt kein Sidebar-Panel hinzu. Sie erscheint in der Extensions-Liste und verändert den Markdown-Preview.
 - Die HTML-Beispiele bleiben der volle Referenz-Look (IBM Plex, eigene Flächen, 1120px Breite). Die Extension selbst ist bewusst default-nah. Der Vergleich zeigt die Lücke zwischen Referenz-HTML und realistischem Markdown.
+
+## 12. Design-Varianten
+
+Unter `examples/03-markdown/variants/compare.html` liegen drei Richtungen als Live-Iframes, jeweils Light und Dark:
+
+- **A — Editorial Blue:** H1 fast schwarz, H2 blau, H3 blaugrau. Der Default und die nächste Variante zur Referenz.
+- **B — Warm Terracotta:** wärmerer Akzent, cremige Flächen, H2 in Terrakotta.
+- **C — Cool Teal:** kühler Teal-Akzent, frische Flächen, H2 in Petrol.
+
+Die Varianten sind reine Token-Overrides. Wer eine andere Richtung will, kopiert den Block aus `tools/render-variants.mjs` in ein eigenes `markdown.styles` oder ändert die Tokens in `media/design.css`.

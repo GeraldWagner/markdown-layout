@@ -14,10 +14,14 @@
   "main": "./extension.js",
   "contributes": {
     "markdown.previewStyles": [
+      "./media/fonts.css",
       "./media/design.css",
       "./media/columns.css"
     ],
-    "markdown.markdownItPlugins": true
+    "markdown.markdownItPlugins": true,
+    "markdown.previewScripts": [
+      "./media/preview.js"
+    ]
   },
   "devDependencies": {
     "markdown-it": "^14.0.0"

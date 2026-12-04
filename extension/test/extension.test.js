@@ -12,3 +12,15 @@ test('activate exposes extendMarkdownIt', () => {
   assert.equal(typeof plugin.extendMarkdownIt, 'function');
   assert.equal(plugin.extendMarkdownIt(md), md);
 });
+
+test('manifest contributes styles and the preview script', () => {
+  const pkg = require('../package.json');
+
+  assert.deepEqual(pkg.contributes['markdown.previewStyles'], [
+    './media/fonts.css',
+    './media/design.css',
+    './media/columns.css',
+  ]);
+  assert.deepEqual(pkg.contributes['markdown.previewScripts'], ['./media/preview.js']);
+  assert.equal(pkg.contributes['markdown.markdownItPlugins'], true);
+});

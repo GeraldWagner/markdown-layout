@@ -1,34 +1,77 @@
 /* Markdown Layout & Design — Feinschliff über den VS-Code-Defaults.
-   Bewusst kein Body-Hintergrund, keine Schrift, keine Code-Farben. */
+   Defaults bleiben die Basis; dazu kommen IBM Plex, eine leichte
+   Farbabstufung der Überschriften und ruhige Flächen. */
 
 body.vscode-light {
+  --md-ink: #16202c;
+  --md-body: #24313f;
   --md-surface: #ffffff;
+  --md-tint: #f7f9fc;
   --md-muted: #586474;
   --md-line: #ccd3dc;
   --md-accent: #1d5ea8;
   --md-accent-soft: #e2ebf7;
+  --md-h1: #0f1b26;
+  --md-h2: #1d5ea8;
+  --md-h3: #35506b;
+  --md-h4: #586474;
 }
 
 body.vscode-dark {
+  --md-ink: #e3e8ef;
+  --md-body: #d7dee7;
   --md-surface: #19202a;
+  --md-tint: #141b24;
   --md-muted: #98a4b3;
   --md-line: #2e3845;
   --md-accent: #72a9ea;
   --md-accent-soft: #1b2a3d;
+  --md-h1: #f2f5f9;
+  --md-h2: #8bbcf0;
+  --md-h3: #b7cde6;
+  --md-h4: #98a4b3;
 }
 
 body.vscode-high-contrast,
 body.vscode-high-contrast-light {
+  --md-ink: var(--vscode-editor-foreground);
+  --md-body: var(--vscode-editor-foreground);
   --md-surface: var(--vscode-editor-background);
+  --md-tint: var(--vscode-editor-background);
   --md-muted: var(--vscode-descriptionForeground);
   --md-line: var(--vscode-contrastBorder, var(--vscode-editor-foreground));
   --md-accent: var(--vscode-textLink-foreground);
   --md-accent-soft: var(--vscode-editor-background);
+  --md-h1: var(--vscode-editor-foreground);
+  --md-h2: var(--vscode-textLink-foreground);
+  --md-h3: var(--vscode-editor-foreground);
+  --md-h4: var(--vscode-descriptionForeground);
 }
 
-.vscode-body h1,
+.vscode-body {
+  font-family: var(--markdown-font-family, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
+  color: var(--md-body);
+}
+
+.vscode-body h1 {
+  color: var(--md-h1);
+  border-bottom: 2px solid var(--md-accent-soft);
+  padding-bottom: 0.2em;
+}
+
 .vscode-body h2 {
-  letter-spacing: -0.01em;
+  color: var(--md-h2);
+  border-bottom: 1px solid var(--md-accent-soft);
+}
+
+.vscode-body h3 {
+  color: var(--md-h3);
+}
+
+.vscode-body h4,
+.vscode-body h5,
+.vscode-body h6 {
+  color: var(--md-h4);
 }
 
 .vscode-body a {
@@ -58,11 +101,12 @@ body.vscode-high-contrast-light {
 }
 
 .vscode-body blockquote {
-  background: var(--md-surface);
+  background: var(--md-tint);
   border: 1px solid var(--md-line);
   border-left: 3px solid var(--md-accent);
   border-radius: 8px;
   padding: 12px 16px;
+  color: var(--md-body);
 }
 
 .vscode-body table {
@@ -77,7 +121,9 @@ body.vscode-high-contrast-light {
 }
 
 .vscode-body thead th {
-  background: var(--md-surface);
+  background: var(--md-tint);
+  color: var(--md-h3);
+  font-weight: 600;
 }
 
 .vscode-body hr {
@@ -94,7 +140,7 @@ body.vscode-high-contrast-light {
 }
 
 .vscode-body details {
-  background: var(--md-surface);
+  background: var(--md-tint);
   border: 1px solid var(--md-line);
   border-radius: 8px;
   padding: 8px 12px;
