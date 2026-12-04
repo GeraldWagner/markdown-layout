@@ -201,8 +201,8 @@ body.vscode-light {
   --md-ink: #0f1f1f;
   --md-body: #1f2d2d;
   --md-surface: #fdfffe;
-  --md-tint: #f4faf9;
-  --md-cell-bg: #f8fcfb;
+  --md-tint: #e9f4f3;
+  --md-cell-bg: #fbfdfc;
   --md-muted: #5c7474;
   --md-line: #cfe0df;
   --md-accent: #1f6b6b;
@@ -219,8 +219,8 @@ body.vscode-dark {
   --md-ink: #eef6f5;
   --md-body: #d7e6e5;
   --md-surface: #142020;
-  --md-tint: #0f1a1a;
-  --md-cell-bg: #101b1a;
+  --md-tint: #1b2d2b;
+  --md-cell-bg: #131c1b;
   --md-muted: #8fa9a8;
   --md-line: #263a39;
   --md-accent: #6fc9c9;
