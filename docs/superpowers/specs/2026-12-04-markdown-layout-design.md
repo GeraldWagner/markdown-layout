@@ -35,19 +35,21 @@ Quelle: `Agent Hub Zielbild - LangChain-Basis.html`.
 
 Aus der Vorlage übernehmen wir nur die Farb-DNA, nicht das komplette Layout. Die Vorlage dient als Referenz für die HTML-Beispiele; die Extension selbst bleibt default-nah.
 
-### 3.1 Farbtokens
+### 3.1 Referenzpalette
 
-| Token | Light | Dark | Verwendung in der Extension |
+| Token | Light | Dark | Verwendung |
 |---|---|---|---|
-| `surface` | `#ffffff` | `#19202a` | Flächen von Zitaten, Tabellen-Kopf, `details` |
-| `muted` | `#586474` | `#98a4b3` | Sekundärtext in Zitaten |
-| `line` | `#ccd3dc` | `#2e3845` | Rahmen und Trennlinien |
-| `accent` | `#1d5ea8` | `#72a9ea` | Links, linke Kante von Zitaten |
-| `accent-soft` | `#e2ebf7` | `#1b2a3d` | Inline-Code |
+| `surface` | `#ffffff` | `#19202a` | Flächen in den HTML-Beispielen |
+| `muted` | `#586474` | `#98a4b3` | Sekundärtext in den HTML-Beispielen |
+| `line` | `#ccd3dc` | `#2e3845` | Rahmen und Trennlinien in den HTML-Beispielen |
+| `accent` | `#1d5ea8` | `#72a9ea` | Links und Akzente in den HTML-Beispielen |
+| `accent-soft` | `#e2ebf7` | `#1b2a3d` | Inline-Code in den HTML-Beispielen |
 | `bg` | `#f3f5f8` | `#11151b` | Nur in den HTML-Beispielen |
 | `ext` | `#2f7552` | `#6fc499` | Nur in den HTML-Beispielen |
 | `dormant` | `#9a5b12` | `#e2a55c` | Nur in den HTML-Beispielen |
 | `cms` | `#6b4aa0` | `#b79be6` | Nur in den HTML-Beispielen |
+
+Das ist die Palette der Vorlage und der HTML-Beispiele. Der Extension-Default ist **Cool Teal**; die tatsächlichen Tokens stehen in Abschnitt 5.1.
 
 ### 3.2 Typografie
 
@@ -57,7 +59,7 @@ Aus der Vorlage übernehmen wir nur die Farb-DNA, nicht das komplette Layout. Di
 - Überschriften-Hierarchie über Farbe statt über zusätzliche Größen:
   - H1: fast schwarzes Ink, 2px Unterstrich in `--md-accent-soft`
   - H2: Akzentfarbe, 1px Unterstrich in `--md-accent-soft`
-  - H3: gedämpftes Blaugrau
+  - H3: gedämpftes Türkisgrau
   - H4–H6: `--md-muted`
 
 ### 3.3 Light/Dark
