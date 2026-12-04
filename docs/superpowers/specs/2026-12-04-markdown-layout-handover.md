@@ -2,8 +2,8 @@
 
 **Datum:** 2026-12-04
 **Repo:** `/Users/g-rald/Development/playground/markdown-layout`
-**Aktueller Quellstand:** `0.2.0` (Arbeitsbaum, teilweise uncommitted)
-**Installiert:** `local.markdown-layout@0.2.0` als VSIX + alter Symlink `local.markdown-layout` (0.1.0)
+**Aktueller Quellstand:** `0.3.1` (committed)
+**Installiert:** `local.markdown-layout@0.3.1` als VSIX + alter Symlink `local.markdown-layout` (0.1.0)
 **Letzter Commit:** `f81b0e6 feat: apply reference design DNA and fix preview image swap`
 
 ## 1. Worum es geht
@@ -100,8 +100,8 @@ docs/superpowers/
 1. Symlink `~/.vscode/extensions/local.markdown-layout` → Quelle. Schnell für Entwicklung, aber VS Code cached Manifest/README und lädt Änderungen nicht automatisch.
 2. Extension-Seite zeigte **Version 0.1.0, `Source: VSIX`, alte README** → der Extension Host war stale.
 3. „Restart Extension Host" scheiterte mehrfach am Bestätigungsdialog („Restart Anyway").
-4. VSIX **0.2.0** gebaut (`vsce package --no-dependencies`) und installiert. `code --list-extensions` zeigt `local.markdown-layout@0.2.0`.
-5. Ein **neues Fenster** (`code -n`) lädt 0.2.0; das **alte Fenster** läuft weiter mit 0.1.0. Der Nutzer schaute ins alte Fenster → Headline-Farben fehlten.
+4. VSIX **0.2.0** gebaut; nach den Fixes **0.3.1** gebaut und installiert. `code --list-extensions` zeigt `local.markdown-layout@0.3.1`.
+5. Ein **neues Fenster** (`code -n`) lädt die höchste installierte Version (0.3.1); das **alte Fenster** läuft weiter mit 0.1.0. Der Nutzer schaute ins alte Fenster → Headline-Farben fehlten.
 6. Der **Extension Development Host** (`code --extensionDevelopmentPath=...`) lädt immer den Quellstand und zeigt das aktuelle Design inkl. blauer H2.
 
 ## 5. Wie getestet wurde
@@ -307,10 +307,70 @@ tools/snapshot-vscode.sh /tmp/vscode.png
 
 # VSIX
 cd extension
-npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.3.0.vsix
-code --install-extension ../markdown-layout-0.3.0.vsix --force
+npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.3.1.vsix
+code --install-extension ../markdown-layout-0.3.1.vsix --force
 ```
 
 ## 12. Fazit
 
-Die Architektur ist richtig und getestet; das Design ist in `compare.html` und im Dev Host sichtbar. Die verbleibenden Probleme sind **Installations-/Fenster-Zustand**, **Tabellen-Ecken** und **unvollständige Responsive-QA** — nicht die Grundidee. Der nächste sinnvolle Schritt ist der Table-Card-Fix plus ein sauberer 0.3.0-VSIX-Rollout mit einem einzigen klaren Fenster.
+Die Architektur ist richtig und getestet; das Design ist in `compare.html` und im Dev Host sichtbar. Der Table-Card-Fix ist umgesetzt; 0.3.1 ist installiert und der echte Verifier zeigt 23/23 in Light und Dark. Offen bleibt nur der saubere Fenster-Rollout (Reload/neues Fenster).
+
+## 13. Nachtrag 2026-12-04 — echte Ursache gefunden
+
+Die leere bzw. „falsche“ Preview war **nicht nur** ein stale Extension-Host. Zwei echte Bugs im Quellstand:
+
+### 13.1 Eingefrorene Webview durch MutationObserver
+
+`media/preview.js` beobachtete `childList`, `subtree` und `class` gemeinsam. `wrapFigures()` rief bei jedem Update `paragraph.classList.add('md-figure')` auf — auch wenn die Klasse schon gesetzt war. Die dadurch ausgelöste Mutation startete `update()` erneut; die Webview lief in eine Endlosschleife und fror ein. Ergebnis: weißes, leeres Preview, obwohl Extension und CSS geladen waren.
+
+Beweis:
+
+```bash
+# mit dem alten preview.js: Chrome rendert nicht, Prozess läuft in den Timeout
+# ohne <script>: rendert sofort
+node tools/verify-preview.mjs --theme=light
+```
+
+Fix:
+
+- `wrapFigures()` schreibt die Klasse nur, wenn sie fehlt.
+- Zwei getrennte Observer: `childList`/`subtree` für Inhalt, `attributeFilter: ['class']` nur auf `<body>` für Theme-Wechsel.
+- Updates werden über `requestAnimationFrame` gebündelt.
+- Regressionstest in `extension/test/assets.test.js`.
+
+### 13.2 Serif und 16px kamen im echten Preview nie an
+
+VS Code setzt `--markdown-font-family` und `--markdown-font-size` immer inline. `font-family: var(--markdown-font-family, "IBM Plex Serif", …)` fiel daher **nie** auf IBM Plex Serif zurück; der echte Preview zeigte System-Sans und 14px. `compare.html` zeigte dagegen Serif, weil dort die Variable fehlt.
+
+Fix: eigene Tokens `--md-body-font` und `--md-body-size` in `design.css`. Damit stimmen `compare.html` und der echte Preview wieder überein. Override über `markdown.styles` ist dokumentiert.
+
+### 13.3 Tabellenkarte
+
+Der geplante Wrapper-Fix ist umgesetzt: `.md-table-wrap` besitzt Rahmen, 12px Radius, Surface und `overflow-x: auto`; die Tabelle zeichnet nur innere Linien. Keine gerundeten Eckzellen mehr.
+
+### 13.4 Echte Verifikation statt Screenshot-Raten
+
+Neu: `tools/verify-preview.mjs` plus `tools/preview-harness/`. Der Verifier
+
+- startet **genau eine** VS-Code-Testinstanz mit Wegwerf-Profil,
+- öffnet `examples/03-markdown/index.md` über die Harness-Extension,
+- verbindet sich per DevTools-Protokoll mit der echten Webview,
+- liest berechnete Styles (Fonts, Farben, Tabellenkarte, Grid, Bild-Swap),
+- prüft 900px/640px zusätzlich auf Stacking und Tabellen-Scroll,
+- schreibt Screenshots/Report nach `/tmp/ml-preview/real/`,
+- schließt die Testinstanz und entfernt das Profil.
+
+Ergebnis Dev-Stand:
+
+- Light: **23/23** Checks grün
+- Dark: **23/23** Checks grün
+- `npm test`: **19/19** grün
+- Screenshots: `preview-light.png`, `preview-dark.png`, `preview-*-900.png`, `preview-*-640.png`
+
+Wichtig: Immer nur **eine** Testinstanz parallel. Der Verifier killt am Ende alle Prozesse, die an seinem Wegwerf-Profil hängen.
+
+### 13.5 Offene Punkte nach dem Nachtrag
+
+- VSIX 0.3.0 bauen und in der echten Installation prüfen.
+- Entscheidung dokumentieren: Das Design überschreibt bewusst `markdown.preview.fontFamily`/`fontSize`; Override läuft über `--md-body-font`/`--md-body-size`.
+- `render-sections.mjs` bleibt langsam (ein Chrome-Start pro Screenshot); für die Abnahme reicht der neue Verifier.

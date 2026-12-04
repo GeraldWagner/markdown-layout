@@ -17,7 +17,7 @@
   margin-bottom: 0;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   .md-columns {
     grid-template-columns: 1fr !important;
   }

@@ -53,10 +53,10 @@ Das ist die Palette der Vorlage, der HTML-Beispiele und der Extension-Default. D
 
 ### 3.2 Typografie
 
-- Fließtext: IBM Plex Serif, lokal als woff2 gebündelt (OFL), 16px/1.65. Der Nutzer kann über `markdown.preview.fontFamily` weiterhin eine eigene Schrift erzwingen.
+- Fließtext: IBM Plex Serif, lokal als woff2 gebündelt (OFL), 16px/1.65. VS Code setzt `--markdown-font-family` und `--markdown-font-size` immer inline; deshalb verwendet die Extension eigene Tokens `--md-body-font` und `--md-body-size`. Ein eigenes `markdown.styles` kann diese Tokens überschreiben.
 - Headlines und Tabellenköpfe: IBM Plex Sans.
 - Code: bleibt der VS-Code-Editor-Font (`--vscode-editor-font-family`), Highlight.js bleibt Default.
-- Größen: H1 `clamp(28px, 4vw, 40px)`, H2 23px, H3 16px; Fließtext `max-width: 72ch`. Der Nutzer kann die Größe über `markdown.preview.fontSize` überschreiben; wir setzen nur den Fallback.
+- Größen: H1 `clamp(28px, 4vw, 40px)`, H2 23px, H3 16px; Fließtext `max-width: 72ch`.
 - Überschriften-Hierarchie:
   - H1: Ink, 1px Unterstrich in `--md-line`
   - H2: Referenz-Blau, 1px Unterstrich in `--md-accent-soft`
@@ -264,8 +264,9 @@ body.vscode-dark {
 | `pre` | `background: var(--md-code-bg)`, `border: 1px solid var(--md-code-border)`, `border-radius: 6px`, `overflow: hidden`; Textfarben und Highlight.js bleiben Default |
 | `pre code` | kein eigener Hintergrund, kein zusätzliches Padding |
 | `blockquote` | `background: var(--md-surface)`, `border: 1px solid var(--md-line)`, `border-left: 3px solid var(--md-accent)`, `border-radius: 6px`, `padding: 12px 16px` |
-| `table` | `background: var(--md-surface)`, `border-collapse: separate; border-spacing: 0`; Rahmen aus Zellrändern |
-| `thead th` | `background: var(--md-table-head-bg)`, `color: var(--md-muted)`, `font-family: "IBM Plex Sans", …`, 12px, uppercase, `letter-spacing: .06em`, `font-weight: 600` |
+| `.md-table-wrap` | eine Card: `border: 1px solid var(--md-line)`, `border-radius: var(--md-radius-card)`, `background: var(--md-surface)`, `overflow-x: auto` |
+| `table` | `border-collapse: separate; border-spacing: 0`, transparent; nur innere Trennlinien, keine Außenkanten |
+| `thead th` | `background: var(--md-table-head-bg)`, `color: var(--md-h3)`, `font-family: "IBM Plex Sans", …`, 13px, Sentence Case, `font-weight: 600` |
 | `tbody td` | `background: var(--md-surface)` |
 | `hr` | `border-color: var(--md-line)` |
 | `img` | `border-radius: 6px` |
@@ -273,7 +274,7 @@ body.vscode-dark {
 | `details` | `background: var(--md-surface)`, `border: 1px solid var(--md-line)`, `border-radius: 6px`, `padding: 8px 12px` |
 | `mark` | `background: var(--md-accent-soft)`, `color: inherit` |
 
-Die Tabellenecken werden über `border-radius` auf der ersten und letzten Kopfzelle sowie der ersten und letzten Zelle der Schlusszeile gerundet. Der Rahmen bleibt sichtbar, weil er aus den Zellrändern besteht und nicht per `clip-path` weggeschnitten wird.
+Der Wrapper `.md-table-wrap` besitzt Rahmen, Radius und Scroll-Container. Die Tabelle selbst zeichnet nur vertikale und horizontale Trennlinien zwischen den Zellen; Außenkanten und gerundete Eckzellen entfallen. `media/preview.js` legt den Wrapper um jede Tabelle.
 
 ### 5.4 Spalten-CSS
 
@@ -380,7 +381,14 @@ Das Skript ist deterministisch: gleiche Eingabe erzeugt byte-gleiche Ausgabe. Ei
 10. Der Renderer verwendet `self.renderToken` und verwirft von markdown-it gesetzte Attribute nicht.
 11. Ein `:::` innerhalb eines Code-Fence schließt den Container nicht vorzeitig.
 
-Der Test prüft keine VS-Code-Interna. Dafür gibt es die manuelle Abnahme in Abschnitt 10.
+Der Test prüft keine VS-Code-Interna. Dafür gibt es `tools/verify-preview.mjs`: Es startet genau eine VS-Code-Testinstanz mit Wegwerf-Profil, öffnet den echten Preview, liest die berechneten Styles aus der Webview und prüft Light/Dark, Fonts, Tabellenkarte, Spalten und schmale Breiten. Screenshots und Report landen unter `/tmp/ml-preview/real/`.
+
+```bash
+cd extension
+npm test
+npm run verify:preview -- --theme=light
+npm run verify:preview -- --theme=dark
+```
 
 ## 9. Verteilung und Entwicklung
 

@@ -18,7 +18,7 @@ body.vscode-light {
   --md-code-bg: #ffffff;
   --md-code-border: #ccd3dc;
   --md-inline-code-bg: color-mix(in srgb, var(--md-accent) 10%, transparent);
-  --md-table-head-bg: #f3f5f8;
+  --md-table-head-bg: color-mix(in srgb, var(--md-surface) 88%, var(--md-accent) 12%);
 }
 
 body.vscode-dark {
@@ -37,7 +37,7 @@ body.vscode-dark {
   --md-code-bg: color-mix(in srgb, #1e1e1e 86%, white 14%);
   --md-code-border: color-mix(in srgb, #d4d4d4 18%, transparent);
   --md-inline-code-bg: color-mix(in srgb, #d4d4d4 10%, transparent);
-  --md-table-head-bg: #1e1e1e;
+  --md-table-head-bg: color-mix(in srgb, var(--md-surface) 78%, var(--md-accent) 22%);
 }
 
 body.vscode-high-contrast,
@@ -60,20 +60,50 @@ body.vscode-high-contrast-light {
   --md-table-head-bg: var(--vscode-editor-background);
 }
 
+html,
+body.vscode-body {
+  margin: 0;
+  padding: 0;
+}
+
 .vscode-body {
   --md-radius-card: 12px;
   --md-radius-small: 5px;
+  /* VS Code always defines --markdown-font-family/--markdown-font-size inline.
+     Using those variables as the first choice silently replaced the Plex
+     serif with the editor UI font and 14px. The design owns its typography;
+     override these two tokens in markdown.styles if you want your own. */
+  --md-body-font: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --md-body-size: 16px;
+  /* Dark fallback so the preview survives a missing vscode-dark class. */
+  --md-bg: #1e1e1e;
+  --md-surface: color-mix(in srgb, #1e1e1e 86%, white 14%);
+  --md-ink: #d4d4d4;
+  --md-body: #d4d4d4;
+  --md-muted: #9d9d9d;
+  --md-line: color-mix(in srgb, #d4d4d4 22%, transparent);
+  --md-accent: #72a9ea;
+  --md-accent-soft: color-mix(in srgb, #72a9ea 16%, transparent);
+  --md-h1: #d4d4d4;
+  --md-h2: #72a9ea;
+  --md-h3: #a9c3e0;
+  --md-h4: #9d9d9d;
+  --md-code-bg: color-mix(in srgb, #1e1e1e 86%, white 14%);
+  --md-code-border: color-mix(in srgb, #d4d4d4 18%, transparent);
+  --md-inline-code-bg: color-mix(in srgb, #d4d4d4 10%, transparent);
+  --md-table-head-bg: color-mix(in srgb, var(--md-surface) 78%, var(--md-accent) 22%);
   min-height: 100vh;
   padding-top: 0;
   background: var(--md-bg);
   color: var(--md-body);
-  font-family: var(--markdown-font-family, "IBM Plex Serif", Georgia, "Times New Roman", serif);
-  font-size: var(--markdown-font-size, 16px);
+  font-family: var(--md-body-font);
+  font-size: var(--md-body-size);
   line-height: 1.65;
 }
 
 .markdown-body {
-  max-width: 860px;
+  box-sizing: border-box;
+  max-width: 720px;
   margin: 0 auto;
   padding: 40px clamp(16px, 4vw, 40px) 72px;
 }
@@ -87,40 +117,41 @@ body.vscode-high-contrast-light {
   font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
 }
 
-.vscode-body h1 {
+body.vscode-body h1 {
   font-size: clamp(28px, 4vw, 40px);
   line-height: 1.2;
   letter-spacing: -0.01em;
   text-wrap: balance;
-  color: var(--md-h1);
-  border-bottom: none;
-  padding-bottom: 0;
+  color: var(--md-h1) !important;
+  border-bottom: 1px solid var(--md-line) !important;
+  padding-bottom: 0.2em;
 }
 
-.vscode-body h2 {
+body.vscode-body h2 {
   font-size: 23px;
   line-height: 1.3;
   text-wrap: balance;
-  color: var(--md-h2);
-  border-bottom: none;
-  padding-bottom: 0;
+  color: var(--md-h2) !important;
+  border-bottom: 1px solid var(--md-accent-soft) !important;
+  padding-bottom: 0.15em;
 }
 
-.vscode-body h3 {
-  font-size: 16px;
+body.vscode-body h3 {
+  font-size: 18px;
   line-height: 1.4;
   text-wrap: balance;
-  color: var(--md-h3);
+  color: var(--md-h3) !important;
+  margin-top: 1.6em;
 }
 
-.vscode-body h4,
-.vscode-body h5,
-.vscode-body h6 {
-  color: var(--md-h4);
+body.vscode-body h4,
+body.vscode-body h5,
+body.vscode-body h6 {
+  color: var(--md-h4) !important;
 }
 
 .vscode-body p {
-  max-width: 72ch;
+  max-width: none;
 }
 
 .vscode-body a {
@@ -138,7 +169,7 @@ body.vscode-high-contrast-light {
   background: var(--md-code-bg);
   border: 1px solid var(--md-code-border);
   border-radius: var(--md-radius-card);
-  overflow: hidden;
+  overflow: auto;
 }
 
 .vscode-body pre code {
@@ -149,6 +180,7 @@ body.vscode-high-contrast-light {
 
 .vscode-body pre code > div {
   border-radius: 0;
+  overflow: visible;
 }
 
 .vscode-body blockquote {
@@ -160,11 +192,12 @@ body.vscode-high-contrast-light {
   color: var(--md-body);
 }
 
-/* Tabellen: Rahmen aus Zellrändern, damit die runden Ecken sichtbar bleiben. */
+/* Tabellen: eine Karte um die Tabelle. Der Wrapper besitzt Rahmen und
+   Rundung; die Tabelle selbst zeichnet nur innere Trennlinien. */
 .vscode-body table:not(.frontmatter) {
   border-collapse: separate;
   border-spacing: 0;
-  background: var(--md-surface);
+  background: transparent;
 }
 
 .vscode-body table:not(.frontmatter) th,
@@ -172,21 +205,18 @@ body.vscode-high-contrast-light {
   border: none;
   border-right: 1px solid var(--md-line);
   border-bottom: 1px solid var(--md-line);
+  vertical-align: top;
+  padding: 10px 14px;
 }
 
-.vscode-body table:not(.frontmatter) th:first-child,
-.vscode-body table:not(.frontmatter) td:first-child {
-  border-left: 1px solid var(--md-line);
+.vscode-body table:not(.frontmatter) th:last-child,
+.vscode-body table:not(.frontmatter) td:last-child {
+  border-right: 0;
 }
 
-.vscode-body table:not(.frontmatter) > tbody > tr + tr > td {
-  border-top: none;
-}
-
-.vscode-body table:not(.frontmatter) thead th {
-  border-top: 1px solid var(--md-line);
-  background: var(--md-table-head-bg);
-  color: var(--md-h3);
+body.vscode-body table:not(.frontmatter) thead th {
+  background: var(--md-table-head-bg) !important;
+  color: var(--md-h3) !important;
   font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   font-size: 13px;
   font-weight: 600;
@@ -199,30 +229,21 @@ body.vscode-high-contrast-light {
   color: var(--md-body);
 }
 
-.vscode-body table:not(.frontmatter) thead th:first-child {
-  border-top-left-radius: var(--md-radius-card);
-}
-
-.vscode-body table:not(.frontmatter) thead th:last-child {
-  border-top-right-radius: var(--md-radius-card);
-}
-
-.vscode-body table:not(.frontmatter) tbody tr:last-child td:first-child {
-  border-bottom-left-radius: var(--md-radius-card);
-}
-
-.vscode-body table:not(.frontmatter) tbody tr:last-child td:last-child {
-  border-bottom-right-radius: var(--md-radius-card);
+.vscode-body table:not(.frontmatter) tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 .md-table-wrap {
   overflow-x: auto;
   margin: 0.7em 0;
+  border: 1px solid var(--md-line);
   border-radius: var(--md-radius-card);
+  background: var(--md-surface);
 }
 
 .md-table-wrap table:not(.frontmatter) {
   margin: 0;
+  background: transparent;
 }
 
 .md-figure {
@@ -233,9 +254,67 @@ body.vscode-high-contrast-light {
 }
 
 .md-figure img {
-  min-width: 760px;
+  min-width: min(680px, 100%);
   width: 100%;
   height: auto;
+}
+
+@media (max-width: 720px) {
+  .md-table-wrap {
+    overflow: visible;
+  }
+
+  .md-table-wrap table:not(.frontmatter) {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .md-table-wrap table:not(.frontmatter),
+  .md-table-wrap thead,
+  .md-table-wrap tbody,
+  .md-table-wrap tr,
+  .md-table-wrap th,
+  .md-table-wrap td {
+    display: block;
+  }
+
+  .md-table-wrap thead {
+    display: none;
+  }
+
+  .md-table-wrap tr {
+    border-bottom: 1px solid var(--md-line);
+    padding: 8px 0;
+  }
+
+  .md-table-wrap tr:last-child {
+    border-bottom: 0;
+  }
+
+  .md-table-wrap td {
+    border: 0;
+    padding: 6px 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .md-table-wrap td code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .md-table-wrap td::before {
+    content: attr(data-label);
+    display: block;
+    font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--md-muted);
+    margin-bottom: 2px;
+  }
+
+  .md-figure img {
+    min-width: 520px;
+  }
 }
 
 .vscode-body hr {

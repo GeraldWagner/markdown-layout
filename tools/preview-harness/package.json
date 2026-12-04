@@ -1,0 +1,15 @@
+{
+  "name": "ml-preview-harness",
+  "displayName": "Markdown Layout Preview Harness",
+  "description": "Test-only extension: opens the Markdown preview for automated verification.",
+  "publisher": "local",
+  "private": true,
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "main": "./main.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}

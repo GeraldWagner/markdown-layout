@@ -14,6 +14,16 @@
       if (table.parentElement?.classList.contains('md-table-wrap')) {
         continue;
       }
+
+      const headers = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+      for (const row of table.querySelectorAll('tbody tr')) {
+        [...row.children].forEach((cell, index) => {
+          if (cell.tagName === 'TD') {
+            cell.dataset.label = headers[index] || '';
+          }
+        });
+      }
+
       const wrapper = document.createElement('div');
       wrapper.className = 'md-table-wrap';
       table.parentNode.insertBefore(wrapper, table);
@@ -24,16 +34,16 @@
   function wrapFigures() {
     for (const image of document.querySelectorAll(`img[src$="${SOURCE_SUFFIX}"]`)) {
       const paragraph = image.closest('p');
-      if (paragraph) {
+      // Never write the class when it is already there. A classList.add() on
+      // an unchanged class still produced a mutation in the VS Code webview
+      // and could keep the observer's update loop alive forever.
+      if (paragraph && !paragraph.classList.contains('md-figure')) {
         paragraph.classList.add('md-figure');
       }
     }
   }
 
-  function update() {
-    wrapTables();
-    wrapFigures();
-
+  function swapImages() {
     const dark = isDark();
     const images = document.querySelectorAll(`img[src$="${SOURCE_SUFFIX}"]`);
 
@@ -64,21 +74,45 @@
     }
   }
 
+  function update() {
+    wrapTables();
+    wrapFigures();
+    swapImages();
+  }
+
+  let scheduled = false;
+
+  function schedule() {
+    if (scheduled) {
+      return;
+    }
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      update();
+    });
+  }
+
   function boot() {
     update();
-    window.addEventListener('vscode.markdown.updateContent', update);
+    window.addEventListener('vscode.markdown.updateContent', schedule);
 
     if (document.body) {
-      new MutationObserver(update).observe(document.body, {
+      // Content changes (new headings, tables, images) only need childList.
+      // Theme changes are a class change on <body>. Keeping them in separate
+      // observers stops update()'s own class writes from re-triggering it.
+      new MutationObserver(schedule).observe(document.body, {
         childList: true,
         subtree: true,
+      });
+      new MutationObserver(schedule).observe(document.body, {
         attributes: true,
         attributeFilter: ['class'],
       });
     }
 
-    setTimeout(update, 100);
-    setTimeout(update, 500);
+    setTimeout(schedule, 100);
+    setTimeout(schedule, 500);
   }
 
   if (document.readyState === 'loading') {
