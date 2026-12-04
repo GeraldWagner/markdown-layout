@@ -14,6 +14,7 @@ test('design.css contains the refinement tokens and heading hierarchy', () => {
   assert.match(css, /--md-accent:\s*#1f6b6b/);
   assert.match(css, /--md-code-bg:/);
   assert.match(css, /--md-cell-bg:/);
+  assert.match(css, /--md-inline-code-bg:/);
   assert.match(css, /--md-h1:/);
   assert.match(css, /--md-h2:/);
   assert.match(css, /\.vscode-body h2\s*\{/);

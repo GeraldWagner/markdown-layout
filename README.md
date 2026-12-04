@@ -88,6 +88,8 @@ body.vscode-light {
 }
 ```
 
-Verfügbar: `--md-ink`, `--md-body`, `--md-surface`, `--md-tint`, `--md-cell-bg`, `--md-muted`, `--md-line`, `--md-accent`, `--md-accent-soft`, `--md-code-bg`, `--md-code-border`, `--md-h1` bis `--md-h4`.
+Verfügbar: `--md-ink`, `--md-body`, `--md-surface`, `--md-tint`, `--md-cell-bg`, `--md-muted`, `--md-line`, `--md-accent`, `--md-accent-soft`, `--md-code-bg`, `--md-code-border`, `--md-inline-code-bg`, `--md-h1` bis `--md-h4`.
+
+Die Flächen-Tokens (`--md-tint`, `--md-cell-bg`, `--md-code-bg`, `--md-inline-code-bg`) sind Alpha-Tints über `color-mix(… transparent)`. Dadurch bleiben sie auf jedem Hintergrund dezent und übernehmen automatisch die Akzentfarbe.
 
 Wer die Warm- oder Teal-Richtung will, kopiert den passenden Token-Block aus `tools/render-variants.mjs`.

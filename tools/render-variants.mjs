@@ -36,14 +36,10 @@ const variants = {
 body.vscode-light {
   --md-body: #24313f;
   --md-surface: #ffffff;
-  --md-tint: #e8eff8;
-  --md-cell-bg: #fbfcfe;
   --md-muted: #586474;
   --md-line: #ccd3dc;
   --md-accent: #1d5ea8;
   --md-accent-soft: #e2ebf7;
-  --md-code-bg: #f7f9fc;
-  --md-code-border: #dbe3ec;
   --md-h1: #0f1b26;
   --md-h2: #1d5ea8;
   --md-h3: #35506b;
@@ -52,14 +48,10 @@ body.vscode-light {
 body.vscode-dark {
   --md-body: #d7dee7;
   --md-surface: #19202a;
-  --md-tint: #1c2838;
-  --md-cell-bg: #121a24;
   --md-muted: #98a4b3;
   --md-line: #2e3845;
   --md-accent: #72a9ea;
   --md-accent-soft: #1b2a3d;
-  --md-code-bg: #141b24;
-  --md-code-border: #2a3442;
   --md-h1: #f2f5f9;
   --md-h2: #8bbcf0;
   --md-h3: #b7cde6;
@@ -76,14 +68,10 @@ body.vscode-dark {
 body.vscode-light {
   --md-body: #2a211c;
   --md-surface: #fffdfb;
-  --md-tint: #f7ede3;
-  --md-cell-bg: #fdfbf9;
   --md-muted: #7a6a5f;
   --md-line: #e2d8cf;
   --md-accent: #b5652a;
   --md-accent-soft: #f6e8db;
-  --md-code-bg: #fffaf5;
-  --md-code-border: #e8d9cb;
   --md-h1: #1c1714;
   --md-h2: #9a4f1f;
   --md-h3: #7a5a45;
@@ -92,14 +80,10 @@ body.vscode-light {
 body.vscode-dark {
   --md-body: #e8ded6;
   --md-surface: #1b1612;
-  --md-tint: #2a2019;
-  --md-cell-bg: #171210;
   --md-muted: #b3a395;
   --md-line: #3a3028;
   --md-accent: #e8a06a;
   --md-accent-soft: #3a2718;
-  --md-code-bg: #1a1310;
-  --md-code-border: #3a2c22;
   --md-h1: #f5efe9;
   --md-h2: #e8a06a;
   --md-h3: #c9a98f;

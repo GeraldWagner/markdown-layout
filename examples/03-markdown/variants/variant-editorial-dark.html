@@ -591,14 +591,15 @@ body.vscode-light {
   --md-ink: #0f1f1f;
   --md-body: #1f2d2d;
   --md-surface: #fdfffe;
-  --md-tint: #e9f4f3;
-  --md-cell-bg: #fbfdfc;
+  --md-tint: color-mix(in srgb, var(--md-accent) 5%, transparent);
+  --md-cell-bg: color-mix(in srgb, var(--md-accent) 2.5%, transparent);
+  --md-code-bg: color-mix(in srgb, var(--md-accent) 1.2%, transparent);
+  --md-inline-code-bg: color-mix(in srgb, var(--md-accent) 7%, transparent);
+  --md-code-border: var(--md-line);
   --md-muted: #5c7474;
   --md-line: #cfe0df;
   --md-accent: #1f6b6b;
   --md-accent-soft: #dff1f1;
-  --md-code-bg: #f5fbfa;
-  --md-code-border: #d7e8e6;
   --md-h1: #0f1f1f;
   --md-h2: #1f6b6b;
   --md-h3: #3d7a7a;
@@ -609,14 +610,15 @@ body.vscode-dark {
   --md-ink: #eef6f5;
   --md-body: #d7e6e5;
   --md-surface: #142020;
-  --md-tint: #1b2d2b;
-  --md-cell-bg: #131c1b;
+  --md-tint: color-mix(in srgb, var(--md-accent) 7%, transparent);
+  --md-cell-bg: color-mix(in srgb, var(--md-accent) 2.5%, transparent);
+  --md-code-bg: color-mix(in srgb, var(--md-accent) 1.8%, transparent);
+  --md-inline-code-bg: color-mix(in srgb, var(--md-accent) 9%, transparent);
+  --md-code-border: var(--md-line);
   --md-muted: #8fa9a8;
   --md-line: #263a39;
   --md-accent: #6fc9c9;
   --md-accent-soft: #14302f;
-  --md-code-bg: #0e1918;
-  --md-code-border: #223634;
   --md-h1: #eef6f5;
   --md-h2: #6fc9c9;
   --md-h3: #a9d4d3;
@@ -630,12 +632,13 @@ body.vscode-high-contrast-light {
   --md-surface: var(--vscode-editor-background);
   --md-tint: var(--vscode-editor-background);
   --md-cell-bg: var(--vscode-editor-background);
+  --md-code-bg: var(--vscode-editor-background);
+  --md-inline-code-bg: var(--vscode-editor-background);
+  --md-code-border: var(--md-line);
   --md-muted: var(--vscode-descriptionForeground);
   --md-line: var(--vscode-contrastBorder, var(--vscode-editor-foreground));
   --md-accent: var(--vscode-textLink-foreground);
   --md-accent-soft: var(--vscode-editor-background);
-  --md-code-bg: var(--vscode-editor-background);
-  --md-code-border: var(--md-line);
   --md-h1: var(--vscode-editor-foreground);
   --md-h2: var(--vscode-textLink-foreground);
   --md-h3: var(--vscode-editor-foreground);
@@ -673,7 +676,7 @@ body.vscode-high-contrast-light {
 }
 
 .vscode-body code {
-  background: var(--md-accent-soft);
+  background: var(--md-inline-code-bg);
   border-radius: 4px;
   padding: 1px 5px;
 }
@@ -808,14 +811,10 @@ body.vscode-high-contrast-light {
 body.vscode-light {
   --md-body: #24313f;
   --md-surface: #ffffff;
-  --md-tint: #e8eff8;
-  --md-cell-bg: #fbfcfe;
   --md-muted: #586474;
   --md-line: #ccd3dc;
   --md-accent: #1d5ea8;
   --md-accent-soft: #e2ebf7;
-  --md-code-bg: #f7f9fc;
-  --md-code-border: #dbe3ec;
   --md-h1: #0f1b26;
   --md-h2: #1d5ea8;
   --md-h3: #35506b;
@@ -824,14 +823,10 @@ body.vscode-light {
 body.vscode-dark {
   --md-body: #d7dee7;
   --md-surface: #19202a;
-  --md-tint: #1c2838;
-  --md-cell-bg: #121a24;
   --md-muted: #98a4b3;
   --md-line: #2e3845;
   --md-accent: #72a9ea;
   --md-accent-soft: #1b2a3d;
-  --md-code-bg: #141b24;
-  --md-code-border: #2a3442;
   --md-h1: #f2f5f9;
   --md-h2: #8bbcf0;
   --md-h3: #b7cde6;
