@@ -1,6 +1,6 @@
 # markdown-layout
 
-Lokale VS-Code-Extension für einen aufgeräumten Markdown-Preview: IBM Plex Sans, eine leichte Farbabstufung der Überschriften, abgerundete Ecken und explizite Spalten. Größen, Zeilenabstand, Seitenhintergrund und Code-Highlighting bleiben die VS-Code-Defaults.
+Lokale VS-Code-Extension, die die Design-DNA der Referenz auf den Markdown-Preview überträgt: `bg` + `surface`, IBM Plex Sans, die Referenz-Typografie, Blau als Akzent und explizite Spalten. Das Code-Highlighting bleibt der VS-Code-Default.
 
 ## Struktur
 
@@ -50,9 +50,12 @@ Rechts
 
 ## Design
 
-- **Default: Cool Teal** — H2 in Petrol, frische Flächen, H1 fast schwarz, H3 türkisgrau.
-- **Alternativen:** Editorial Blue (näher am Referenz-Look) und Warm Terracotta (wärmer, cremiger).
-- **Varianten:** `examples/03-markdown/variants/compare.html` im Browser öffnen. Dort liegen alle drei Richtungen, jeweils Light und Dark.
+- **Default: Reference Blue.** Seitenhintergrund `#f3f5f8` / `#11151b`, Karten auf `#ffffff` / `#19202a`, Ink `#16202c` / `#e3e8ef`, Akzent `#1d5ea8` / `#72a9ea`.
+- **IBM Plex Sans** ist lokal gebündelt und funktioniert offline. Code bleibt der VS-Code-Editor-Font.
+- **Überschriften:** H1 Ink mit Linie, H2 im Referenz-Blau, H3 gedämpftes Blaugrau, H4–H6 muted.
+- **Flächen:** Code, Zitate und Tabellen liegen als Surface-Karten mit `line`-Rahmen auf dem `bg`-Grund. Die Tabelle hat einen leicht abgesetzten Kopf.
+- **Dark Mode:** `.drawio.svg`-Bilder werden automatisch gegen `*-dark.drawio.svg` getauscht, wenn die Datei existiert.
+- **Varianten:** `examples/03-markdown/variants/compare.html`. Dort liegen Reference Blue (Default), Cool Teal und Warm Terracotta, jeweils Light und Dark.
 
 ## Beispiele ansehen
 
@@ -88,8 +91,6 @@ body.vscode-light {
 }
 ```
 
-Verfügbar: `--md-ink`, `--md-body`, `--md-surface`, `--md-tint`, `--md-cell-bg`, `--md-muted`, `--md-line`, `--md-accent`, `--md-accent-soft`, `--md-code-bg`, `--md-code-border`, `--md-inline-code-bg`, `--md-h1` bis `--md-h4`.
-
-Die Flächen-Tokens (`--md-tint`, `--md-cell-bg`, `--md-code-bg`, `--md-inline-code-bg`) sind Alpha-Tints über `color-mix(… transparent)`. Dadurch bleiben sie auf jedem Hintergrund dezent und übernehmen automatisch die Akzentfarbe.
+Verfügbar: `--md-bg`, `--md-surface`, `--md-ink`, `--md-body`, `--md-muted`, `--md-line`, `--md-accent`, `--md-accent-soft`, `--md-code-bg`, `--md-code-border`, `--md-inline-code-bg`, `--md-table-head-bg`, `--md-h1` bis `--md-h4`.
 
 Wer die Warm- oder Teal-Richtung will, kopiert den passenden Token-Block aus `tools/render-variants.mjs`.

@@ -10,18 +10,18 @@ const media = join(__dirname, '..', 'media');
 test('design.css contains the refinement tokens and heading hierarchy', () => {
   const css = readFileSync(join(media, 'design.css'), 'utf8');
 
-  assert.match(css, /--md-accent-soft:\s*#dff1f1/);
-  assert.match(css, /--md-accent:\s*#1f6b6b/);
+  assert.match(css, /--md-accent-soft:\s*#e2ebf7/);
+  assert.match(css, /--md-accent:\s*#1d5ea8/);
   assert.match(css, /--md-code-bg:/);
-  assert.match(css, /--md-cell-bg:/);
   assert.match(css, /--md-inline-code-bg:/);
+  assert.match(css, /--md-table-head-bg:/);
   assert.match(css, /--md-h1:/);
   assert.match(css, /--md-h2:/);
   assert.match(css, /\.vscode-body h2\s*\{/);
   assert.match(css, /\.vscode-body pre\s*\{/);
-  assert.match(css, /border-radius:\s*10px/);
+  assert.match(css, /border-radius:\s*6px/);
   assert.match(css, /font-family:\s*var\(--markdown-font-family,\s*"IBM Plex Sans"/);
-  assert.doesNotMatch(css, /--md-bg/);
+  assert.match(css, /--md-bg:\s*#f3f5f8/);
 });
 
 test('columns.css stacks columns below 720px', () => {

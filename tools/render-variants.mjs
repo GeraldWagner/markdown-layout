@@ -21,44 +21,49 @@ const columnsCss = readFileSync(join(root, 'extension/media/columns.css'), 'utf8
 const previewJs = readFileSync(join(root, 'extension/media/preview.js'), 'utf8');
 
 const variants = {
+  reference: {
+    title: 'A — Reference Blue (Default)',
+    note: 'Die DNA der Vorlage: bg + surface, Ink, Blau, IBM Plex.',
+    css: '',
+  },
   teal: {
-    title: 'A — Cool Teal (Default)',
+    title: 'B — Cool Teal',
     note: 'Kühler Teal-Akzent, frische Flächen, H2 in Petrol.',
     css: `
-.vscode-body h1 { border-bottom: 2px solid var(--md-accent-soft); padding-bottom: .2em; }
-.vscode-body h2 { border-bottom: 1px solid var(--md-accent-soft); }
-`,
-  },
-  editorial: {
-    title: 'B — Editorial Blue',
-    note: 'H1 fast schwarz, H2 blau, H3 blaugrau. Ruhig und klar.',
-    css: `
 body.vscode-light {
-  --md-body: #24313f;
-  --md-surface: #ffffff;
-  --md-muted: #586474;
-  --md-line: #ccd3dc;
-  --md-accent: #1d5ea8;
-  --md-accent-soft: #e2ebf7;
-  --md-h1: #0f1b26;
-  --md-h2: #1d5ea8;
-  --md-h3: #35506b;
-  --md-h4: #586474;
+  --md-bg: #f2f7f6;
+  --md-surface: #fdfffe;
+  --md-body: #1f2d2d;
+  --md-muted: #5c7474;
+  --md-line: #cfe0df;
+  --md-accent: #1f6b6b;
+  --md-accent-soft: #dff1f1;
+  --md-h1: #0f1f1f;
+  --md-h2: #1f6b6b;
+  --md-h3: #3d7a7a;
+  --md-h4: #5c7474;
+  --md-code-bg: #fdfffe;
+  --md-code-border: #cfe0df;
+  --md-inline-code-bg: #dff1f1;
+  --md-table-head-bg: #eaf4f3;
 }
 body.vscode-dark {
-  --md-body: #d7dee7;
-  --md-surface: #19202a;
-  --md-muted: #98a4b3;
-  --md-line: #2e3845;
-  --md-accent: #72a9ea;
-  --md-accent-soft: #1b2a3d;
-  --md-h1: #f2f5f9;
-  --md-h2: #8bbcf0;
-  --md-h3: #b7cde6;
-  --md-h4: #98a4b3;
+  --md-bg: #0e1514;
+  --md-surface: #142020;
+  --md-body: #d7e6e5;
+  --md-muted: #8fa9a8;
+  --md-line: #263a39;
+  --md-accent: #6fc9c9;
+  --md-accent-soft: #14302f;
+  --md-h1: #eef6f5;
+  --md-h2: #6fc9c9;
+  --md-h3: #a9d4d3;
+  --md-h4: #8fa9a8;
+  --md-code-bg: #142020;
+  --md-code-border: #263a39;
+  --md-inline-code-bg: #14302f;
+  --md-table-head-bg: #0e1514;
 }
-.vscode-body h1 { border-bottom: 2px solid var(--md-accent-soft); padding-bottom: .2em; }
-.vscode-body h2 { border-bottom: 1px solid var(--md-accent-soft); }
 `,
   },
   warm: {
@@ -66,8 +71,9 @@ body.vscode-dark {
     note: 'Wärmerer Akzent, cremige Flächen, H2 in Terrakotta.',
     css: `
 body.vscode-light {
-  --md-body: #2a211c;
+  --md-bg: #f7f3ef;
   --md-surface: #fffdfb;
+  --md-body: #2a211c;
   --md-muted: #7a6a5f;
   --md-line: #e2d8cf;
   --md-accent: #b5652a;
@@ -76,10 +82,15 @@ body.vscode-light {
   --md-h2: #9a4f1f;
   --md-h3: #7a5a45;
   --md-h4: #8a7a6d;
+  --md-code-bg: #fffdfb;
+  --md-code-border: #e2d8cf;
+  --md-inline-code-bg: #f6e8db;
+  --md-table-head-bg: #f7ede3;
 }
 body.vscode-dark {
-  --md-body: #e8ded6;
+  --md-bg: #15100d;
   --md-surface: #1b1612;
+  --md-body: #e8ded6;
   --md-muted: #b3a395;
   --md-line: #3a3028;
   --md-accent: #e8a06a;
@@ -88,9 +99,11 @@ body.vscode-dark {
   --md-h2: #e8a06a;
   --md-h3: #c9a98f;
   --md-h4: #b3a395;
+  --md-code-bg: #1b1612;
+  --md-code-border: #3a3028;
+  --md-inline-code-bg: #3a2718;
+  --md-table-head-bg: #15100d;
 }
-.vscode-body h1 { border-bottom: 2px solid var(--md-accent-soft); padding-bottom: .2em; }
-.vscode-body h2 { border-bottom: 1px solid var(--md-accent-soft); }
 `,
   },
 };

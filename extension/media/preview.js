@@ -40,13 +40,26 @@
     }
   }
 
-  update();
-  window.addEventListener('vscode.markdown.updateContent', update);
+  function boot() {
+    update();
+    window.addEventListener('vscode.markdown.updateContent', update);
 
-  if (document.body) {
-    new MutationObserver(update).observe(document.body, {
-      attributes: true,
-      attributeFilter: ['class'],
-    });
+    if (document.body) {
+      new MutationObserver(update).observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class'],
+      });
+    }
+
+    setTimeout(update, 100);
+    setTimeout(update, 500);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
   }
 })();

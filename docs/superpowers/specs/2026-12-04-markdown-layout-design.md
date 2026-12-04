@@ -1,14 +1,14 @@
 # Markdown Layout & Design — Design Spec
 
 **Datum:** 2026-12-04
-**Status:** Umgesetzt (v0.4, Cool Teal)
+**Status:** Umgesetzt (v0.5, Referenz-DNA)
 **Repo:** `/Users/g-rald/Development/playground/markdown-layout`
 
 ## 1. Ziel
 
 Eine lokale VS-Code-Extension, die den eingebauten Markdown-Preview gezielt verfeinert und explizite Spalten im Markdown erlaubt.
 
-Die Basis bleibt der VS-Code-Default-Preview: Größen, Zeilenabstand, Seitenhintergrund und das komplette Code-Highlighting werden **nicht** ersetzt. Dazu kommen IBM Plex Sans (lokal gebündelt), eine leichte Farbabstufung der Überschriften, abgerundete Ecken, ruhige Flächen und Akzentfarben für die Elemente, die tatsächlich sichtbar sind.
+Die Extension überträgt die Design-DNA der Vorlage auf den Preview: Seitenhintergrund `bg`, Karten auf `surface`, IBM Plex Sans (lokal gebündelt), die Referenz-Typografie und Blau als Akzent. Das komplette Code-Highlighting bleibt der VS-Code-Default, ebenso der Editor-Font für Code.
 
 Zusätzlich entstehen drei Beispiele, die denselben Inhalt in drei Formen zeigen:
 
@@ -22,8 +22,8 @@ Die Beispiele vergleichen **Inhalt, Struktur und Diagrammtreue**, nicht Pixel-Gl
 
 - Kein Marketplace-Release, kein `.vsix` in v1.
 - Kein eigenes Sidebar-Panel und keine Theme-Auswahl-UI.
-- Kein vollständiges Re-Theme des Previews. Größen, Zeilenabstand, Seitenhintergrund und Code-Highlighting bleiben die Basis.
-- Kein eigener Seitenhintergrund und keine eigene Code-Typografie. IBM Plex Sans wird lokal gebündelt; Code bleibt der VS-Code-Editor-Font.
+- Kein Farbsystem außerhalb der Vorlage. Die Palette kommt aus der Referenz; Abweichungen sind nur die Varianten in Abschnitt 12.
+- Keine eigene Code-Typografie und keine eigenen Code-Farben. IBM Plex Sans wird lokal gebündelt; Code bleibt der VS-Code-Editor-Font, Highlight.js bleibt Default.
 - Keine Spezialkomponenten (Facts-Grid, Chips, Steps, Findings, Panels) als eigene Markdown-Syntax. Im Markdown-Beispiel werden sie zu Tabellen, Listen und Zitaten.
 - Keine Editor-Unterstützung (Syntax-Highlighting, Vorschau-Snippets) für `:::`.
 - Keine PDF-/HTML-Export-Funktion.
@@ -49,17 +49,17 @@ Aus der Vorlage übernehmen wir nur die Farb-DNA, nicht das komplette Layout. Di
 | `dormant` | `#9a5b12` | `#e2a55c` | Nur in den HTML-Beispielen |
 | `cms` | `#6b4aa0` | `#b79be6` | Nur in den HTML-Beispielen |
 
-Das ist die Palette der Vorlage und der HTML-Beispiele. Der Extension-Default ist **Cool Teal**; die tatsächlichen Tokens stehen in Abschnitt 5.1.
+Das ist die Palette der Vorlage, der HTML-Beispiele und der Extension-Default. Die konkreten Tokens stehen in Abschnitt 5.1.
 
 ### 3.2 Typografie
 
 - Fließtext: IBM Plex Sans, lokal als woff2 gebündelt (OFL). Der Nutzer kann über `markdown.preview.fontFamily` weiterhin eine eigene Schrift erzwingen.
-- Code: bleibt der VS-Code-Editor-Font (`--vscode-editor-font-family`), damit das Syntax-Highlighting unverändert bleibt.
-- Größen und Zeilenabstand: weiterhin die VS-Code-Settings (`--markdown-font-size`, `--markdown-line-height`).
-- Überschriften-Hierarchie über Farbe statt über zusätzliche Größen:
-  - H1: fast schwarzes Ink, 2px Unterstrich in `--md-accent-soft`
-  - H2: Akzentfarbe, 1px Unterstrich in `--md-accent-soft`
-  - H3: gedämpftes Türkisgrau
+- Code: bleibt der VS-Code-Editor-Font (`--vscode-editor-font-family`), Highlight.js bleibt Default.
+- Größen aus der Vorlage: Body 15px/1.6, H1 `clamp(28px, 4vw, 40px)`, H2 23px, H3 16px; Fließtext `max-width: 72ch`. Der Nutzer kann die Größe über `markdown.preview.fontSize` überschreiben; wir setzen nur den Fallback.
+- Überschriften-Hierarchie:
+  - H1: Ink, 1px Unterstrich in `--md-line`
+  - H2: Referenz-Blau, 1px Unterstrich in `--md-accent-soft`
+  - H3: gedämpftes Blaugrau
   - H4–H6: `--md-muted`
 
 ### 3.3 Light/Dark
@@ -200,41 +200,41 @@ Die Extension definiert nur Tokens, die sie tatsächlich braucht, auf den Theme-
 
 ```css
 body.vscode-light {
-  --md-ink: #0f1f1f;
-  --md-body: #1f2d2d;
-  --md-surface: #fdfffe;
-  --md-tint: color-mix(in srgb, var(--md-accent) 5%, transparent);
-  --md-cell-bg: color-mix(in srgb, var(--md-accent) 2.5%, transparent);
-  --md-code-bg: color-mix(in srgb, var(--md-accent) 1.2%, transparent);
-  --md-inline-code-bg: color-mix(in srgb, var(--md-accent) 7%, transparent);
-  --md-code-border: var(--md-line);
-  --md-muted: #5c7474;
-  --md-line: #cfe0df;
-  --md-accent: #1f6b6b;
-  --md-accent-soft: #dff1f1;
-  --md-h1: #0f1f1f;
-  --md-h2: #1f6b6b;
-  --md-h3: #3d7a7a;
-  --md-h4: #5c7474;
+  --md-bg: #f3f5f8;
+  --md-surface: #ffffff;
+  --md-ink: #16202c;
+  --md-body: #16202c;
+  --md-muted: #586474;
+  --md-line: #ccd3dc;
+  --md-accent: #1d5ea8;
+  --md-accent-soft: #e2ebf7;
+  --md-h1: #16202c;
+  --md-h2: #1d5ea8;
+  --md-h3: #3d5a78;
+  --md-h4: #586474;
+  --md-code-bg: #ffffff;
+  --md-code-border: #ccd3dc;
+  --md-inline-code-bg: #e2ebf7;
+  --md-table-head-bg: #f3f5f8;
 }
 
 body.vscode-dark {
-  --md-ink: #eef6f5;
-  --md-body: #d7e6e5;
-  --md-surface: #142020;
-  --md-tint: color-mix(in srgb, var(--md-accent) 7%, transparent);
-  --md-cell-bg: color-mix(in srgb, var(--md-accent) 2.5%, transparent);
-  --md-code-bg: color-mix(in srgb, var(--md-accent) 1.8%, transparent);
-  --md-inline-code-bg: color-mix(in srgb, var(--md-accent) 9%, transparent);
-  --md-code-border: var(--md-line);
-  --md-muted: #8fa9a8;
-  --md-line: #263a39;
-  --md-accent: #6fc9c9;
-  --md-accent-soft: #14302f;
-  --md-h1: #eef6f5;
-  --md-h2: #6fc9c9;
-  --md-h3: #a9d4d3;
-  --md-h4: #8fa9a8;
+  --md-bg: #11151b;
+  --md-surface: #19202a;
+  --md-ink: #e3e8ef;
+  --md-body: #e3e8ef;
+  --md-muted: #98a4b3;
+  --md-line: #2e3845;
+  --md-accent: #72a9ea;
+  --md-accent-soft: #1b2a3d;
+  --md-h1: #e3e8ef;
+  --md-h2: #72a9ea;
+  --md-h3: #a9c3e0;
+  --md-h4: #98a4b3;
+  --md-code-bg: #19202a;
+  --md-code-border: #2e3845;
+  --md-inline-code-bg: #1b2a3d;
+  --md-table-head-bg: #11151b;
 }
 ```
 
@@ -242,34 +242,36 @@ body.vscode-dark {
 
 ### 5.2 Grundregel
 
-**Nicht anfassen:** Body-Hintergrund, `font-size`, `line-height`, Code-Hintergrund, Code-Textfarben, Highlight.js-Tokenfarben, Copy-Button.
+**Nicht anfassen:** Code-Textfarben, Highlight.js-Tokenfarben, Copy-Button, die VS-Code-Editor-Schrift für Code.
 
-**Anfassen:** `font-family` (IBM Plex Sans mit VS-Code-Fallback), Überschriftenfarben, `border-radius`, `border-color`, Flächen von Karten, Akzentfarbe von Links und Zitatkanten, Abstände innerhalb der Karten.
+**Anfassen:** Seitenhintergrund (`bg`), Kartenflächen (`surface`), `font-family` (IBM Plex Sans mit VS-Code-Fallback), Überschriftenfarben und -größen, `border-radius`, `border-color`, Tabellenkopf, Akzentfarbe von Links und Zitatkanten.
 
 ### 5.3 Element-Mapping
 
 | Element | Änderung |
 |---|---|
-| Body | `font-family: var(--markdown-font-family, "IBM Plex Sans", …)`, `color: var(--md-body)` |
-| `h1` | `color: var(--md-h1)`, 2px Unterstrich in `--md-accent-soft`, `padding-bottom: .2em` |
-| `h2` | `color: var(--md-h2)`, 1px Unterstrich in `--md-accent-soft` |
-| `h3` | `color: var(--md-h3)` |
+| Body | `background: var(--md-bg)`, `color: var(--md-body)`, `font-family: var(--markdown-font-family, "IBM Plex Sans", …)`, `font-size: var(--markdown-font-size, 15px)` |
+| `.markdown-body` | `max-width: 1120px`, zentriert, `padding: 40px clamp(16px, 4vw, 40px) 72px` |
+| `h1` | `font-size: clamp(28px, 4vw, 40px)`, `color: var(--md-h1)`, 1px Unterstrich in `--md-line` |
+| `h2` | `font-size: 23px`, `color: var(--md-h2)`, 1px Unterstrich in `--md-accent-soft` |
+| `h3` | `font-size: 16px`, `color: var(--md-h3)` |
 | `h4`–`h6` | `color: var(--md-h4)` |
+| `p` | `max-width: 72ch` |
 | `a` | `color: var(--md-accent)` |
-| `code` inline | `background: var(--md-inline-code-bg)`, `padding: 1px 5px`, `border-radius: 4px` |
-| `pre` | `background-color: var(--md-code-bg)`, `border-color: var(--md-code-border)`, `border-radius: 10px`, `overflow: hidden`; Textfarben und Highlight.js bleiben Default |
+| `code` inline | `background: var(--md-inline-code-bg)`, `color: var(--md-ink)`, `padding: 1px 5px`, `border-radius: 3px` |
+| `pre` | `background: var(--md-code-bg)`, `border: 1px solid var(--md-code-border)`, `border-radius: 6px`, `overflow: hidden`; Textfarben und Highlight.js bleiben Default |
 | `pre code` | kein eigener Hintergrund, kein zusätzliches Padding |
-| `blockquote` | `background: var(--md-tint)`, `border: 1px solid var(--md-line)`, `border-left: 3px solid var(--md-accent)`, `border-radius: 8px`, `padding: 12px 16px` |
-| `table` | `border-collapse: separate; border-spacing: 0`; Rahmen aus Zellrändern (`border-right`/`border-bottom`, `border-left` auf der ersten Zelle) |
-| `thead th` | `background: var(--md-tint)`, `color: var(--md-h3)`, `font-weight: 600` |
-| `tbody td` | `background: var(--md-cell-bg)` |
+| `blockquote` | `background: var(--md-surface)`, `border: 1px solid var(--md-line)`, `border-left: 3px solid var(--md-accent)`, `border-radius: 6px`, `padding: 12px 16px` |
+| `table` | `background: var(--md-surface)`, `border-collapse: separate; border-spacing: 0`; Rahmen aus Zellrändern |
+| `thead th` | `background: var(--md-table-head-bg)`, `color: var(--md-muted)`, 12px, uppercase, `letter-spacing: .06em`, `font-weight: 600` |
+| `tbody td` | `background: var(--md-surface)` |
 | `hr` | `border-color: var(--md-line)` |
-| `img` | `border-radius: 8px` |
-| `kbd` | `border-radius: 4px`, `border: 1px solid var(--md-line)` |
-| `details` | `background: var(--md-tint)`, `border: 1px solid var(--md-line)`, `border-radius: 8px`, `padding: 8px 12px` |
+| `img` | `border-radius: 6px` |
+| `kbd` | `border-radius: 3px`, `border: 1px solid var(--md-line)` |
+| `details` | `background: var(--md-surface)`, `border: 1px solid var(--md-line)`, `border-radius: 6px`, `padding: 8px 12px` |
 | `mark` | `background: var(--md-accent-soft)`, `color: inherit` |
 
-Die Ecken werden über `border-radius` auf der ersten und letzten Kopfzelle sowie der ersten und letzten Zelle der Schlusszeile gerundet. Der Rahmen bleibt sichtbar, weil er aus den Zellrändern besteht und nicht per `clip-path` weggeschnitten wird.
+Die Tabellenecken werden über `border-radius` auf der ersten und letzten Kopfzelle sowie der ersten und letzten Zelle der Schlusszeile gerundet. Der Rahmen bleibt sichtbar, weil er aus den Zellrändern besteht und nicht per `clip-path` weggeschnitten wird.
 
 ### 5.4 Spalten-CSS
 
@@ -410,7 +412,7 @@ Das Repo wird in `markdown-layout/` initialisiert. `.gitignore` enthält `node_m
 
 1. `npm test` in `extension/` läuft grün.
 2. F5 startet den Extension Development Host ohne Fehler.
-3. `examples/03-markdown/index.md` zeigt im Preview abgerundete Code-Blöcke, Tabellen und Zitate; das Code-Highlighting und der Seitenhintergrund bleiben unverändert.
+3. `examples/03-markdown/index.md` zeigt im Preview den Referenz-Look: `bg` + `surface`, IBM Plex, blaue H2, abgerundete Code-Blöcke, Tabellen und Zitate; das Code-Highlighting bleibt unverändert.
 4. Ein Wechsel des VS-Code-Themes wechselt die Akzent- und Rahmenfarben korrekt.
 5. `::: columns 1-2` zeigt zwei Spalten im Verhältnis 1:2; unter 720px klappen sie untereinander.
 6. Der Copy-Button auf Code-Blöcken funktioniert weiter.
@@ -425,14 +427,14 @@ Das Repo wird in `markdown-layout/` initialisiert. `.gitignore` enthält `node_m
 - `::: columns` gilt als „Markdown" im Sinne der Vorgabe „nur Markdown und drawio.svg". Verboten sind rohe HTML-Blöcke und Inline-SVGs. Falls `:::` ebenfalls ausgeschlossen sein soll, kann das Markdown-Beispiel die Spalten nicht zeigen.
 - Referenzierte SVGs erben keine Theme-Variablen. Deshalb bekommen die Markdown-Diagramme eine helle und eine dunkle `.drawio.svg`-Variante; `media/preview.js` tauscht sie zur Laufzeit. Das Markdown selbst bleibt bei einer Referenz.
 - Die Extension fügt kein Sidebar-Panel hinzu. Sie erscheint in der Extensions-Liste und verändert den Markdown-Preview.
-- Die HTML-Beispiele bleiben der volle Referenz-Look (IBM Plex, eigene Flächen, 1120px Breite). Die Extension selbst ist bewusst default-nah. Der Vergleich zeigt die Lücke zwischen Referenz-HTML und realistischem Markdown.
+- Die Extension übernimmt die Referenz-DNA (IBM Plex, `bg` + `surface`, 1120px). Die HTML-Beispiele zeigen denselben Look mit den vollen Spezialkomponenten; das Markdown-Beispiel zeigt die realistische Reduktion auf Standard-Markdown.
 
 ## 12. Design-Varianten
 
 Unter `examples/03-markdown/variants/compare.html` liegen drei Richtungen als Live-Iframes, jeweils Light und Dark:
 
-- **A — Cool Teal (Default):** kühler Teal-Akzent, frische Flächen, H2 in Petrol.
-- **B — Editorial Blue:** H1 fast schwarz, H2 blau, H3 blaugrau. Nächste am Referenz-Look.
+- **A — Reference Blue (Default):** die DNA der Vorlage: `bg` + `surface`, Ink, Blau, IBM Plex.
+- **B — Cool Teal:** kühler Teal-Akzent, frische Flächen, H2 in Petrol.
 - **C — Warm Terracotta:** wärmerer Akzent, cremige Flächen, H2 in Terrakotta.
 
 Die Varianten sind reine Token-Overrides. Wer eine andere Richtung will, kopiert den Block aus `tools/render-variants.mjs` in ein eigenes `markdown.styles` oder ändert die Tokens in `media/design.css`.

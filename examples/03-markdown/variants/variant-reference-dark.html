@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Markdown Layout Variant</title>
+<base href="../">
+<style>/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+html, body {
+	font-family: var(--markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", system-ui, "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+body {
+	padding-top: 1em;
+}
+
+/* Reset margin top for elements */
+h1, h2, h3, h4, h5, h6,
+p, ol, ul, pre {
+	margin-top: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+	font-weight: 600;
+	margin-top: 24px;
+	margin-bottom: 16px;
+	line-height: 1.25;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+.code-line-diff {
+	border-radius: 2px;
+	box-shadow: -4px 0 0 transparent;
+}
+
+.code-line-diff-added {
+	background-color: var(--vscode-diffEditor-insertedTextBackground);
+	box-shadow: -4px 0 0 var(--vscode-diffEditorGutter-insertedLineBackground);
+}
+
+.code-line-diff-deleted {
+	background-color: var(--vscode-diffEditor-removedTextBackground);
+	box-shadow: -4px 0 0 var(--vscode-diffEditorGutter-removedLineBackground);
+}
+
+.vscode-high-contrast .code-line-diff-added {
+	outline: 1px solid var(--vscode-diffEditor-insertedTextBorder);
+}
+
+.vscode-high-contrast .code-line-diff-deleted {
+	outline: 1px solid var(--vscode-diffEditor-removedTextBorder);
+}
+
+::highlight(diff-inner-added) {
+	background-color: var(--vscode-diffEditor-insertedTextBackground);
+}
+
+::highlight(diff-inner-deleted) {
+	background-color: var(--vscode-diffEditor-removedTextBackground);
+}
+
+/* Hide the empty marker spans so they don't affect layout */
+[data-diff-start],
+[data-diff-end] {
+	display: contents;
+}
+
+/* Change indicator — shown where lines were deleted or modified */
+.diff-change-indicator {
+	position: relative;
+	height: 4px;
+	overflow: visible;
+	z-index: 1;
+}
+
+/* Single visual element for the entire arrow + bar shape (avoids transparent color overlap) */
+.diff-change-indicator::before {
+	content: "";
+	position: absolute;
+	top: -4px;
+	left: -12px;
+	right: 0;
+	height: 12px;
+	background-color: var(--vscode-diffEditorGutter-removedLineBackground, var(--vscode-diffEditor-removedTextBackground));
+	clip-path: polygon(
+		0px 0px,
+		4px 4px,
+		100% 4px,
+		100% 8px,
+		4px 8px,
+		0px 12px
+	);
+	pointer-events: none;
+}
+
+/* Transparent hover target over the gutter arrow area */
+.diff-change-indicator-arrow {
+	display: block;
+	position: absolute;
+	top: -4px;
+	left: -12px;
+	width: 12px;
+	height: 12px;
+	cursor: pointer;
+	z-index: 2;
+}
+
+.diff-change-indicator-arrow:hover > .diff-change-indicator-tooltip,
+.diff-change-indicator-arrow > .diff-change-indicator-tooltip:hover {
+	display: block;
+}
+
+.diff-change-indicator-arrow > .diff-change-indicator-tooltip {
+	left: 8px;
+	top: 100%;
+	right: auto;
+	width: max-content;
+	max-width: 80vw;
+}
+
+/* Modified lines override the left gutter bar color */
+.code-line-diff-modified.code-line-diff-added {
+	box-shadow: none;
+}
+
+/* Modification indicator uses a subtler style placed after the changed block */
+.diff-change-indicator-modification {
+	height: 2px;
+	background: repeating-linear-gradient(
+		90deg,
+		var(--vscode-diffEditorGutter-removedLineBackground, var(--vscode-diffEditor-removedTextBackground)) 0px,
+		var(--vscode-diffEditorGutter-removedLineBackground, var(--vscode-diffEditor-removedTextBackground)) 4px,
+		transparent 4px,
+		transparent 8px
+	);
+}
+
+.diff-change-indicator-modification .diff-change-indicator-arrow {
+	background: inherit;
+}
+
+/* Left gutter bar for modification blocks */
+.diff-modification-gutter {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: -12px;
+	width: 4px;
+	z-index: 5;
+	background-color: var(--vscode-editorGutter-modifiedBackground, #1b81a8);
+	cursor: pointer;
+}
+
+.diff-modification-gutter:hover > .diff-change-indicator-tooltip,
+.diff-modification-gutter > .diff-change-indicator-tooltip:hover {
+	display: block;
+}
+
+.diff-modification-gutter > .diff-change-indicator-tooltip {
+	left: 4px;
+	top: 0;
+	right: auto;
+	width: max-content;
+	max-width: 80vw;
+}
+
+.diff-change-indicator-tooltip {
+	display: none;
+	position: absolute;
+	top: 100%;
+	left: 0;
+	right: 0;
+	z-index: 10;
+	background-color: var(--vscode-editor-background);
+	border: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, rgba(127, 127, 127, 0.35)));
+	border-radius: 3px;
+	max-height: min(400px, 80vh);
+	overflow-y: auto;
+	overflow-x: hidden;
+	overscroll-behavior: contain;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.diff-change-indicator-tooltip pre {
+	margin: 0;
+	font-size: 0.9em;
+	background: transparent;
+	border: 0;
+	white-space: pre-wrap;
+	word-break: break-word;
+	color: var(--vscode-editor-foreground);
+}
+
+.diff-tooltip-deleted {
+	background-color: var(--vscode-diffEditor-removedTextBackground);
+	border-left: 4px solid var(--vscode-diffEditorGutter-removedLineBackground, var(--vscode-diffEditor-removedTextBackground));
+	padding: 2px 6px;
+}
+
+.diff-tooltip-added {
+	background-color: var(--vscode-diffEditor-insertedTextBackground);
+	border-left: 4px solid var(--vscode-diffEditorGutter-insertedLineBackground, var(--vscode-diffEditor-insertedTextBackground));
+	padding: 2px 6px;
+}
+
+.diff-tooltip-inner-deleted,
+.diff-tooltip-inner-added {
+	box-decoration-break: clone;
+}
+
+.diff-tooltip-inner-deleted {
+	background-color: var(--vscode-diffEditor-removedTextBackground);
+	text-decoration: line-through;
+	text-decoration-color: var(--vscode-editor-foreground);
+}
+
+.diff-tooltip-inner-added {
+	background-color: var(--vscode-diffEditor-insertedTextBackground);
+}
+
+body.showEditorSelection :not(tr,ul,ol).code-active-line:before,
+body.showEditorSelection :not(tr,ul,ol).code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+.vscode-high-contrast.showEditorSelection  :not(tr,ul,ol).code-line .code-line:hover:before {
+	border-left: none;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+/* Prevent `sub` and `sup` elements from affecting line height */
+sub,
+sup {
+	line-height: 0;
+}
+
+ul ul:first-child,
+ul ol:first-child,
+ol ul:first-child,
+ol ol:first-child {
+	margin-bottom: 0;
+}
+
+img, video {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+p {
+	margin-bottom: 16px;
+}
+
+li p {
+	margin-bottom: 0.7em;
+}
+
+ul,
+ol {
+	margin-bottom: 0.7em;
+}
+
+hr {
+	border: 0;
+	height: 1px;
+	border-bottom: 1px solid;
+}
+
+h1 {
+	font-size: 2em;
+	margin-top: 0;
+	padding-bottom: 0.3em;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h2 {
+	font-size: 1.5em;
+	padding-bottom: 0.3em;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h3 {
+	font-size: 1.25em;
+}
+
+h4 {
+	font-size: 1em;
+}
+
+h5 {
+	font-size: 0.875em;
+}
+
+h6 {
+	font-size: 0.85em;
+}
+
+table {
+	border-collapse: collapse;
+	margin-bottom: 0.7em;
+}
+
+th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+th,
+td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0;
+	padding: 0px 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+	border-radius: 2px;
+}
+
+code {
+	font-family: var(--vscode-editor-font-family, "SF Mono", Monaco, Menlo, Consolas, "Ubuntu Mono", "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace);
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	display: inline-block;
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+	background: none;
+}
+
+/** Theming */
+
+pre {
+	position: relative;
+	background-color: var(--vscode-textCodeBlock-background);
+	border: 1px solid var(--vscode-widget-border);
+}
+
+/* Code block copy button */
+.code-block-copy-button {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 1px solid var(--vscode-widget-border, rgba(127, 127, 127, 0.35));
+	border-radius: 4px;
+	background-color: var(--vscode-textCodeBlock-background, var(--vscode-editor-background));
+	color: var(--vscode-editor-foreground);
+	cursor: pointer;
+	opacity: 0;
+	transition: opacity 0.15s ease;
+}
+
+pre:hover > .code-block-copy-button,
+.code-block-copy-button:focus {
+	opacity: 1;
+}
+
+.code-block-copy-button:hover {
+	background-color: var(--vscode-toolbar-hoverBackground, rgba(90, 93, 94, 0.31));
+}
+
+.code-block-copy-button:active {
+	background-color: var(--vscode-toolbar-activeBackground, rgba(99, 102, 103, 0.31));
+}
+
+.code-block-copy-button.copied {
+	color: var(--vscode-testing-iconPassed, #73c991);
+	opacity: 1;
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light h2,
+.vscode-light hr,
+.vscode-light td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark h2,
+.vscode-dark hr,
+.vscode-dark td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Frontmatter rendering */
+table.frontmatter {
+	margin-bottom: 16px;
+	border-collapse: collapse;
+}
+
+table.frontmatter th,
+table.frontmatter td {
+	padding: 6px 13px;
+	border: 1px solid var(--vscode-widget-border, rgba(127, 127, 127, 0.35));
+	text-align: left;
+	vertical-align: top;
+}
+
+table.frontmatter th {
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+table.frontmatter td > ul {
+	margin: 0;
+	padding-left: 1.2em;
+}
+
+pre.frontmatter {
+	margin-bottom: 16px;
+}
+
+.frontmatter-error {
+	margin-bottom: 16px;
+	padding: 8px 13px;
+	border-left: 4px solid var(--vscode-editorError-foreground, #f48771);
+	background: var(--vscode-inputValidation-errorBackground, rgba(244, 135, 113, 0.1));
+	color: var(--vscode-editorError-foreground, #f48771);
+}
+
+.frontmatter-error pre {
+	margin: 6px 0 0;
+	white-space: pre-wrap;
+	color: inherit;
+	background: transparent;
+	padding: 0;
+}
+</style>
+<style>
+body.vscode-dark {
+  --vscode-editor-foreground: #d4d4d4;
+  --vscode-editor-background: #1e1e1e;
+  --vscode-textCodeBlock-background: #1e1e1e;
+  --vscode-widget-border: #3c3c3c;
+  --vscode-textLink-foreground: #3794ff;
+  --vscode-descriptionForeground: #9d9d9d;
+  --vscode-contrastBorder: #6fc3df;
+  background: #1e1e1e;
+}
+</style>
+<style>@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-mono-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-mono-500.woff2') format('woff2');
+}
+</style>
+<style>/* Markdown Layout & Design — Referenz-DNA.
+   Grund: bg + surface, Ink, Blau als Akzent, IBM Plex.
+   Keine erfundenen Farbwelten; die Vorlage gibt die Rollen vor. */
+
+body.vscode-light {
+  --md-bg: #f3f5f8;
+  --md-surface: #ffffff;
+  --md-ink: #16202c;
+  --md-body: #16202c;
+  --md-muted: #586474;
+  --md-line: #ccd3dc;
+  --md-accent: #1d5ea8;
+  --md-accent-soft: #e2ebf7;
+  --md-h1: #16202c;
+  --md-h2: #1d5ea8;
+  --md-h3: #3d5a78;
+  --md-h4: #586474;
+  --md-code-bg: #ffffff;
+  --md-code-border: #ccd3dc;
+  --md-inline-code-bg: #e2ebf7;
+  --md-table-head-bg: #f3f5f8;
+}
+
+body.vscode-dark {
+  --md-bg: #11151b;
+  --md-surface: #19202a;
+  --md-ink: #e3e8ef;
+  --md-body: #e3e8ef;
+  --md-muted: #98a4b3;
+  --md-line: #2e3845;
+  --md-accent: #72a9ea;
+  --md-accent-soft: #1b2a3d;
+  --md-h1: #e3e8ef;
+  --md-h2: #72a9ea;
+  --md-h3: #a9c3e0;
+  --md-h4: #98a4b3;
+  --md-code-bg: #19202a;
+  --md-code-border: #2e3845;
+  --md-inline-code-bg: #1b2a3d;
+  --md-table-head-bg: #11151b;
+}
+
+body.vscode-high-contrast,
+body.vscode-high-contrast-light {
+  --md-bg: var(--vscode-editor-background);
+  --md-surface: var(--vscode-editor-background);
+  --md-ink: var(--vscode-editor-foreground);
+  --md-body: var(--vscode-editor-foreground);
+  --md-muted: var(--vscode-descriptionForeground);
+  --md-line: var(--vscode-contrastBorder, var(--vscode-editor-foreground));
+  --md-accent: var(--vscode-textLink-foreground);
+  --md-accent-soft: var(--vscode-editor-background);
+  --md-h1: var(--vscode-editor-foreground);
+  --md-h2: var(--vscode-textLink-foreground);
+  --md-h3: var(--vscode-editor-foreground);
+  --md-h4: var(--vscode-descriptionForeground);
+  --md-code-bg: var(--vscode-editor-background);
+  --md-code-border: var(--md-line);
+  --md-inline-code-bg: var(--vscode-editor-background);
+  --md-table-head-bg: var(--vscode-editor-background);
+}
+
+.vscode-body {
+  min-height: 100vh;
+  padding-top: 0;
+  background: var(--md-bg);
+  color: var(--md-body);
+  font-family: var(--markdown-font-family, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
+  font-size: var(--markdown-font-size, 15px);
+}
+
+.markdown-body {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px clamp(16px, 4vw, 40px) 72px;
+}
+
+.vscode-body h1 {
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: var(--md-h1);
+  border-bottom: 1px solid var(--md-line);
+  padding-bottom: 0.2em;
+}
+
+.vscode-body h2 {
+  font-size: 23px;
+  line-height: 1.3;
+  text-wrap: balance;
+  color: var(--md-h2);
+  border-bottom: 1px solid var(--md-accent-soft);
+  padding-bottom: 0.15em;
+}
+
+.vscode-body h3 {
+  font-size: 16px;
+  line-height: 1.4;
+  text-wrap: balance;
+  color: var(--md-h3);
+}
+
+.vscode-body h4,
+.vscode-body h5,
+.vscode-body h6 {
+  color: var(--md-h4);
+}
+
+.vscode-body p {
+  max-width: 72ch;
+}
+
+.vscode-body a {
+  color: var(--md-accent);
+}
+
+.vscode-body code {
+  background: var(--md-inline-code-bg);
+  color: var(--md-ink);
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+
+.vscode-body pre {
+  background: var(--md-code-bg);
+  border: 1px solid var(--md-code-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.vscode-body pre code {
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+}
+
+.vscode-body pre code > div {
+  border-radius: 0;
+}
+
+.vscode-body blockquote {
+  background: var(--md-surface);
+  border: 1px solid var(--md-line);
+  border-left: 3px solid var(--md-accent);
+  border-radius: 6px;
+  padding: 12px 16px;
+  color: var(--md-body);
+}
+
+/* Tabellen: Rahmen aus Zellrändern, damit die runden Ecken sichtbar bleiben. */
+.vscode-body table:not(.frontmatter) {
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--md-surface);
+}
+
+.vscode-body table:not(.frontmatter) th,
+.vscode-body table:not(.frontmatter) td {
+  border: none;
+  border-right: 1px solid var(--md-line);
+  border-bottom: 1px solid var(--md-line);
+}
+
+.vscode-body table:not(.frontmatter) th:first-child,
+.vscode-body table:not(.frontmatter) td:first-child {
+  border-left: 1px solid var(--md-line);
+}
+
+.vscode-body table:not(.frontmatter) > tbody > tr + tr > td {
+  border-top: none;
+}
+
+.vscode-body table:not(.frontmatter) thead th {
+  border-top: 1px solid var(--md-line);
+  background: var(--md-table-head-bg);
+  color: var(--md-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.vscode-body table:not(.frontmatter) tbody td {
+  background: var(--md-surface);
+  color: var(--md-body);
+}
+
+.vscode-body table:not(.frontmatter) thead th:first-child {
+  border-top-left-radius: 6px;
+}
+
+.vscode-body table:not(.frontmatter) thead th:last-child {
+  border-top-right-radius: 6px;
+}
+
+.vscode-body table:not(.frontmatter) tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 6px;
+}
+
+.vscode-body table:not(.frontmatter) tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 6px;
+}
+
+.vscode-body hr {
+  border-color: var(--md-line);
+}
+
+.vscode-body img {
+  border-radius: 6px;
+}
+
+.vscode-body kbd {
+  border: 1px solid var(--md-line);
+  border-radius: 3px;
+}
+
+.vscode-body details {
+  background: var(--md-surface);
+  border: 1px solid var(--md-line);
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+.vscode-body mark {
+  background: var(--md-accent-soft);
+  color: inherit;
+}
+</style>
+<style>.md-columns {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+  margin: 1.25em 0;
+}
+
+.md-column {
+  min-width: 0;
+}
+
+.md-column > :first-child {
+  margin-top: 0;
+}
+
+.md-column > :last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 720px) {
+  .md-columns {
+    grid-template-columns: 1fr !important;
+  }
+}
+</style>
+<style></style>
+<style>
+  body.vscode-body { max-width: 1120px; margin: 0 auto; padding: 40px 32px 72px; }
+</style>
+</head>
+<body class="vscode-body vscode-dark">
+<div class="markdown-body"><h1>Agent Hub Zielbild</h1>
+<p>Ein einziger Agent-Harness für alle Assistenten, aufgebaut wie Claude Code. Skills sind Prompt plus optionale Tools und werden bei Bedarf geladen. Sub-Agents sind gewöhnliche Tools. Tool-Calls laufen parallel und werden zusammengeführt. RAG ist ein Tool auf einer eigenen MariaDB. Das CMS bleibt die Quelle der Konfiguration.</p>
+<p><strong>Stand:</strong> 9. November 2026 · <strong>Basis:</strong> Ist-Analyse <code>Agent Hub Architektur</code> · <strong>Laufzeit:</strong> Node.js / NestJS, LangChain.js v1 auf LangGraph.js</p>
+<h2>Kernempfehlung</h2>
+<p>Den heutigen Graph mit festem Routing würde ich nicht weiterentwickeln. Er bildet genau die Struktur ab, die das Zielbild auflöst: Orchestrator → genau ein Agent → Formatter. Ich würde ein neues Modul <code>agent-runtime</code> neben <code>agent-hub</code> bauen, auf <strong>LangChain.js v1 <code>createAgent</code></strong> mit eigener Middleware. Die wertvollen Teile von heute ziehen als Tool-Provider und Infrastruktur um: MCP-Proxy, Power-BI-Executor, Skill-Komposition, Checkpointer, Tracing und Skill-Generierung.</p>
+<pre><code class="language-ts">const agent = createAgent({
+  model,
+  tools,
+  middleware: [skillCatalog(), skillLoader(), toolExecution()],
+});
+</code></pre>
+<blockquote>
+<p><strong>Kurzfassung:</strong> Ein Harness, eine Tool-Schnittstelle, Skills on demand und lokales RAG. Was ein Assistent kann, entscheidet seine CMS-Konfiguration.</p>
+</blockquote>
+<h2>Zielbild der Systemlandschaft</h2>
+<p>Ein Endpunkt pro Assistent, ein Harness und eine Tool-Registry. Der Harness besteht aus einem Middleware-Stack. Jede der Zielanforderungen ist darin ein eigenes, testbares Stück.</p>
+<p><img src="assets/landscape.drawio.svg" alt="Zielarchitektur des Agent-Harness"></p>
+<h3>Die vier Grundentscheidungen</h3>
+<table>
+<thead>
+<tr>
+<th>Entscheidung</th>
+<th>Warum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ein Harness statt drei Wege</td>
+<td>Agent Hub, Chatbots und Personas laufen über dieselbe Schleife. Was ein Assistent kann, entscheidet nur seine CMS-Konfiguration.</td>
+</tr>
+<tr>
+<td>Alles ist ein Tool</td>
+<td>MCP, Power BI, RAG-Suche, Sub-Agent und <code>load_skill</code> haben dieselbe Schnittstelle. Der Orchestrator ist ein Agent, dessen Tools Sub-Agents sind.</td>
+</tr>
+<tr>
+<td>Skills on demand</td>
+<td>Im Kontext steht nur ein Katalog der Skills. Den Skill-Text und die zugehörigen Tools holt sich das Modell über <code>load_skill</code>.</td>
+</tr>
+<tr>
+<td>RAG lokal</td>
+<td>Eigene Ingestion-Pipeline in Node, Speicherung in ki-vectordb (MariaDB 11.8) mit Vektor- und Volltextsuche. Die Azure Vector Stores fallen weg.</td>
+</tr>
+</tbody>
+</table>
+<h2>Die Schleife: 1 bis N Tool-Calls, dann zusammenführen</h2>
+<p>Das Modell darf pro Runde mehrere Tool-Calls anfordern. Der Harness führt sie mit begrenzter Parallelität aus und gibt die Ergebnisse gesammelt in die nächste Runde. Ob nacheinander oder gleichzeitig, entscheidet das Modell: Abhängige Schritte fordert es in getrennten Runden an, unabhängige in derselben. Ein Router-Graph wird damit überflüssig.</p>
+<p><img src="assets/harness.drawio.svg" alt="Harness-Schleife mit parallelen Tool-Calls"></p>
+<div class="md-columns" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
+<div class="md-column">
+<h3>Sub-Agent als Tool</h3>
+<p><code>ai-tool · toolType=sub_agent → assistant</code></p>
+<p>Name und Beschreibung des Tools kommen vom Ziel-Assistenten. Das Eingabeschema ist <code>task</code> plus optional <code>context</code>.</p>
+<p>Wie das Task-Tool in Claude Code: Der Sub-Agent bekommt nur den Auftrag, nicht den ganzen Verlauf. Zurück kommt das Endergebnis, dazu strukturierte Artefakte wie Tabellen. Trace-Events tragen eine <code>parentId</code>.</p>
+<p>Grenzen: maximale Tiefe 2, Parallelität je Runde, Token- und Zeitbudget je Turn. Mandanten-Kontext wird durchgereicht, nicht kopiert.</p>
+</div>
+<div class="md-column">
+<h3>Zusammenführen der Ergebnisse</h3>
+<p><code>wrapToolCall-Middleware</code></p>
+<p>Pro Tool: Timeout, Retry, Kürzen großer Ergebnisse mit Hinweis an das Modell. Fehler gehen als Ergebnis zurück, nicht als Abbruch.</p>
+<p>Tabellen und Abfragen gehen in den State und per SSE ans DataResultPanel. Das Modell bekommt nur eine kompakte Fassung. Damit fallen die heutigen Sonderwege <code>generatedSql</code> und <code>queryResults</code> weg.</p>
+<p><code>aid</code>, <code>rlsRoles</code> und der OBO-Token laufen über <code>contextSchema</code> statt über den State. So landen sie nie im Checkpoint.</p>
+</div>
+</div>
+<h2>Skills on demand</h2>
+<p>Ein Skill besteht aus Katalog-Eintrag, Inhalt und Tools. Der Katalog-Eintrag ist immer im Kontext. Inhalt und Tools kommen erst nach <code>load_skill</code> dazu. Pro Zuweisung im CMS lässt sich festlegen, ob ein Skill immer geladen ist und wie ausführlich sein Katalog-Eintrag ist.</p>
+<div class="md-columns" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
+<div class="md-column">
+<h3>Kontext zu Beginn eines Turns</h3>
+<ul>
+<li><code>assistant.systemPrompt</code>: Persona, Leitplanken, Antwortformat</li>
+<li><strong>Skill-Katalog:</strong> je Skill Name, Beschreibung, wann einsetzen. Optional Fähigkeiten und Kurzbeschreibungen der Tools.</li>
+<li><strong>Skills mit <code>loadMode=always</code>:</strong> komplett eingebunden, wie heute</li>
+<li><strong>Tools:</strong> <code>load_skill</code>, Sub-Agents und direkt zugewiesene Tools. Skill-Tools sind noch gesperrt.</li>
+</ul>
+</div>
+<div class="md-column">
+<h3>Nach <code>load_skill(&quot;if-statistik&quot;)</code></h3>
+<ul>
+<li><strong>Tool-Ergebnis:</strong> Skill-Prompt, Terminologie und Beispiele, gerendert vom heutigen <code>SkillCompositionService</code>. Er steht als Tool-Nachricht im Verlauf, der System-Prompt bleibt unverändert. So bleibt der Prompt-Cache gültig.</li>
+<li><strong><code>state.activeSkills += if-statistik</code>:</strong> Der SkillLoader gibt in <code>wrapModelCall</code> die Tools des Skills frei.</li>
+<li><strong>Bleibt für den Thread aktiv:</strong> wird mitgecheckpointet. Bei langen Threads verdichtet die Summarization-Middleware den Verlauf.</li>
+</ul>
+</div>
+</div>
+<p>Direktes Vorbild ist <code>createSkillsMiddleware</code> aus LangChains <code>deepagents</code>: Skill-Tools bleiben dort gesperrt, bis der Agent den Skill gelesen hat. Dort sind Skills allerdings <code>SKILL.md</code>-Dateien. Bei uns kommen sie aus dem CMS, deshalb würde ich die Middleware selbst schreiben und das Muster übernehmen.</p>
+<h2>RAG in der eigenen MariaDB</h2>
+<p>Heute lädt das CMS Dateien per <code>openai.files.create</code> in Azure Vector Stores. Der Chat-Bot sucht dort mit <code>file_search</code>. Künftig startet derselbe Upload einen Ingestion-Job in der API. Gespeichert wird in <strong>ki-vectordb</strong>, die für die Schema-Suche schon als eigene MariaDB-11.8-Instanz entschieden ist. Die Originaldateien liegen bereits in der Strapi-Mediathek.</p>
+<p><img src="assets/ingestion.drawio.svg" alt="Ingestion-Pipeline und Abfragepfad"></p>
+<table>
+<thead>
+<tr>
+<th>Tabelle in ki-vectordb</th>
+<th>Inhalt</th>
+<th>Hinweis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kb_collection</code></td>
+<td>eine Wissensquelle (= CMS <code>vector-store</code>), Embedding-Modell, Chunking-Einstellungen</td>
+<td>Organisation und Freigaben wie heute über das CMS</td>
+</tr>
+<tr>
+<td><code>kb_document</code></td>
+<td>Datei, Version, Content-Hash, Status, Fehlertext</td>
+<td>unveränderte Datei = kein neuer Job</td>
+</tr>
+<tr>
+<td><code>kb_chunk</code></td>
+<td>Text, Seite, Überschriftenpfad, Metadaten (JSON), <code>VECTOR(n)</code>, <code>FULLTEXT</code></td>
+<td>Dimension hängt am Modell. Ein Modellwechsel bedeutet Neu-Indexierung je Collection.</td>
+</tr>
+</tbody>
+</table>
+<h2>CMS-Modell im Zielbild</h2>
+<p>Assistenten bleiben die Agent-Instanzen. Neu ist, dass ein Skill seine Tools selbst mitbringt und eine Zuweisung Eigenschaften hat. Weil eine n:m-Relation in Strapi keine Felder tragen kann, braucht es dafür einen Verbindungstyp, so wie heute schon <code>ai-agent-tool</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Content-Type</th>
+<th>Rolle im Zielbild</th>
+<th>Neue oder geänderte Felder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>assistant</code></td>
+<td>Agent-Instanz: Modell, Basis-Prompt, Grenzen. Kann selbst als Sub-Agent-Tool dienen.</td>
+<td><code>maxIterations</code>, <code>parallelToolCalls</code>, <code>skillCatalogDetail</code>, <code>toolDescription</code>. <code>assistantType</code> bleibt nur für Oberfläche und Rechte.</td>
+</tr>
+<tr>
+<td><code>llm-model</code> <em>(neu)</em></td>
+<td>Modell-Konfiguration, auf die Assistenten verweisen.</td>
+<td><code>provider</code>, <code>model</code>, <code>baseUrl</code>, <code>params</code>, Verweis auf Zugangsdaten</td>
+</tr>
+<tr>
+<td><code>assistant-skill</code> <em>(neu)</em></td>
+<td>Zuweisung Skill → Assistent</td>
+<td><code>loadMode</code> = always | on_demand, <code>priority</code>, optionaler Zusatz-Prompt</td>
+</tr>
+<tr>
+<td><code>skill</code></td>
+<td>Prompt + Terminologie + Beispiele + Tools</td>
+<td><code>catalogDescription</code>, <code>capabilities</code>, neue Relation <code>toolAssignments</code> zu <code>skill-tool</code></td>
+</tr>
+<tr>
+<td><code>skill-tool</code> <em>(neu)</em></td>
+<td>Tool, das ein Skill mitbringt, mit eigener Konfiguration</td>
+<td><code>aiTool</code>, <code>systemPrompt</code>, <code>configOverride</code></td>
+</tr>
+<tr>
+<td><code>ai-agent-tool</code></td>
+<td>Tool direkt am Assistenten, ohne Skill</td>
+<td>unverändert, z. B. für Sub-Agents am Orchestrator</td>
+</tr>
+<tr>
+<td><code>ai-tool</code></td>
+<td>Tool-Definition mit Typ und Konfiguration</td>
+<td>neue <code>toolType</code>-Werte <code>rag_search</code> und <code>sub_agent</code></td>
+</tr>
+<tr>
+<td><code>vector-store</code></td>
+<td>lokale Wissensquelle</td>
+<td>Embedding-Modell, Chunking, Indexstatus</td>
+</tr>
+</tbody>
+</table>
+<h2>Welches Node-Framework trägt den Harness?</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Dafür</th>
+<th>Dagegen</th>
+<th>Bewertung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LangChain.js v1 <code>createAgent</code></strong> + eigene Middleware</td>
+<td>Schleife, parallele Tool-Ausführung, Interrupts, Summarization und <code>contextSchema</code> sind fertig. <code>wrapModelCall</code> und <code>wrapToolCall</code> passen genau.</td>
+<td>Modellanbindung über <code>@langchain/openai</code> statt eigenem Adapter. Reasoning-Summaries und Azure-Versionen müssen im Spike geprüft werden.</td>
+<td><strong>Empfehlung</strong></td>
+</tr>
+<tr>
+<td><strong>deepagents</strong> (LangChain)</td>
+<td>Kommt Claude Code am nächsten: Skills mit schrittweisem Laden, Sub-Agents über ein Task-Tool.</td>
+<td>Skills sind dateibasiert. Die Versionen ändern sich noch schnell.</td>
+<td>Vorbild</td>
+</tr>
+<tr>
+<td><strong>Eigene Schleife auf LangGraph</strong></td>
+<td>Volle Kontrolle, der Responses-Adapter bleibt unverändert.</td>
+<td>Parallelität, Interrupts, Summarization und Sub-Agent-Semantik müssen selbst gebaut werden.</td>
+<td>Rückfallebene</td>
+</tr>
+<tr>
+<td><strong>Vercel AI SDK / Mastra</strong></td>
+<td>Leichtgewichtig, das Frontend kennt das AI SDK schon.</td>
+<td>Zweite Runtime neben LangGraph. MariaDB Vector wird nicht standardmäßig unterstützt.</td>
+<td>nicht empfohlen</td>
+</tr>
+</tbody>
+</table>
+<h2>Was wir mitnehmen und was wegfällt</h2>
+<table>
+<thead>
+<tr>
+<th>Heute</th>
+<th>Im Zielbild</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>McpProxyService</code>, <code>PowerBiRestExecutor</code> + Factory</td>
+<td>Tool-Provider für <code>mcp_proxy</code> und <code>powerbi_rest</code>, als LangChain-Tools gekapselt</td>
+<td>behalten</td>
+</tr>
+<tr>
+<td><code>ToolExecutor</code>, <code>CompositeToolExecutor</code></td>
+<td>Vertrag der Tool-Registry, Abbildung auf Tool-Definitionen</td>
+<td>behalten</td>
+</tr>
+<tr>
+<td><code>SkillCompositionService</code></td>
+<td>rendert den Skill-Inhalt für <code>load_skill</code> und für <code>loadMode=always</code></td>
+<td>behalten</td>
+</tr>
+<tr>
+<td>PowerBI-Skill-Generierung (CronJob)</td>
+<td>schreibt Skills jetzt mit <code>skill-tool</code> und Katalog-Beschreibung</td>
+<td>behalten</td>
+</tr>
+<tr>
+<td><code>MariaDBCheckpointer</code>, Konversationen, Turns</td>
+<td>unverändert als Persistenz des Harness</td>
+<td>behalten</td>
+</tr>
+<tr>
+<td><code>EmbeddingService</code></td>
+<td>Ingestion und Query-Embedding</td>
+<td>behalten</td>
+</tr>
+<tr>
+<td><code>ResponsesLlmChatAdapter</code></td>
+<td><code>ModelFactory</code> für mehrere Provider</td>
+<td>umbauen</td>
+</tr>
+<tr>
+<td><code>AgentHubConfigService</code></td>
+<td>AgentSpec-Resolver mit Memo je Request</td>
+<td>umbauen</td>
+</tr>
+<tr>
+<td><code>TraceEmitter</code>, SSE, OTel-Spans</td>
+<td>Mapper von LangGraph-Streams auf den bestehenden SSE-Vertrag</td>
+<td>umbauen</td>
+</tr>
+<tr>
+<td>Graph mit Orchestrator, Dispatcher, Aggregator, Formatter</td>
+<td>ersetzt durch Harness</td>
+<td>ersetzen</td>
+</tr>
+<tr>
+<td>Modul <code>chat-bot</code> mit <code>file_search</code> und Threads</td>
+<td>Chatbots laufen über den Harness mit <code>rag_search</code></td>
+<td>ersetzen</td>
+</tr>
+<tr>
+<td>CMS-Upload in Azure Vector Stores</td>
+<td>Ingestion-Job in der API</td>
+<td>ersetzen</td>
+</tr>
+</tbody>
+</table>
+<h2>Schritte von heute zum Zielbild</h2>
+<p>Der alte und der neue Weg laufen nebeneinander, gesteuert über den Assistenten im CMS. So lässt sich jeder Assistent einzeln umstellen und mit dem Evaluierungs-Set gegen den alten Weg vergleichen.</p>
+<ol>
+<li><strong>Spike und Leitplanken:</strong> Einen echten Skill-Agent (IF-Statistik) auf <code>createAgent</code> nachbauen. Responses API mit Reasoning, parallele Tool-Calls, MariaDB-Checkpointer und die Abbildung der Streams auf SSE prüfen. Ergebnis ist eine ADR zur Framework-Wahl.</li>
+<li><strong>Harness-Kern neben agent-hub:</strong> Modul <code>agent-runtime</code> mit AgentSpec, Tool-Providern für MCP und Power BI, ToolExecution-, TenantContext- und Tracing-Middleware, Endpunkt mit SSE.</li>
+<li><strong>Sub-Agents als Tools:</strong> <code>sub_agent</code>-Tooltyp, Chat-Agent = Assistent mit Sub-Agent-Tools auf seine bisherigen Skill-Agents. Danach den alten Graph entfernen.</li>
+<li><strong>Lokales RAG:</strong> Schema in ki-vectordb, Ingestion-Worker, <code>rag_search</code>-Tool, CMS-Hook. Alle Wissensquellen aus den Originaldateien neu einlesen.</li>
+<li><strong>Skills on demand:</strong> CMS-Schema, SkillCatalog- und SkillLoader-Middleware, <code>load_skill</code>. Erst für die großen generierten Power-BI-Skills einschalten.</li>
+<li><strong>Chatbots und Personas umziehen:</strong> Modul <code>chat-bot</code> auf den Harness umstellen, das Frontend auf einen SSE-Vertrag vereinheitlichen.</li>
+</ol>
+<h2>Offene Entscheidungen</h2>
+<h3>Was sieht ein Sub-Agent vom Gespräch?</h3>
+<p>Vorschlag: nur Auftrag und vom Aufrufer gewählten Kontext, wie in Claude Code. Das hält Kontexte klein und Ergebnisse prüfbar. Die Alternative ist der volle Verlauf. Das ist bequemer, kostet aber mehr Token und vermischt die Rollen.</p>
+<h3>Wo lebt ein geladener Skill?</h3>
+<p>Vorschlag: als Tool-Ergebnis im Verlauf und als Eintrag in <code>activeSkills</code>, bis zum Ende des Threads. Würde man ihn in den System-Prompt schreiben, wäre der Prompt-Cache bei jedem Laden ungültig.</p>
+<h3>Mandantenfähigkeit und Filter in der Vektorsuche</h3>
+<p>Filtern nach Collection und Organisation zusammen mit dem HNSW-Index kann die Trefferquote senken, wenn wenige Zeilen passen. Im Spike messen. Alternative: eine Tabelle oder Partition je Collection.</p>
+<h3>Lokales RAG löst den PII-Filter nicht</h3>
+<p>Die gefundenen Abschnitte gehen weiterhin an Azure OpenAI. Der PII-Inhaltsfilter auf dem Deployment greift dann beim Modell-Call statt bei <code>file_search</code>. Das muss mit dem Deployment geklärt werden.</p>
+<h3>Wo läuft der Ingestion-Worker?</h3>
+<p>Vorschlag: gleiches API-Image, eigenes Deployment im Worker-Modus, Queue auf dem vorhandenen Redis. Dann bleibt Ingestion-Last von der Chat-Latenz getrennt.</p>
+<h3>Wie provider-unabhängig soll der Harness sein?</h3>
+<p>Vorschlag: Middleware, Tools und State kennen nur das <code>BaseChatModel</code>-Interface. Eine <code>ModelFactory</code> baut das Modell aus der CMS-Konfiguration: Azure, Google, OpenRouter und lokale Modelle über <code>ChatOpenAI</code> mit eigener <code>baseURL</code>.</p>
+<p>Was dafür gelten muss:</p>
+<ul>
+<li>Keine Provider-Funktionen im State oder in der Middleware.</li>
+<li>Token-Angaben kommen aus <code>usage_metadata</code>, nicht von einem OpenAI-Tokenizer.</li>
+<li>Ein Wechsel des Embedding-Modells heißt, alles neu einzulesen.</li>
+<li>Lokale und kleine Modelle beherrschen parallele Tool-Calls oft schlechter. Jeden Provider vor dem Einsatz messen.</li>
+<li>Mit dem Azure-Content-Filter fällt auch der PII-Schutz weg. Wer ihn braucht, setzt eine eigene Guardrail-Middleware ein.</li>
+</ul>
+<h3>Budgets je Turn</h3>
+<p>Vorschlag als Default am Assistenten: Tiefe der Sub-Agents 2, bis zu 5 parallele Tool-Calls, 20 Runden, ein Token-Budget mit sauberem Abbruch und Hinweis an den Nutzer.</p>
+<hr>
+<p>Aufbauend auf der Ist-Analyse von ki-chat-api, ki-chat-cms und ki-chat-frontend vom 9. November 2026 sowie KWR-02-03b (MariaDB 11.8 Vector). Framework-Angaben laut aktueller LangChain.js-Dokumentation. Die Eignung für die Azure Responses API ist noch nicht verifiziert, sie ist Teil von Schritt 1.</p>
+</div>
+<script>(function () {
+  'use strict';
+
+  const DARK_CLASS = 'vscode-dark';
+  const SOURCE_SUFFIX = '.drawio.svg';
+  const DARK_SUFFIX = '-dark.drawio.svg';
+
+  function isDark() {
+    return document.body.classList.contains(DARK_CLASS);
+  }
+
+  function update() {
+    const dark = isDark();
+    const images = document.querySelectorAll(`img[src$="${SOURCE_SUFFIX}"]`);
+
+    for (const image of images) {
+      const light = image.dataset.mdLight || image.getAttribute('src');
+      if (!light || image.dataset.mdDarkMissing === '1') {
+        continue;
+      }
+
+      const darkSource = light.replace(/\.drawio\.svg$/, DARK_SUFFIX);
+      image.dataset.mdLight = light;
+      image.dataset.mdDark = darkSource;
+
+      const target = dark ? darkSource : light;
+      if (image.getAttribute('src') === target) {
+        continue;
+      }
+
+      image.addEventListener(
+        'error',
+        () => {
+          image.dataset.mdDarkMissing = '1';
+          image.src = light;
+        },
+        { once: true },
+      );
+      image.src = target;
+    }
+  }
+
+  update();
+  window.addEventListener('vscode.markdown.updateContent', update);
+
+  if (document.body) {
+    new MutationObserver(update).observe(document.body, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+  }
+})();
+</script>
+</body>
+</html>
