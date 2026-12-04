@@ -202,6 +202,7 @@ body.vscode-light {
   --md-body: #1f2d2d;
   --md-surface: #fdfffe;
   --md-tint: #f4faf9;
+  --md-cell-bg: #f8fcfb;
   --md-muted: #5c7474;
   --md-line: #cfe0df;
   --md-accent: #1f6b6b;
@@ -219,6 +220,7 @@ body.vscode-dark {
   --md-body: #d7e6e5;
   --md-surface: #142020;
   --md-tint: #0f1a1a;
+  --md-cell-bg: #101b1a;
   --md-muted: #8fa9a8;
   --md-line: #263a39;
   --md-accent: #6fc9c9;
@@ -256,6 +258,7 @@ body.vscode-dark {
 | `blockquote` | `background: var(--md-tint)`, `border: 1px solid var(--md-line)`, `border-left: 3px solid var(--md-accent)`, `border-radius: 8px`, `padding: 12px 16px` |
 | `table` | `border-collapse: separate; border-spacing: 0`; Rahmen aus Zellrändern (`border-right`/`border-bottom`, `border-left` auf der ersten Zelle) |
 | `thead th` | `background: var(--md-tint)`, `color: var(--md-h3)`, `font-weight: 600` |
+| `tbody td` | `background: var(--md-cell-bg)` |
 | `hr` | `border-color: var(--md-line)` |
 | `img` | `border-radius: 8px` |
 | `kbd` | `border-radius: 4px`, `border: 1px solid var(--md-line)` |

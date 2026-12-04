@@ -88,6 +88,6 @@ body.vscode-light {
 }
 ```
 
-Verfügbar: `--md-ink`, `--md-body`, `--md-surface`, `--md-tint`, `--md-muted`, `--md-line`, `--md-accent`, `--md-accent-soft`, `--md-code-bg`, `--md-code-border`, `--md-h1` bis `--md-h4`.
+Verfügbar: `--md-ink`, `--md-body`, `--md-surface`, `--md-tint`, `--md-cell-bg`, `--md-muted`, `--md-line`, `--md-accent`, `--md-accent-soft`, `--md-code-bg`, `--md-code-border`, `--md-h1` bis `--md-h4`.
 
 Wer die Warm- oder Teal-Richtung will, kopiert den passenden Token-Block aus `tools/render-variants.mjs`.

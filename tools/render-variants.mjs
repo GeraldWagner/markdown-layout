@@ -37,6 +37,7 @@ body.vscode-light {
   --md-body: #24313f;
   --md-surface: #ffffff;
   --md-tint: #f7f9fc;
+  --md-cell-bg: #f8fafc;
   --md-muted: #586474;
   --md-line: #ccd3dc;
   --md-accent: #1d5ea8;
@@ -52,6 +53,7 @@ body.vscode-dark {
   --md-body: #d7dee7;
   --md-surface: #19202a;
   --md-tint: #141b24;
+  --md-cell-bg: #121922;
   --md-muted: #98a4b3;
   --md-line: #2e3845;
   --md-accent: #72a9ea;
@@ -75,6 +77,7 @@ body.vscode-light {
   --md-body: #2a211c;
   --md-surface: #fffdfb;
   --md-tint: #faf6f2;
+  --md-cell-bg: #fdf9f5;
   --md-muted: #7a6a5f;
   --md-line: #e2d8cf;
   --md-accent: #b5652a;
@@ -90,6 +93,7 @@ body.vscode-dark {
   --md-body: #e8ded6;
   --md-surface: #1b1612;
   --md-tint: #17130f;
+  --md-cell-bg: #171210;
   --md-muted: #b3a395;
   --md-line: #3a3028;
   --md-accent: #e8a06a;

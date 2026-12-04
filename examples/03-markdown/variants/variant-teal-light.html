@@ -581,6 +581,7 @@ body.vscode-light {
   --md-body: #1f2d2d;
   --md-surface: #fdfffe;
   --md-tint: #f4faf9;
+  --md-cell-bg: #f8fcfb;
   --md-muted: #5c7474;
   --md-line: #cfe0df;
   --md-accent: #1f6b6b;
@@ -598,6 +599,7 @@ body.vscode-dark {
   --md-body: #d7e6e5;
   --md-surface: #142020;
   --md-tint: #0f1a1a;
+  --md-cell-bg: #101b1a;
   --md-muted: #8fa9a8;
   --md-line: #263a39;
   --md-accent: #6fc9c9;
@@ -616,6 +618,7 @@ body.vscode-high-contrast-light {
   --md-body: var(--vscode-editor-foreground);
   --md-surface: var(--vscode-editor-background);
   --md-tint: var(--vscode-editor-background);
+  --md-cell-bg: var(--vscode-editor-background);
   --md-muted: var(--vscode-descriptionForeground);
   --md-line: var(--vscode-contrastBorder, var(--vscode-editor-foreground));
   --md-accent: var(--vscode-textLink-foreground);
@@ -718,6 +721,10 @@ body.vscode-high-contrast-light {
   background: var(--md-tint);
   color: var(--md-h3);
   font-weight: 600;
+}
+
+.vscode-body table:not(.frontmatter) tbody td {
+  background: var(--md-cell-bg);
 }
 
 .vscode-body table:not(.frontmatter) thead th:first-child {
