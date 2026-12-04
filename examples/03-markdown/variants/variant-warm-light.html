@@ -572,38 +572,42 @@ pre.frontmatter {
   src: url('../fonts/ibm-plex-mono-500.woff2') format('woff2');
 }
 </style>
-<style>/* Markdown Layout & Design — Feinschliff über den VS-Code-Defaults.
+<style>/* Markdown Layout & Design — Cool Teal.
    Defaults bleiben die Basis; dazu kommen IBM Plex, eine leichte
    Farbabstufung der Überschriften und ruhige Flächen. */
 
 body.vscode-light {
-  --md-ink: #16202c;
-  --md-body: #24313f;
-  --md-surface: #ffffff;
-  --md-tint: #f7f9fc;
-  --md-muted: #586474;
-  --md-line: #ccd3dc;
-  --md-accent: #1d5ea8;
-  --md-accent-soft: #e2ebf7;
-  --md-h1: #0f1b26;
-  --md-h2: #1d5ea8;
-  --md-h3: #35506b;
-  --md-h4: #586474;
+  --md-ink: #0f1f1f;
+  --md-body: #1f2d2d;
+  --md-surface: #fdfffe;
+  --md-tint: #f4faf9;
+  --md-muted: #5c7474;
+  --md-line: #cfe0df;
+  --md-accent: #1f6b6b;
+  --md-accent-soft: #dff1f1;
+  --md-code-bg: #f5fbfa;
+  --md-code-border: #d7e8e6;
+  --md-h1: #0f1f1f;
+  --md-h2: #1f6b6b;
+  --md-h3: #3d7a7a;
+  --md-h4: #5c7474;
 }
 
 body.vscode-dark {
-  --md-ink: #e3e8ef;
-  --md-body: #d7dee7;
-  --md-surface: #19202a;
-  --md-tint: #141b24;
-  --md-muted: #98a4b3;
-  --md-line: #2e3845;
-  --md-accent: #72a9ea;
-  --md-accent-soft: #1b2a3d;
-  --md-h1: #f2f5f9;
-  --md-h2: #8bbcf0;
-  --md-h3: #b7cde6;
-  --md-h4: #98a4b3;
+  --md-ink: #eef6f5;
+  --md-body: #d7e6e5;
+  --md-surface: #142020;
+  --md-tint: #0f1a1a;
+  --md-muted: #8fa9a8;
+  --md-line: #263a39;
+  --md-accent: #6fc9c9;
+  --md-accent-soft: #14302f;
+  --md-code-bg: #0e1918;
+  --md-code-border: #223634;
+  --md-h1: #eef6f5;
+  --md-h2: #6fc9c9;
+  --md-h3: #a9d4d3;
+  --md-h4: #8fa9a8;
 }
 
 body.vscode-high-contrast,
@@ -616,6 +620,8 @@ body.vscode-high-contrast-light {
   --md-line: var(--vscode-contrastBorder, var(--vscode-editor-foreground));
   --md-accent: var(--vscode-textLink-foreground);
   --md-accent-soft: var(--vscode-editor-background);
+  --md-code-bg: var(--vscode-editor-background);
+  --md-code-border: var(--md-line);
   --md-h1: var(--vscode-editor-foreground);
   --md-h2: var(--vscode-textLink-foreground);
   --md-h3: var(--vscode-editor-foreground);
@@ -659,7 +665,8 @@ body.vscode-high-contrast-light {
 }
 
 .vscode-body pre {
-  border-color: var(--md-line);
+  background-color: var(--md-code-bg);
+  border-color: var(--md-code-border);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -683,21 +690,50 @@ body.vscode-high-contrast-light {
   color: var(--md-body);
 }
 
-.vscode-body table {
-  border: 1px solid var(--md-line);
-  border-collapse: collapse;
-  clip-path: inset(0 round 8px);
+/* Tabellen: der Rahmen entsteht aus den Zellrändern, damit die
+   abgerundeten Ecken nicht weggeschnitten werden. */
+.vscode-body table:not(.frontmatter) {
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
-.vscode-body th,
-.vscode-body td {
-  border-color: var(--md-line);
+.vscode-body table:not(.frontmatter) th,
+.vscode-body table:not(.frontmatter) td {
+  border: none;
+  border-right: 1px solid var(--md-line);
+  border-bottom: 1px solid var(--md-line);
 }
 
-.vscode-body thead th {
+.vscode-body table:not(.frontmatter) th:first-child,
+.vscode-body table:not(.frontmatter) td:first-child {
+  border-left: 1px solid var(--md-line);
+}
+
+.vscode-body table:not(.frontmatter) > tbody > tr + tr > td {
+  border-top: none;
+}
+
+.vscode-body table:not(.frontmatter) thead th {
+  border-top: 1px solid var(--md-line);
   background: var(--md-tint);
   color: var(--md-h3);
   font-weight: 600;
+}
+
+.vscode-body table:not(.frontmatter) thead th:first-child {
+  border-top-left-radius: 8px;
+}
+
+.vscode-body table:not(.frontmatter) thead th:last-child {
+  border-top-right-radius: 8px;
+}
+
+.vscode-body table:not(.frontmatter) tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 8px;
+}
+
+.vscode-body table:not(.frontmatter) tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 8px;
 }
 
 .vscode-body hr {
@@ -759,6 +795,8 @@ body.vscode-light {
   --md-line: #e2d8cf;
   --md-accent: #b5652a;
   --md-accent-soft: #f6e8db;
+  --md-code-bg: #fffaf5;
+  --md-code-border: #e8d9cb;
   --md-h1: #1c1714;
   --md-h2: #9a4f1f;
   --md-h3: #7a5a45;
@@ -772,6 +810,8 @@ body.vscode-dark {
   --md-line: #3a3028;
   --md-accent: #e8a06a;
   --md-accent-soft: #3a2718;
+  --md-code-bg: #1a1310;
+  --md-code-border: #3a2c22;
   --md-h1: #f5efe9;
   --md-h2: #e8a06a;
   --md-h3: #c9a98f;

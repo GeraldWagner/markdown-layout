@@ -10,7 +10,9 @@ const media = join(__dirname, '..', 'media');
 test('design.css contains the refinement tokens and heading hierarchy', () => {
   const css = readFileSync(join(media, 'design.css'), 'utf8');
 
-  assert.match(css, /--md-accent-soft:\s*#e2ebf7/);
+  assert.match(css, /--md-accent-soft:\s*#dff1f1/);
+  assert.match(css, /--md-accent:\s*#1f6b6b/);
+  assert.match(css, /--md-code-bg:/);
   assert.match(css, /--md-h1:/);
   assert.match(css, /--md-h2:/);
   assert.match(css, /\.vscode-body h2\s*\{/);

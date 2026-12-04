@@ -21,16 +21,54 @@ const columnsCss = readFileSync(join(root, 'extension/media/columns.css'), 'utf8
 const previewJs = readFileSync(join(root, 'extension/media/preview.js'), 'utf8');
 
 const variants = {
-  editorial: {
-    title: 'A — Editorial Blue',
-    note: 'H1 fast schwarz, H2 blau, H3 blaugrau. Ruhig und klar.',
+  teal: {
+    title: 'A — Cool Teal (Default)',
+    note: 'Kühler Teal-Akzent, frische Flächen, H2 in Petrol.',
     css: `
 .vscode-body h1 { border-bottom: 2px solid var(--md-accent-soft); padding-bottom: .2em; }
 .vscode-body h2 { border-bottom: 1px solid var(--md-accent-soft); }
 `,
   },
+  editorial: {
+    title: 'B — Editorial Blue',
+    note: 'H1 fast schwarz, H2 blau, H3 blaugrau. Ruhig und klar.',
+    css: `
+body.vscode-light {
+  --md-body: #24313f;
+  --md-surface: #ffffff;
+  --md-tint: #f7f9fc;
+  --md-muted: #586474;
+  --md-line: #ccd3dc;
+  --md-accent: #1d5ea8;
+  --md-accent-soft: #e2ebf7;
+  --md-code-bg: #f7f9fc;
+  --md-code-border: #dbe3ec;
+  --md-h1: #0f1b26;
+  --md-h2: #1d5ea8;
+  --md-h3: #35506b;
+  --md-h4: #586474;
+}
+body.vscode-dark {
+  --md-body: #d7dee7;
+  --md-surface: #19202a;
+  --md-tint: #141b24;
+  --md-muted: #98a4b3;
+  --md-line: #2e3845;
+  --md-accent: #72a9ea;
+  --md-accent-soft: #1b2a3d;
+  --md-code-bg: #141b24;
+  --md-code-border: #2a3442;
+  --md-h1: #f2f5f9;
+  --md-h2: #8bbcf0;
+  --md-h3: #b7cde6;
+  --md-h4: #98a4b3;
+}
+.vscode-body h1 { border-bottom: 2px solid var(--md-accent-soft); padding-bottom: .2em; }
+.vscode-body h2 { border-bottom: 1px solid var(--md-accent-soft); }
+`,
+  },
   warm: {
-    title: 'B — Warm Terracotta',
+    title: 'C — Warm Terracotta',
     note: 'Wärmerer Akzent, cremige Flächen, H2 in Terrakotta.',
     css: `
 body.vscode-light {
@@ -41,6 +79,8 @@ body.vscode-light {
   --md-line: #e2d8cf;
   --md-accent: #b5652a;
   --md-accent-soft: #f6e8db;
+  --md-code-bg: #fffaf5;
+  --md-code-border: #e8d9cb;
   --md-h1: #1c1714;
   --md-h2: #9a4f1f;
   --md-h3: #7a5a45;
@@ -54,44 +94,12 @@ body.vscode-dark {
   --md-line: #3a3028;
   --md-accent: #e8a06a;
   --md-accent-soft: #3a2718;
+  --md-code-bg: #1a1310;
+  --md-code-border: #3a2c22;
   --md-h1: #f5efe9;
   --md-h2: #e8a06a;
   --md-h3: #c9a98f;
   --md-h4: #b3a395;
-}
-.vscode-body h1 { border-bottom: 2px solid var(--md-accent-soft); padding-bottom: .2em; }
-.vscode-body h2 { border-bottom: 1px solid var(--md-accent-soft); }
-`,
-  },
-  teal: {
-    title: 'C — Cool Teal',
-    note: 'Kühler Teal-Akzent, frische Flächen, H2 in Petrol.',
-    css: `
-body.vscode-light {
-  --md-body: #1f2d2d;
-  --md-surface: #fdfffe;
-  --md-tint: #f4faf9;
-  --md-muted: #5c7474;
-  --md-line: #cfe0df;
-  --md-accent: #1f6b6b;
-  --md-accent-soft: #dff1f1;
-  --md-h1: #0f1f1f;
-  --md-h2: #1f6b6b;
-  --md-h3: #3d7a7a;
-  --md-h4: #5c7474;
-}
-body.vscode-dark {
-  --md-body: #d7e6e5;
-  --md-surface: #142020;
-  --md-tint: #0f1a1a;
-  --md-muted: #8fa9a8;
-  --md-line: #263a39;
-  --md-accent: #6fc9c9;
-  --md-accent-soft: #14302f;
-  --md-h1: #eef6f5;
-  --md-h2: #6fc9c9;
-  --md-h3: #a9d4d3;
-  --md-h4: #8fa9a8;
 }
 .vscode-body h1 { border-bottom: 2px solid var(--md-accent-soft); padding-bottom: .2em; }
 .vscode-body h2 { border-bottom: 1px solid var(--md-accent-soft); }

@@ -50,10 +50,9 @@ Rechts
 
 ## Design
 
-- **Überschriften:** H1 fast schwarz, H2 in der Akzentfarbe, H3 blaugrau, H4–H6 gedämpft. Das macht die Hierarchie ohne zusätzliche Größen klar.
-- **IBM Plex Sans** ist lokal gebündelt und funktioniert offline. Code bleibt der VS-Code-Editor-Font.
-- **Dark Mode:** `.drawio.svg`-Bilder werden automatisch gegen `*-dark.drawio.svg` getauscht, wenn die Datei existiert.
-- **Varianten:** `examples/03-markdown/variants/compare.html` im Browser öffnen. Dort liegen Editorial Blue, Warm Terracotta und Cool Teal, jeweils Light und Dark.
+- **Default: Cool Teal** — H2 in Petrol, frische Flächen, H1 fast schwarz, H3 türkisgrau.
+- **Alternativen:** Editorial Blue (näher am Referenz-Look) und Warm Terracotta (wärmer, cremiger).
+- **Varianten:** `examples/03-markdown/variants/compare.html` im Browser öffnen. Dort liegen alle drei Richtungen, jeweils Light und Dark.
 
 ## Beispiele ansehen
 
@@ -89,6 +88,6 @@ body.vscode-light {
 }
 ```
 
-Verfügbar: `--md-ink`, `--md-body`, `--md-surface`, `--md-tint`, `--md-muted`, `--md-line`, `--md-accent`, `--md-accent-soft`, `--md-h1` bis `--md-h4`.
+Verfügbar: `--md-ink`, `--md-body`, `--md-surface`, `--md-tint`, `--md-muted`, `--md-line`, `--md-accent`, `--md-accent-soft`, `--md-code-bg`, `--md-code-border`, `--md-h1` bis `--md-h4`.
 
 Wer die Warm- oder Teal-Richtung will, kopiert den passenden Token-Block aus `tools/render-variants.mjs`.

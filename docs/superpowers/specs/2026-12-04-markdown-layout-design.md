@@ -1,7 +1,7 @@
 # Markdown Layout & Design — Design Spec
 
 **Datum:** 2026-12-04
-**Status:** Umgesetzt (v0.3, Default-first)
+**Status:** Umgesetzt (v0.4, Cool Teal)
 **Repo:** `/Users/g-rald/Development/playground/markdown-layout`
 
 ## 1. Ziel
@@ -198,33 +198,37 @@ Die Extension definiert nur Tokens, die sie tatsächlich braucht, auf den Theme-
 
 ```css
 body.vscode-light {
-  --md-ink: #16202c;
-  --md-body: #24313f;
-  --md-surface: #ffffff;
-  --md-tint: #f7f9fc;
-  --md-muted: #586474;
-  --md-line: #ccd3dc;
-  --md-accent: #1d5ea8;
-  --md-accent-soft: #e2ebf7;
-  --md-h1: #0f1b26;
-  --md-h2: #1d5ea8;
-  --md-h3: #35506b;
-  --md-h4: #586474;
+  --md-ink: #0f1f1f;
+  --md-body: #1f2d2d;
+  --md-surface: #fdfffe;
+  --md-tint: #f4faf9;
+  --md-muted: #5c7474;
+  --md-line: #cfe0df;
+  --md-accent: #1f6b6b;
+  --md-accent-soft: #dff1f1;
+  --md-code-bg: #f5fbfa;
+  --md-code-border: #d7e8e6;
+  --md-h1: #0f1f1f;
+  --md-h2: #1f6b6b;
+  --md-h3: #3d7a7a;
+  --md-h4: #5c7474;
 }
 
 body.vscode-dark {
-  --md-ink: #e3e8ef;
-  --md-body: #d7dee7;
-  --md-surface: #19202a;
-  --md-tint: #141b24;
-  --md-muted: #98a4b3;
-  --md-line: #2e3845;
-  --md-accent: #72a9ea;
-  --md-accent-soft: #1b2a3d;
-  --md-h1: #f2f5f9;
-  --md-h2: #8bbcf0;
-  --md-h3: #b7cde6;
-  --md-h4: #98a4b3;
+  --md-ink: #eef6f5;
+  --md-body: #d7e6e5;
+  --md-surface: #142020;
+  --md-tint: #0f1a1a;
+  --md-muted: #8fa9a8;
+  --md-line: #263a39;
+  --md-accent: #6fc9c9;
+  --md-accent-soft: #14302f;
+  --md-code-bg: #0e1918;
+  --md-code-border: #223634;
+  --md-h1: #eef6f5;
+  --md-h2: #6fc9c9;
+  --md-h3: #a9d4d3;
+  --md-h4: #8fa9a8;
 }
 ```
 
@@ -247,10 +251,10 @@ body.vscode-dark {
 | `h4`–`h6` | `color: var(--md-h4)` |
 | `a` | `color: var(--md-accent)` |
 | `code` inline | `background: var(--md-accent-soft)`, `padding: 1px 5px`, `border-radius: 4px` |
-| `pre` | `border-color: var(--md-line)`, `border-radius: 10px`, `overflow: hidden`; Hintergrund und Textfarben bleiben Default |
+| `pre` | `background-color: var(--md-code-bg)`, `border-color: var(--md-code-border)`, `border-radius: 10px`, `overflow: hidden`; Textfarben und Highlight.js bleiben Default |
 | `pre code` | kein eigener Hintergrund, kein zusätzliches Padding |
 | `blockquote` | `background: var(--md-tint)`, `border: 1px solid var(--md-line)`, `border-left: 3px solid var(--md-accent)`, `border-radius: 8px`, `padding: 12px 16px` |
-| `table` | `border: 1px solid var(--md-line)`, `border-collapse: collapse`, `clip-path: inset(0 round 8px)` |
+| `table` | `border-collapse: separate; border-spacing: 0`; Rahmen aus Zellrändern (`border-right`/`border-bottom`, `border-left` auf der ersten Zelle) |
 | `thead th` | `background: var(--md-tint)`, `color: var(--md-h3)`, `font-weight: 600` |
 | `hr` | `border-color: var(--md-line)` |
 | `img` | `border-radius: 8px` |
@@ -258,7 +262,7 @@ body.vscode-dark {
 | `details` | `background: var(--md-tint)`, `border: 1px solid var(--md-line)`, `border-radius: 8px`, `padding: 8px 12px` |
 | `mark` | `background: var(--md-accent-soft)`, `color: inherit` |
 
-Die abgerundeten Tabellenecken entstehen über `clip-path: inset(0 round 8px)`. Das funktioniert auch mit `border-collapse: collapse` und erhält die kompakten Zellrahmen.
+Die Ecken werden über `border-radius` auf der ersten und letzten Kopfzelle sowie der ersten und letzten Zelle der Schlusszeile gerundet. Der Rahmen bleibt sichtbar, weil er aus den Zellrändern besteht und nicht per `clip-path` weggeschnitten wird.
 
 ### 5.4 Spalten-CSS
 
@@ -420,8 +424,8 @@ Das Repo wird in `markdown-layout/` initialisiert. `.gitignore` enthält `node_m
 
 Unter `examples/03-markdown/variants/compare.html` liegen drei Richtungen als Live-Iframes, jeweils Light und Dark:
 
-- **A — Editorial Blue:** H1 fast schwarz, H2 blau, H3 blaugrau. Der Default und die nächste Variante zur Referenz.
-- **B — Warm Terracotta:** wärmerer Akzent, cremige Flächen, H2 in Terrakotta.
-- **C — Cool Teal:** kühler Teal-Akzent, frische Flächen, H2 in Petrol.
+- **A — Cool Teal (Default):** kühler Teal-Akzent, frische Flächen, H2 in Petrol.
+- **B — Editorial Blue:** H1 fast schwarz, H2 blau, H3 blaugrau. Nächste am Referenz-Look.
+- **C — Warm Terracotta:** wärmerer Akzent, cremige Flächen, H2 in Terrakotta.
 
 Die Varianten sind reine Token-Overrides. Wer eine andere Richtung will, kopiert den Block aus `tools/render-variants.mjs` in ein eigenes `markdown.styles` oder ändert die Tokens in `media/design.css`.
