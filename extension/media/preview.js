@@ -9,7 +9,31 @@
     return document.body.classList.contains(DARK_CLASS);
   }
 
+  function wrapTables() {
+    for (const table of document.querySelectorAll('.markdown-body table:not(.frontmatter)')) {
+      if (table.parentElement?.classList.contains('md-table-wrap')) {
+        continue;
+      }
+      const wrapper = document.createElement('div');
+      wrapper.className = 'md-table-wrap';
+      table.parentNode.insertBefore(wrapper, table);
+      wrapper.appendChild(table);
+    }
+  }
+
+  function wrapFigures() {
+    for (const image of document.querySelectorAll(`img[src$="${SOURCE_SUFFIX}"]`)) {
+      const paragraph = image.closest('p');
+      if (paragraph) {
+        paragraph.classList.add('md-figure');
+      }
+    }
+  }
+
   function update() {
+    wrapTables();
+    wrapFigures();
+
     const dark = isDark();
     const images = document.querySelectorAll(`img[src$="${SOURCE_SUFFIX}"]`);
 

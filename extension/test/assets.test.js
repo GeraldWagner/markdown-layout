@@ -20,7 +20,7 @@ test('design.css contains the refinement tokens and heading hierarchy', () => {
   assert.match(css, /\.vscode-body h2\s*\{/);
   assert.match(css, /\.vscode-body pre\s*\{/);
   assert.match(css, /border-radius:\s*6px/);
-  assert.match(css, /font-family:\s*var\(--markdown-font-family,\s*"IBM Plex Sans"/);
+  assert.match(css, /font-family:\s*var\(--markdown-font-family,\s*"IBM Plex Serif"/);
   assert.match(css, /--md-bg:\s*#f3f5f8/);
 });
 
@@ -32,12 +32,13 @@ test('columns.css stacks columns below 720px', () => {
   assert.match(css, /grid-template-columns:\s*1fr !important/);
 });
 
-test('fonts.css defines IBM Plex Sans and Mono', () => {
+test('fonts.css defines the bundled Plex faces', () => {
   const css = readFileSync(join(media, 'fonts.css'), 'utf8');
 
   assert.match(css, /font-family: 'IBM Plex Sans'/);
   assert.match(css, /font-weight: 400 700/);
   assert.match(css, /font-family: 'IBM Plex Mono'/);
+  assert.match(css, /font-family: 'IBM Plex Serif'/);
 });
 
 test('preview.js swaps drawio images for dark mode', () => {

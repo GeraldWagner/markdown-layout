@@ -17,27 +17,27 @@ body.vscode-light {
   --md-h4: #586474;
   --md-code-bg: #ffffff;
   --md-code-border: #ccd3dc;
-  --md-inline-code-bg: #e2ebf7;
+  --md-inline-code-bg: color-mix(in srgb, var(--md-accent) 10%, transparent);
   --md-table-head-bg: #f3f5f8;
 }
 
 body.vscode-dark {
-  --md-bg: #11151b;
-  --md-surface: #19202a;
-  --md-ink: #e3e8ef;
-  --md-body: #e3e8ef;
-  --md-muted: #98a4b3;
-  --md-line: #2e3845;
+  --md-bg: #1e1e1e;
+  --md-surface: color-mix(in srgb, #1e1e1e 86%, white 14%);
+  --md-ink: #d4d4d4;
+  --md-body: #d4d4d4;
+  --md-muted: #9d9d9d;
+  --md-line: color-mix(in srgb, #d4d4d4 22%, transparent);
   --md-accent: #72a9ea;
-  --md-accent-soft: #1b2a3d;
-  --md-h1: #e3e8ef;
+  --md-accent-soft: color-mix(in srgb, #72a9ea 16%, transparent);
+  --md-h1: #d4d4d4;
   --md-h2: #72a9ea;
   --md-h3: #a9c3e0;
-  --md-h4: #98a4b3;
-  --md-code-bg: #19202a;
-  --md-code-border: #2e3845;
-  --md-inline-code-bg: #1b2a3d;
-  --md-table-head-bg: #11151b;
+  --md-h4: #9d9d9d;
+  --md-code-bg: color-mix(in srgb, #1e1e1e 86%, white 14%);
+  --md-code-border: color-mix(in srgb, #d4d4d4 18%, transparent);
+  --md-inline-code-bg: color-mix(in srgb, #d4d4d4 10%, transparent);
+  --md-table-head-bg: #1e1e1e;
 }
 
 body.vscode-high-contrast,
@@ -61,18 +61,30 @@ body.vscode-high-contrast-light {
 }
 
 .vscode-body {
+  --md-radius-card: 12px;
+  --md-radius-small: 5px;
   min-height: 100vh;
   padding-top: 0;
   background: var(--md-bg);
   color: var(--md-body);
-  font-family: var(--markdown-font-family, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
-  font-size: var(--markdown-font-size, 15px);
+  font-family: var(--markdown-font-family, "IBM Plex Serif", Georgia, "Times New Roman", serif);
+  font-size: var(--markdown-font-size, 16px);
+  line-height: 1.65;
 }
 
 .markdown-body {
-  max-width: 1120px;
+  max-width: 860px;
   margin: 0 auto;
   padding: 40px clamp(16px, 4vw, 40px) 72px;
+}
+
+.vscode-body h1,
+.vscode-body h2,
+.vscode-body h3,
+.vscode-body h4,
+.vscode-body h5,
+.vscode-body h6 {
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
 }
 
 .vscode-body h1 {
@@ -81,8 +93,8 @@ body.vscode-high-contrast-light {
   letter-spacing: -0.01em;
   text-wrap: balance;
   color: var(--md-h1);
-  border-bottom: 1px solid var(--md-line);
-  padding-bottom: 0.2em;
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
 .vscode-body h2 {
@@ -90,8 +102,8 @@ body.vscode-high-contrast-light {
   line-height: 1.3;
   text-wrap: balance;
   color: var(--md-h2);
-  border-bottom: 1px solid var(--md-accent-soft);
-  padding-bottom: 0.15em;
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
 .vscode-body h3 {
@@ -118,14 +130,14 @@ body.vscode-high-contrast-light {
 .vscode-body code {
   background: var(--md-inline-code-bg);
   color: var(--md-ink);
-  border-radius: 3px;
-  padding: 1px 5px;
+  border-radius: var(--md-radius-small);
+  padding: 1px 4px;
 }
 
 .vscode-body pre {
   background: var(--md-code-bg);
   border: 1px solid var(--md-code-border);
-  border-radius: 6px;
+  border-radius: var(--md-radius-card);
   overflow: hidden;
 }
 
@@ -143,7 +155,7 @@ body.vscode-high-contrast-light {
   background: var(--md-surface);
   border: 1px solid var(--md-line);
   border-left: 3px solid var(--md-accent);
-  border-radius: 6px;
+  border-radius: var(--md-radius-card);
   padding: 12px 16px;
   color: var(--md-body);
 }
@@ -174,11 +186,12 @@ body.vscode-high-contrast-light {
 .vscode-body table:not(.frontmatter) thead th {
   border-top: 1px solid var(--md-line);
   background: var(--md-table-head-bg);
-  color: var(--md-muted);
-  font-size: 12px;
+  color: var(--md-h3);
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .vscode-body table:not(.frontmatter) tbody td {
@@ -187,19 +200,42 @@ body.vscode-high-contrast-light {
 }
 
 .vscode-body table:not(.frontmatter) thead th:first-child {
-  border-top-left-radius: 6px;
+  border-top-left-radius: var(--md-radius-card);
 }
 
 .vscode-body table:not(.frontmatter) thead th:last-child {
-  border-top-right-radius: 6px;
+  border-top-right-radius: var(--md-radius-card);
 }
 
 .vscode-body table:not(.frontmatter) tbody tr:last-child td:first-child {
-  border-bottom-left-radius: 6px;
+  border-bottom-left-radius: var(--md-radius-card);
 }
 
 .vscode-body table:not(.frontmatter) tbody tr:last-child td:last-child {
-  border-bottom-right-radius: 6px;
+  border-bottom-right-radius: var(--md-radius-card);
+}
+
+.md-table-wrap {
+  overflow-x: auto;
+  margin: 0.7em 0;
+  border-radius: var(--md-radius-card);
+}
+
+.md-table-wrap table:not(.frontmatter) {
+  margin: 0;
+}
+
+.md-figure {
+  max-width: none !important;
+  overflow-x: auto;
+  margin: 1em 0;
+  padding-bottom: 4px;
+}
+
+.md-figure img {
+  min-width: 760px;
+  width: 100%;
+  height: auto;
 }
 
 .vscode-body hr {
@@ -207,18 +243,18 @@ body.vscode-high-contrast-light {
 }
 
 .vscode-body img {
-  border-radius: 6px;
+  border-radius: var(--md-radius-card);
 }
 
 .vscode-body kbd {
   border: 1px solid var(--md-line);
-  border-radius: 3px;
+  border-radius: var(--md-radius-small);
 }
 
 .vscode-body details {
   background: var(--md-surface);
   border: 1px solid var(--md-line);
-  border-radius: 6px;
+  border-radius: var(--md-radius-card);
   padding: 8px 12px;
 }
 

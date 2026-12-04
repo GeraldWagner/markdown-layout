@@ -50,11 +50,11 @@ Rechts
 
 ## Design
 
-- **Default: Reference Blue.** Seitenhintergrund `#f3f5f8` / `#11151b`, Karten auf `#ffffff` / `#19202a`, Ink `#16202c` / `#e3e8ef`, Akzent `#1d5ea8` / `#72a9ea`.
-- **IBM Plex Sans** ist lokal gebündelt und funktioniert offline. Code bleibt der VS-Code-Editor-Font.
+- **Default: Reference Blue.** Light: `bg #f3f5f8`, `surface #ffffff`, Ink `#16202c`, Akzent `#1d5ea8`. Dark: der Preview übernimmt deinen VS-Code-Editor-Hintergrund und legt Karten leicht heller darüber.
+- **Schrift:** IBM Plex Serif für den Fließtext (16px/1.65), IBM Plex Sans für Headlines und Tabellenköpfe, IBM Plex Mono bzw. der VS-Code-Editor-Font für Code. Alles lokal gebündelt, offline nutzbar.
 - **Überschriften:** H1 Ink mit Linie, H2 im Referenz-Blau, H3 gedämpftes Blaugrau, H4–H6 muted.
 - **Flächen:** Code, Zitate und Tabellen liegen als Surface-Karten mit `line`-Rahmen auf dem `bg`-Grund. Die Tabelle hat einen leicht abgesetzten Kopf.
-- **Dark Mode:** `.drawio.svg`-Bilder werden automatisch gegen `*-dark.drawio.svg` getauscht, wenn die Datei existiert.
+- **Dark Mode:** Die `.drawio.svg`-Dateien enthalten selbst eine Light- und eine Dark-Gruppe (`prefers-color-scheme`). `media/preview.js` tauscht zusätzlich auf `*-dark.drawio.svg`, sofern es geladen ist.
 - **Varianten:** `examples/03-markdown/variants/compare.html`. Dort liegen Reference Blue (Default), Cool Teal und Warm Terracotta, jeweils Light und Dark.
 
 ## Beispiele ansehen

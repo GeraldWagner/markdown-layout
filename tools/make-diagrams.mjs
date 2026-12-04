@@ -119,9 +119,9 @@ function renderNode(node, palette) {
   return parts.join('\n');
 }
 
-function renderEdge(edge, palette) {
+function renderEdge(edge, palette, prefix = '') {
   const stroke = edge.color === 'muted' ? palette.muted : palette.accent;
-  const marker = edge.color === 'muted' ? 'arrowMuted' : 'arrowAccent';
+  const marker = `${prefix}${edge.color === 'muted' ? 'arrowMuted' : 'arrowAccent'}`;
   const d = edge.points.map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x} ${y}`).join(' ');
   const dash = edge.dashed ? ' stroke-dasharray="5 4"' : '';
   const parts = [
@@ -138,12 +138,11 @@ function renderEdge(edge, palette) {
   return parts.join('\n');
 }
 
-function renderSvg(diagram, palette, { background = false } = {}) {
+function renderSvgBody(diagram, palette, { background = false, prefix = '' } = {}) {
   const parts = [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${diagram.width} ${diagram.height}" width="${diagram.width}" height="${diagram.height}" role="img" aria-label="${escapeXml(diagram.title)}">`,
     '<defs>',
-    `<marker id="arrowMuted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${palette.muted}"/></marker>`,
-    `<marker id="arrowAccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${palette.accent}"/></marker>`,
+    `<marker id="${prefix}arrowMuted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${palette.muted}"/></marker>`,
+    `<marker id="${prefix}arrowAccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${palette.accent}"/></marker>`,
     '</defs>',
   ];
 
@@ -152,14 +151,34 @@ function renderSvg(diagram, palette, { background = false } = {}) {
   }
 
   for (const edge of diagram.edges) {
-    parts.push(renderEdge(edge, palette));
+    parts.push(renderEdge(edge, palette, prefix));
   }
   for (const node of diagram.nodes) {
     parts.push(renderNode(node, palette));
   }
 
-  parts.push('</svg>');
   return parts.join('\n');
+}
+
+function renderSvg(diagram, palette, options = {}) {
+  const body = renderSvgBody(diagram, palette, options);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${diagram.width} ${diagram.height}" width="${diagram.width}" height="${diagram.height}" role="img" aria-label="${escapeXml(diagram.title)}">${body}</svg>`;
+}
+
+function renderAdaptiveSvg(diagram, lightPalette, darkPalette) {
+  const lightBody = renderSvgBody(diagram, lightPalette, { background: true, prefix: 'l-' });
+  const darkBody = renderSvgBody(diagram, darkPalette, { background: true, prefix: 'd-' });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${diagram.width} ${diagram.height}" width="${diagram.width}" height="${diagram.height}" role="img" aria-label="${escapeXml(diagram.title)}">
+<style>
+  .md-theme-dark { display: none; }
+  @media (prefers-color-scheme: dark) {
+    .md-theme-light { display: none; }
+    .md-theme-dark { display: inline; }
+  }
+</style>
+<g class="md-theme-light">${lightBody}</g>
+<g class="md-theme-dark">${darkBody}</g>
+</svg>`;
 }
 
 function renderMxfile(diagram, palette) {
@@ -224,6 +243,12 @@ function renderMxfile(diagram, palette) {
 function renderDrawioSvg(diagram, palette, { background = true } = {}) {
   const content = escapeXml(renderMxfile(diagram, palette));
   const svg = renderSvg(diagram, palette, { background });
+  return svg.replace('<svg ', `<svg content="${content}" `);
+}
+
+function renderAdaptiveDrawioSvg(diagram, lightPalette, darkPalette) {
+  const content = escapeXml(renderMxfile(diagram, lightPalette));
+  const svg = renderAdaptiveSvg(diagram, lightPalette, darkPalette);
   return svg.replace('<svg ', `<svg content="${content}" `);
 }
 
@@ -337,7 +362,7 @@ const expected = [];
 for (const [name, diagram] of Object.entries(diagrams)) {
   const lightSvg = renderDrawioSvg(diagram, light, { background: true });
   const darkSvg = renderDrawioSvg(diagram, dark, { background: true });
-  const paperSvg = renderDrawioSvg(diagram, paper, { background: true });
+  const paperSvg = renderAdaptiveDrawioSvg(diagram, paper, dark);
 
   const lightPath = join(root, `examples/02-html-drawio-svg/assets/${name}-light.drawio.svg`);
   const darkPath = join(root, `examples/02-html-drawio-svg/assets/${name}-dark.drawio.svg`);

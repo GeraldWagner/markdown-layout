@@ -1,14 +1,14 @@
 # Markdown Layout & Design — Design Spec
 
 **Datum:** 2026-12-04
-**Status:** Umgesetzt (v0.5, Referenz-DNA)
+**Status:** Umgesetzt (v0.6, Serif-Test)
 **Repo:** `/Users/g-rald/Development/playground/markdown-layout`
 
 ## 1. Ziel
 
 Eine lokale VS-Code-Extension, die den eingebauten Markdown-Preview gezielt verfeinert und explizite Spalten im Markdown erlaubt.
 
-Die Extension überträgt die Design-DNA der Vorlage auf den Preview: Seitenhintergrund `bg`, Karten auf `surface`, IBM Plex Sans (lokal gebündelt), die Referenz-Typografie und Blau als Akzent. Das komplette Code-Highlighting bleibt der VS-Code-Default, ebenso der Editor-Font für Code.
+Die Extension überträgt die Design-DNA der Vorlage auf den Preview: Seitenhintergrund `bg`, Karten auf `surface`, IBM Plex Serif für den Fließtext, IBM Plex Sans für Headlines, die Referenz-Typografie und Blau als Akzent. Das komplette Code-Highlighting bleibt der VS-Code-Default, ebenso der Editor-Font für Code.
 
 Zusätzlich entstehen drei Beispiele, die denselben Inhalt in drei Formen zeigen:
 
@@ -23,7 +23,7 @@ Die Beispiele vergleichen **Inhalt, Struktur und Diagrammtreue**, nicht Pixel-Gl
 - Kein Marketplace-Release, kein `.vsix` in v1.
 - Kein eigenes Sidebar-Panel und keine Theme-Auswahl-UI.
 - Kein Farbsystem außerhalb der Vorlage. Die Palette kommt aus der Referenz; Abweichungen sind nur die Varianten in Abschnitt 12.
-- Keine eigene Code-Typografie und keine eigenen Code-Farben. IBM Plex Sans wird lokal gebündelt; Code bleibt der VS-Code-Editor-Font, Highlight.js bleibt Default.
+- Keine eigene Code-Typografie und keine eigenen Code-Farben. IBM Plex Serif/Sans/Mono werden lokal gebündelt; Code bleibt der VS-Code-Editor-Font, Highlight.js bleibt Default.
 - Keine Spezialkomponenten (Facts-Grid, Chips, Steps, Findings, Panels) als eigene Markdown-Syntax. Im Markdown-Beispiel werden sie zu Tabellen, Listen und Zitaten.
 - Keine Editor-Unterstützung (Syntax-Highlighting, Vorschau-Snippets) für `:::`.
 - Keine PDF-/HTML-Export-Funktion.
@@ -53,9 +53,10 @@ Das ist die Palette der Vorlage, der HTML-Beispiele und der Extension-Default. D
 
 ### 3.2 Typografie
 
-- Fließtext: IBM Plex Sans, lokal als woff2 gebündelt (OFL). Der Nutzer kann über `markdown.preview.fontFamily` weiterhin eine eigene Schrift erzwingen.
+- Fließtext: IBM Plex Serif, lokal als woff2 gebündelt (OFL), 16px/1.65. Der Nutzer kann über `markdown.preview.fontFamily` weiterhin eine eigene Schrift erzwingen.
+- Headlines und Tabellenköpfe: IBM Plex Sans.
 - Code: bleibt der VS-Code-Editor-Font (`--vscode-editor-font-family`), Highlight.js bleibt Default.
-- Größen aus der Vorlage: Body 15px/1.6, H1 `clamp(28px, 4vw, 40px)`, H2 23px, H3 16px; Fließtext `max-width: 72ch`. Der Nutzer kann die Größe über `markdown.preview.fontSize` überschreiben; wir setzen nur den Fallback.
+- Größen: H1 `clamp(28px, 4vw, 40px)`, H2 23px, H3 16px; Fließtext `max-width: 72ch`. Der Nutzer kann die Größe über `markdown.preview.fontSize` überschreiben; wir setzen nur den Fallback.
 - Überschriften-Hierarchie:
   - H1: Ink, 1px Unterstrich in `--md-line`
   - H2: Referenz-Blau, 1px Unterstrich in `--md-accent-soft`
@@ -219,22 +220,22 @@ body.vscode-light {
 }
 
 body.vscode-dark {
-  --md-bg: #11151b;
-  --md-surface: #19202a;
-  --md-ink: #e3e8ef;
-  --md-body: #e3e8ef;
-  --md-muted: #98a4b3;
-  --md-line: #2e3845;
+  --md-bg: var(--vscode-editor-background);
+  --md-surface: color-mix(in srgb, var(--vscode-editor-background) 86%, white 14%);
+  --md-ink: var(--vscode-editor-foreground);
+  --md-body: var(--vscode-editor-foreground);
+  --md-muted: var(--vscode-descriptionForeground);
+  --md-line: color-mix(in srgb, var(--vscode-editor-foreground) 22%, transparent);
   --md-accent: #72a9ea;
-  --md-accent-soft: #1b2a3d;
-  --md-h1: #e3e8ef;
+  --md-accent-soft: color-mix(in srgb, #72a9ea 16%, transparent);
+  --md-h1: var(--vscode-editor-foreground);
   --md-h2: #72a9ea;
   --md-h3: #a9c3e0;
-  --md-h4: #98a4b3;
-  --md-code-bg: #19202a;
-  --md-code-border: #2e3845;
-  --md-inline-code-bg: #1b2a3d;
-  --md-table-head-bg: #11151b;
+  --md-h4: var(--vscode-descriptionForeground);
+  --md-code-bg: color-mix(in srgb, var(--vscode-editor-background) 86%, white 14%);
+  --md-code-border: color-mix(in srgb, var(--vscode-editor-foreground) 18%, transparent);
+  --md-inline-code-bg: color-mix(in srgb, var(--vscode-editor-foreground) 10%, transparent);
+  --md-table-head-bg: var(--vscode-editor-background);
 }
 ```
 
@@ -250,8 +251,9 @@ body.vscode-dark {
 
 | Element | Änderung |
 |---|---|
-| Body | `background: var(--md-bg)`, `color: var(--md-body)`, `font-family: var(--markdown-font-family, "IBM Plex Sans", …)`, `font-size: var(--markdown-font-size, 15px)` |
+| Body | `background: var(--md-bg)`, `color: var(--md-body)`, `font-family: var(--markdown-font-family, "IBM Plex Serif", …)`, `font-size: var(--markdown-font-size, 16px)`, `line-height: 1.65` |
 | `.markdown-body` | `max-width: 1120px`, zentriert, `padding: 40px clamp(16px, 4vw, 40px) 72px` |
+| `h1`–`h6` | `font-family: "IBM Plex Sans", …` |
 | `h1` | `font-size: clamp(28px, 4vw, 40px)`, `color: var(--md-h1)`, 1px Unterstrich in `--md-line` |
 | `h2` | `font-size: 23px`, `color: var(--md-h2)`, 1px Unterstrich in `--md-accent-soft` |
 | `h3` | `font-size: 16px`, `color: var(--md-h3)` |
@@ -263,7 +265,7 @@ body.vscode-dark {
 | `pre code` | kein eigener Hintergrund, kein zusätzliches Padding |
 | `blockquote` | `background: var(--md-surface)`, `border: 1px solid var(--md-line)`, `border-left: 3px solid var(--md-accent)`, `border-radius: 6px`, `padding: 12px 16px` |
 | `table` | `background: var(--md-surface)`, `border-collapse: separate; border-spacing: 0`; Rahmen aus Zellrändern |
-| `thead th` | `background: var(--md-table-head-bg)`, `color: var(--md-muted)`, 12px, uppercase, `letter-spacing: .06em`, `font-weight: 600` |
+| `thead th` | `background: var(--md-table-head-bg)`, `color: var(--md-muted)`, `font-family: "IBM Plex Sans", …`, 12px, uppercase, `letter-spacing: .06em`, `font-weight: 600` |
 | `tbody td` | `background: var(--md-surface)` |
 | `hr` | `border-color: var(--md-line)` |
 | `img` | `border-radius: 6px` |
@@ -356,6 +358,8 @@ Jede `.drawio.svg` besteht aus:
 1. einem gerenderten SVG-Body mit den sichtbaren Knoten, Kanten und Labels,
 2. einem `content`-Attribut auf dem Root-`<svg>`, das das XML-escapte `<mxfile>` mit `<mxGraphModel>` enthält.
 
+Die Markdown-Varianten enthalten zusätzlich zwei Gruppen (`md-theme-light`/`md-theme-dark`) und eine `@media (prefers-color-scheme: dark)`-Regel. Dadurch schaltet das Diagramm auch ohne Preview-Script korrekt.
+
 Das XML ist unkomprimiert, enthält die Pflichtzellen `<mxCell id="0"/>` und `<mxCell id="1" parent="0"/>`, eindeutige IDs, `vertex="1"` für Knoten und `edge="1"` für Kanten. Damit lässt sich jede Datei unter `app.diagrams.net` öffnen und weiterbearbeiten, ohne lokale draw.io-Installation.
 
 Das Skript ist deterministisch: gleiche Eingabe erzeugt byte-gleiche Ausgabe. Ein `--check`-Modus prüft, ob alle erwarteten Dateien existieren und das `content`-Attribut wohlgeformtes XML enthält.
@@ -425,7 +429,7 @@ Das Repo wird in `markdown-layout/` initialisiert. `.gitignore` enthält `node_m
 ## 11. Annahmen
 
 - `::: columns` gilt als „Markdown" im Sinne der Vorgabe „nur Markdown und drawio.svg". Verboten sind rohe HTML-Blöcke und Inline-SVGs. Falls `:::` ebenfalls ausgeschlossen sein soll, kann das Markdown-Beispiel die Spalten nicht zeigen.
-- Referenzierte SVGs erben keine Theme-Variablen. Deshalb bekommen die Markdown-Diagramme eine helle und eine dunkle `.drawio.svg`-Variante; `media/preview.js` tauscht sie zur Laufzeit. Das Markdown selbst bleibt bei einer Referenz.
+- Die Markdown-Diagramme enthalten beide Paletten im selben SVG (Light/Dark-Gruppen, `prefers-color-scheme`). `media/preview.js` tauscht zusätzlich auf `*-dark.drawio.svg`, falls das Script geladen ist. Das Markdown selbst bleibt bei einer Referenz.
 - Die Extension fügt kein Sidebar-Panel hinzu. Sie erscheint in der Extensions-Liste und verändert den Markdown-Preview.
 - Die Extension übernimmt die Referenz-DNA (IBM Plex, `bg` + `surface`, 1120px). Die HTML-Beispiele zeigen denselben Look mit den vollen Spezialkomponenten; das Markdown-Beispiel zeigt die realistische Reduktion auf Standard-Markdown.
 

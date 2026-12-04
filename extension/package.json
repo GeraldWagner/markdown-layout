@@ -2,7 +2,7 @@
   "name": "markdown-layout",
   "displayName": "Markdown Layout & Design",
   "description": "Abgerundete Ecken, Akzentfarben und Spalten für den Markdown-Preview.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "local",
   "private": true,
   "engines": {
@@ -28,5 +28,6 @@
   },
   "scripts": {
     "test": "node --test test/*.test.js"
-  }
+  },
+  "activationEvents": []
 }
