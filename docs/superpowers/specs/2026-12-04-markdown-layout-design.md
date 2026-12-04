@@ -1,7 +1,7 @@
 # Markdown Layout & Design — Design Spec
 
 **Datum:** 2026-12-04
-**Status:** Entwurf zur Review (v0.2, Default-first)
+**Status:** Umgesetzt (v0.3, Default-first)
 **Repo:** `/Users/g-rald/Development/playground/markdown-layout`
 
 ## 1. Ziel
@@ -101,9 +101,6 @@ extension/
     ],
     "markdown.markdownItPlugins": true
   },
-  "dependencies": {
-    "markdown-it-container": "^4.0.0"
-  },
   "devDependencies": {
     "markdown-it": "^14.0.0"
   },
@@ -159,9 +156,11 @@ Regeln:
 - Eine nicht geschlossene Box schließt markdown-it am Dokumentende automatisch.
 - Passen weniger oder mehr `::: column`-Blöcke zur deklarierten Anzahl, fließt das CSS-Grid weiter; es gibt keinen Parserfehler.
 
+`markdown-it-container` unterstützt keine verschachtelten Container mit demselben `:::`-Marker: der äußere Block würde am ersten inneren `:::` schließen. Deshalb implementiert `lib/columns.js` eine kleine eigene Block-Rule mit einem Nesting-Zähler. Die Syntax bleibt wie oben; die Extension hat dadurch keine Runtime-Abhängigkeit. `:::`-Zeilen innerhalb eines Code-Fence werden beim Suchen des Container-Endes übersprungen.
+
 ### 4.5 Rendering
 
-Der Renderer setzt Attribute auf den vorhandenen Token und ruft `self.renderToken(...)` auf. Dadurch bleiben VS Codes `data-line`-/`code-line`-Attribute für die Editor-Synchronisation erhalten.
+Die Block-Rule setzt `class` und `style` direkt auf den Tokens; der Renderer ruft `self.renderToken(...)` auf. Dadurch bleiben VS Codes `data-line`-/`code-line`-Attribute für die Editor-Synchronisation erhalten.
 
 Ergebnis:
 
@@ -338,6 +337,7 @@ Das Skript ist deterministisch: gleiche Eingabe erzeugt byte-gleiche Ausgabe. Ei
 8. `::: column` außerhalb von `::: columns` erzeugt keinen Fehler.
 9. Eine nicht geschlossene Box wird am Dokumentende geschlossen.
 10. Der Renderer verwendet `self.renderToken` und verwirft von markdown-it gesetzte Attribute nicht.
+11. Ein `:::` innerhalb eines Code-Fence schließt den Container nicht vorzeitig.
 
 Der Test prüft keine VS-Code-Interna. Dafür gibt es die manuelle Abnahme in Abschnitt 10.
 

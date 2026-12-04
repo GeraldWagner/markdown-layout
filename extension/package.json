@@ -1,0 +1,28 @@
+{
+  "name": "markdown-layout",
+  "displayName": "Markdown Layout & Design",
+  "description": "Abgerundete Ecken, Akzentfarben und Spalten für den Markdown-Preview.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "private": true,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "markdown.previewStyles": [
+      "./media/design.css",
+      "./media/columns.css"
+    ],
+    "markdown.markdownItPlugins": true
+  },
+  "devDependencies": {
+    "markdown-it": "^14.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
