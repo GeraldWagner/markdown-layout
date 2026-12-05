@@ -1045,8 +1045,9 @@ kurzen Abschnitt **Draw.io-Stil** mit Palettenübersicht.
   die UI-Linien sind `#e4dccb`/`#d2c8b5`. Karten und Diagramme bleiben weiß.
 - **Live-Umschaltung verifiziert:** In einer geöffneten Test-Instanz wurde
   `markdownLayout.previewTheme` von `auto` auf `light` geändert; der Preview
-  wechselte ohne Fenster-Reload auf `md-force-light`, warmen Papierhintergrund
-  und `assets/landscape.drawio.svg`.
+  wechselte ohne Fenster-Reload auf `md-force-light`, hellen Hintergrund und
+  `assets/landscape.drawio.svg`; die warme Papierfläche ist anschließend per
+  QA geprüft.
 - **Skill:** `.agents/skills/drawio-diagrams/SKILL.md` beschreibt den Modus,
   die mitziehenden Code-Karten, die QA-Befehle und die häufigen Fehler.
 
