@@ -1,6 +1,12 @@
 /* Markdown Layout & Design — Referenz-DNA.
-   Grund: bg + surface, Ink, Blau als Akzent, IBM Plex.
-   Keine erfundenen Farbwelten; die Vorlage gibt die Rollen vor. */
+   Grund: bg + surface, Ink, Blau als Akzent.
+   Keine erfundenen Farbwelten; die Vorlage gibt die Rollen vor.
+   Dieses Stylesheet wird ausschließlich über "markdown.previewStyles"
+   in den Markdown-Preview geladen. Es verändert keine VS-Code-UI- oder
+   Chat-Schrift: dort bleibt die Editor-/UI-Schrift aus den
+   Benutzereinstellungen (z. B. JetBrains) unangetastet.
+   Preview-Typografie: Fließtext, Überschriften und Tabellen
+   IBM Plex Sans, Code IBM Plex Mono. */
 
 body.vscode-light {
   --md-bg: #f3f5f8;
@@ -8,7 +14,8 @@ body.vscode-light {
   --md-ink: #16202c;
   --md-body: #16202c;
   --md-muted: #586474;
-  --md-line: #ccd3dc;
+  --md-line: #e3e7ec;
+  --md-line-strong: #cfd6de;
   --md-accent: #1d5ea8;
   --md-accent-soft: #e2ebf7;
   --md-h1: #16202c;
@@ -16,28 +23,36 @@ body.vscode-light {
   --md-h3: #3d5a78;
   --md-h4: #586474;
   --md-code-bg: #ffffff;
-  --md-code-border: #ccd3dc;
-  --md-inline-code-bg: color-mix(in srgb, var(--md-accent) 10%, transparent);
-  --md-table-head-bg: color-mix(in srgb, var(--md-surface) 88%, var(--md-accent) 12%);
+  --md-code-border: var(--md-line);
+  --md-inline-code-bg: #f2f8f5;
+  --md-inline-code-border: color-mix(in srgb, #2f7552 15%, transparent);
+  --md-inline-code-ink: #2f7552;
+  --md-list-marker: #9a5b12;
+  --md-table-head-bg: #ffffff;
 }
 
 body.vscode-dark {
-  --md-bg: #1e1e1e;
-  --md-surface: color-mix(in srgb, #1e1e1e 86%, white 14%);
-  --md-ink: #d4d4d4;
-  --md-body: #d4d4d4;
-  --md-muted: #9d9d9d;
-  --md-line: color-mix(in srgb, #d4d4d4 22%, transparent);
+  /* Referenzpalette, identisch mit den Diagramm-SVGs: bg/surface/line/accent. */
+  --md-bg: #11151b;
+  --md-surface: #19202a;
+  --md-ink: #e3e8ef;
+  --md-body: #d8e0ea;
+  --md-muted: #98a4b3;
+  --md-line: #2e3845;
+  --md-line-strong: #3a4757;
   --md-accent: #72a9ea;
-  --md-accent-soft: color-mix(in srgb, #72a9ea 16%, transparent);
-  --md-h1: #d4d4d4;
+  --md-accent-soft: #1b2a3d;
+  --md-h1: #e3e8ef;
   --md-h2: #72a9ea;
   --md-h3: #a9c3e0;
-  --md-h4: #9d9d9d;
-  --md-code-bg: color-mix(in srgb, #1e1e1e 86%, white 14%);
-  --md-code-border: color-mix(in srgb, #d4d4d4 18%, transparent);
-  --md-inline-code-bg: color-mix(in srgb, #d4d4d4 10%, transparent);
-  --md-table-head-bg: color-mix(in srgb, var(--md-surface) 78%, var(--md-accent) 22%);
+  --md-h4: #98a4b3;
+  --md-code-bg: #19202a;
+  --md-code-border: var(--md-line);
+  --md-inline-code-bg: color-mix(in srgb, #6fc499 5%, var(--md-surface));
+  --md-inline-code-border: color-mix(in srgb, #9fd6b9 30%, transparent);
+  --md-inline-code-ink: #9fd6b9;
+  --md-list-marker: #e2a55c;
+  --md-table-head-bg: #19202a;
 }
 
 body.vscode-high-contrast,
@@ -48,6 +63,7 @@ body.vscode-high-contrast-light {
   --md-body: var(--vscode-editor-foreground);
   --md-muted: var(--vscode-descriptionForeground);
   --md-line: var(--vscode-contrastBorder, var(--vscode-editor-foreground));
+  --md-line-strong: var(--md-line);
   --md-accent: var(--vscode-textLink-foreground);
   --md-accent-soft: var(--vscode-editor-background);
   --md-h1: var(--vscode-editor-foreground);
@@ -57,6 +73,9 @@ body.vscode-high-contrast-light {
   --md-code-bg: var(--vscode-editor-background);
   --md-code-border: var(--md-line);
   --md-inline-code-bg: var(--vscode-editor-background);
+  --md-inline-code-border: var(--md-line);
+  --md-inline-code-ink: var(--vscode-editor-foreground);
+  --md-list-marker: var(--vscode-textLink-foreground);
   --md-table-head-bg: var(--vscode-editor-background);
 }
 
@@ -67,45 +86,49 @@ body.vscode-body {
 }
 
 .vscode-body {
-  --md-radius-card: 12px;
-  --md-radius-small: 5px;
-  /* VS Code always defines --markdown-font-family/--markdown-font-size inline.
-     Using those variables as the first choice silently replaced the Plex
-     serif with the editor UI font and 14px. The design owns its typography;
-     override these two tokens in markdown.styles if you want your own. */
-  --md-body-font: "IBM Plex Serif", Georgia, "Times New Roman", serif;
-  --md-body-size: 16px;
+  --md-radius-card: 6px;
+  --md-radius-small: 3px;
+  /* Preview-only typography. These tokens never reach the VS Code UI or
+     chat; only the Markdown Preview loads this stylesheet. Override them in
+     markdown.styles if you want a different preview font. */
+  --md-body-font: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --md-sans-font: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --md-body-size: 17px;
   /* Dark fallback so the preview survives a missing vscode-dark class. */
-  --md-bg: #1e1e1e;
-  --md-surface: color-mix(in srgb, #1e1e1e 86%, white 14%);
-  --md-ink: #d4d4d4;
-  --md-body: #d4d4d4;
-  --md-muted: #9d9d9d;
-  --md-line: color-mix(in srgb, #d4d4d4 22%, transparent);
+  --md-bg: #11151b;
+  --md-surface: #19202a;
+  --md-ink: #e3e8ef;
+  --md-body: #d8e0ea;
+  --md-muted: #98a4b3;
+  --md-line: #2e3845;
+  --md-line-strong: #3a4757;
   --md-accent: #72a9ea;
-  --md-accent-soft: color-mix(in srgb, #72a9ea 16%, transparent);
-  --md-h1: #d4d4d4;
+  --md-accent-soft: #1b2a3d;
+  --md-h1: #e3e8ef;
   --md-h2: #72a9ea;
   --md-h3: #a9c3e0;
-  --md-h4: #9d9d9d;
-  --md-code-bg: color-mix(in srgb, #1e1e1e 86%, white 14%);
-  --md-code-border: color-mix(in srgb, #d4d4d4 18%, transparent);
-  --md-inline-code-bg: color-mix(in srgb, #d4d4d4 10%, transparent);
-  --md-table-head-bg: color-mix(in srgb, var(--md-surface) 78%, var(--md-accent) 22%);
+  --md-h4: #98a4b3;
+  --md-code-bg: #19202a;
+  --md-code-border: var(--md-line);
+  --md-inline-code-bg: color-mix(in srgb, #6fc499 5%, var(--md-surface));
+  --md-inline-code-border: color-mix(in srgb, #9fd6b9 30%, transparent);
+  --md-inline-code-ink: #9fd6b9;
+  --md-list-marker: #e2a55c;
+  --md-table-head-bg: #19202a;
   min-height: 100vh;
   padding-top: 0;
   background: var(--md-bg);
   color: var(--md-body);
   font-family: var(--md-body-font);
   font-size: var(--md-body-size);
-  line-height: 1.65;
+  line-height: 1.7;
 }
 
 .markdown-body {
   box-sizing: border-box;
-  max-width: 720px;
+  max-width: 920px;
   margin: 0 auto;
-  padding: 40px clamp(16px, 4vw, 40px) 72px;
+  padding: 40px clamp(20px, 4vw, 44px) 80px;
 }
 
 .vscode-body h1,
@@ -114,11 +137,11 @@ body.vscode-body {
 .vscode-body h4,
 .vscode-body h5,
 .vscode-body h6 {
-  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-family: var(--md-sans-font);
 }
 
 body.vscode-body h1 {
-  font-size: clamp(28px, 4vw, 40px);
+  font-size: clamp(30px, 4vw, 42px);
   line-height: 1.2;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -128,7 +151,7 @@ body.vscode-body h1 {
 }
 
 body.vscode-body h2 {
-  font-size: 23px;
+  font-size: 24px;
   line-height: 1.3;
   text-wrap: balance;
   color: var(--md-h2) !important;
@@ -151,18 +174,30 @@ body.vscode-body h6 {
 }
 
 .vscode-body p {
-  max-width: none;
+  max-width: 80ch;
 }
 
 .vscode-body a {
   color: var(--md-accent);
 }
 
+/* Both ordered and unordered markers (and nested lists) pick up the warm
+   accent; the marker pseudo-element is inherited by every li descendant. */
+body.vscode-body li::marker {
+  color: var(--md-list-marker) !important;
+  font-weight: 600;
+}
+
 .vscode-body code {
+  font-family: "IBM Plex Mono", var(--vscode-editor-font-family, ui-monospace), monospace;
+  font-size: 0.86em;
   background: var(--md-inline-code-bg);
-  color: var(--md-ink);
+  color: var(--md-inline-code-ink);
+  border: 1px solid var(--md-inline-code-border);
   border-radius: var(--md-radius-small);
-  padding: 1px 4px;
+  padding: 0.5px 4px 1.5px;
+  margin: 0 3px 0 0;
+  white-space: nowrap;
 }
 
 .vscode-body pre {
@@ -174,8 +209,10 @@ body.vscode-body h6 {
 
 .vscode-body pre code {
   background: transparent;
+  border: 0;
   border-radius: 0;
   padding: 0;
+  white-space: pre;
 }
 
 .vscode-body pre code > div {
@@ -184,44 +221,46 @@ body.vscode-body h6 {
 }
 
 .vscode-body blockquote {
-  background: var(--md-surface);
-  border: 1px solid var(--md-line);
-  border-left: 3px solid var(--md-accent);
-  border-radius: var(--md-radius-card);
-  padding: 12px 16px;
+  border: 0;
+  border-left: 2px solid var(--md-accent);
+  background: color-mix(in srgb, var(--md-surface) 92%, var(--md-accent) 8%);
+  border-radius: var(--md-radius-small);
+  padding: 14px 18px;
   color: var(--md-body);
 }
 
 /* Tabellen: eine Karte um die Tabelle. Der Wrapper besitzt Rahmen und
    Rundung; die Tabelle selbst zeichnet nur innere Trennlinien. */
 .vscode-body table:not(.frontmatter) {
+  width: 100%;
+  min-width: 720px;
   border-collapse: separate;
   border-spacing: 0;
   background: transparent;
+  font-family: var(--md-sans-font);
+  font-size: 14px;
+  line-height: 1.55;
 }
 
 .vscode-body table:not(.frontmatter) th,
 .vscode-body table:not(.frontmatter) td {
-  border: none;
-  border-right: 1px solid var(--md-line);
-  border-bottom: 1px solid var(--md-line);
-  vertical-align: top;
+  border: 0;
+  border-bottom: 1px solid var(--md-line-strong);
   padding: 10px 14px;
-}
-
-.vscode-body table:not(.frontmatter) th:last-child,
-.vscode-body table:not(.frontmatter) td:last-child {
-  border-right: 0;
+  vertical-align: top;
+  text-align: left;
 }
 
 body.vscode-body table:not(.frontmatter) thead th {
   background: var(--md-table-head-bg) !important;
   color: var(--md-h3) !important;
-  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-family: var(--md-sans-font);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--md-line-strong);
 }
 
 .vscode-body table:not(.frontmatter) tbody td {
@@ -229,16 +268,40 @@ body.vscode-body table:not(.frontmatter) thead th {
   color: var(--md-body);
 }
 
+/* VS Code's built-in markdown CSS also styles code chips. This selector is
+   specific enough to keep the green token and the ext border inside cells. */
+.vscode-body .md-table-wrap td code {
+  background: var(--md-inline-code-bg);
+  color: var(--md-inline-code-ink);
+  border: 1px solid var(--md-inline-code-border);
+  padding: 0.5px 4px 1.5px;
+  margin: 0 3px 0 0;
+  white-space: nowrap;
+}
+
+/* CSS cannot look at preceding text nodes, so this is the closest match for
+   "only when something stands before": an inline chip at the start of a
+   block is flush left; a later chip keeps the 3px breathing room. */
+.vscode-body :not(pre) > code:not(:first-child) {
+  margin-left: 3px;
+}
+
 .vscode-body table:not(.frontmatter) tbody tr:last-child td {
   border-bottom: 0;
 }
 
 .md-table-wrap {
-  overflow-x: auto;
-  margin: 0.7em 0;
+  overflow: hidden;
+  margin: 1.1em 0;
   border: 1px solid var(--md-line);
   border-radius: var(--md-radius-card);
   background: var(--md-surface);
+}
+
+.md-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .md-table-wrap table:not(.frontmatter) {
@@ -248,19 +311,49 @@ body.vscode-body table:not(.frontmatter) thead th {
 
 .md-figure {
   max-width: none !important;
+  position: relative;
   overflow-x: auto;
-  margin: 1em 0;
-  padding-bottom: 4px;
+  margin: 1.25em 0;
+  padding: 0;
 }
 
 .md-figure img {
-  min-width: min(680px, 100%);
+  min-width: 760px;
   width: 100%;
   height: auto;
+  cursor: pointer;
+}
+
+.md-figure .md-diagram-link {
+  display: block;
+  text-decoration: none;
+}
+
+.md-figure .md-zoom-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-radius-small);
+  background: var(--md-surface);
+  color: var(--md-accent);
+  cursor: zoom-in;
+  opacity: 0.82;
+  transition: opacity 120ms ease;
+}
+
+.md-figure .md-zoom-button:hover,
+.md-figure .md-zoom-button:focus-visible {
+  opacity: 1;
 }
 
 @media (max-width: 720px) {
-  .md-table-wrap {
+  .md-table-scroll {
     overflow: visible;
   }
 
@@ -270,42 +363,52 @@ body.vscode-body table:not(.frontmatter) thead th {
   }
 
   .md-table-wrap table:not(.frontmatter),
-  .md-table-wrap thead,
-  .md-table-wrap tbody,
-  .md-table-wrap tr,
-  .md-table-wrap th,
-  .md-table-wrap td {
+  .md-table-wrap table:not(.frontmatter) thead,
+  .md-table-wrap table:not(.frontmatter) tbody,
+  .md-table-wrap table:not(.frontmatter) tr,
+  .md-table-wrap table:not(.frontmatter) th,
+  .md-table-wrap table:not(.frontmatter) td {
     display: block;
   }
 
-  .md-table-wrap thead {
+  .md-table-wrap table:not(.frontmatter) thead {
     display: none;
   }
 
-  .md-table-wrap tr {
-    border-bottom: 1px solid var(--md-line);
+  .md-table-wrap table:not(.frontmatter) tr {
+    border-bottom: 1px solid var(--md-line-strong);
     padding: 8px 0;
   }
 
-  .md-table-wrap tr:last-child {
+  .md-table-wrap table:not(.frontmatter) tr:last-child {
     border-bottom: 0;
   }
 
-  .md-table-wrap td {
+  /* Must match the specificity of the desktop cell rule above, otherwise
+     the desktop padding/border keeps winning and the stacked layout breaks. */
+  .md-table-wrap table:not(.frontmatter) td {
     border: 0;
     padding: 6px 14px;
     overflow-wrap: anywhere;
   }
 
-  .md-table-wrap td code {
+  .md-table-wrap table:not(.frontmatter) td code {
     white-space: normal;
     overflow-wrap: anywhere;
   }
 
-  .md-table-wrap td::before {
+  /* Prose inline code must wrap on narrow screens. Code blocks keep their
+     own scrolling behaviour (pre code is deliberately not targeted). */
+  .vscode-body p code,
+  .vscode-body li code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .md-table-wrap table:not(.frontmatter) td::before {
     content: attr(data-label);
     display: block;
-    font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    font-family: var(--md-sans-font);
     font-size: 12px;
     font-weight: 600;
     color: var(--md-muted);
@@ -318,7 +421,10 @@ body.vscode-body table:not(.frontmatter) thead th {
 }
 
 .vscode-body hr {
-  border-color: var(--md-line);
+  border: 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--md-line) 80%, transparent);
+  margin: 2.4em 0;
 }
 
 .vscode-body img {
@@ -340,4 +446,318 @@ body.vscode-body table:not(.frontmatter) thead th {
 .vscode-body mark {
   background: var(--md-accent-soft);
   color: inherit;
+}
+
+/* Lightbox (Öffnen/Schließen kommt in Task B). */
+.md-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  place-items: center;
+  padding: 24px;
+  background: rgba(8, 12, 18, 0.88);
+  backdrop-filter: blur(6px);
+}
+
+.md-lightbox.is-open {
+  display: grid;
+}
+
+.md-lightbox img {
+  max-width: 96vw;
+  max-height: 88vh;
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+}
+
+.md-lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--md-line);
+  border-radius: 50%;
+  background: var(--md-surface);
+  color: var(--md-accent);
+  font-size: 22px;
+  line-height: 1;
+  cursor: zoom-out;
+}
+
+.md-lightbox-edit {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-radius-small);
+  background: var(--md-surface);
+  color: var(--md-accent);
+  font: 600 13px "IBM Plex Sans", sans-serif;
+  text-decoration: none;
+}
+
+.md-lightbox-edit:hover {
+  border-color: var(--md-accent);
+}
+
+.md-lightbox-edit[hidden] {
+  display: none;
+}
+
+body.md-lightbox-open {
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------------------
+   Theme override layer.
+
+   Some colour themes ship their own markdown.previewStyles (One Dark Pro is
+   the important one). Those rules target the preview body with three class
+   tokens and use !important on table cell borders, so the base rules above
+   can lose in the real window even when they win in a Default Dark Modern
+   window. This final layer re-asserts the design with selectors that outrank
+   the theme rules. It only matches the Markdown Preview body; the VS Code UI
+   and chat never load this stylesheet.
+
+   [class] is deliberate: it adds one class-level specificity token, so the
+   body rule beats
+   .vscode-dark[data-vscode-theme-name="One Dark Pro"].vscode-body.
+   --------------------------------------------------------------------------- */
+body.vscode-body[data-vscode-theme-name][class] {
+  background: var(--md-bg) !important;
+  color: var(--md-body) !important;
+  font-family: var(--md-body-font) !important;
+  font-size: var(--md-body-size) !important;
+  line-height: 1.7 !important;
+  padding-top: 0 !important;
+}
+
+/* Headings re-assert the type scale; the H1/H2 underlines from the base
+   layer stay. One Dark Pro otherwise forces its github-markdown margins,
+   line-height and near-white colour onto every heading. */
+body.vscode-body[data-vscode-theme-name][class] h1 {
+  font-family: var(--md-sans-font) !important;
+  font-size: clamp(30px, 4vw, 42px) !important;
+  line-height: 1.2 !important;
+  color: var(--md-h1) !important;
+  margin: 1.4em 0 0.6em !important;
+  padding-bottom: 0.2em !important;
+  border-bottom: 1px solid var(--md-line) !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] h2 {
+  font-family: var(--md-sans-font) !important;
+  font-size: 24px !important;
+  line-height: 1.3 !important;
+  color: var(--md-h2) !important;
+  margin: 1.8em 0 0.55em !important;
+  padding-bottom: 0.15em !important;
+  border-bottom: 1px solid var(--md-accent-soft) !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] h3 {
+  font-family: var(--md-sans-font) !important;
+  font-size: 18px !important;
+  line-height: 1.4 !important;
+  color: var(--md-h3) !important;
+  margin: 1.6em 0 0.5em !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] h4 {
+  font-family: var(--md-sans-font) !important;
+  font-size: 16px !important;
+  line-height: 1.4 !important;
+  color: var(--md-h4) !important;
+  margin: 1.4em 0 0.4em !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] h5 {
+  font-family: var(--md-sans-font) !important;
+  font-size: 15px !important;
+  line-height: 1.4 !important;
+  color: var(--md-h4) !important;
+  margin: 1.4em 0 0.4em !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] h6 {
+  font-family: var(--md-sans-font) !important;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+  color: var(--md-h4) !important;
+  margin: 1.4em 0 0.4em !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] p {
+  margin: 0 0 1.1em !important;
+  max-width: 80ch;
+}
+
+body.vscode-body[data-vscode-theme-name][class] ul,
+body.vscode-body[data-vscode-theme-name][class] ol {
+  padding-left: 1.5em !important;
+  margin: 0 0 1.1em !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] li::marker {
+  color: var(--md-list-marker) !important;
+  font-weight: 600;
+}
+
+body.vscode-body[data-vscode-theme-name][class] a {
+  color: var(--md-accent) !important;
+}
+
+/* Inline code only. pre > code keeps the theme's syntax-token colours; this
+   layer touches surfaces and layout, never highlight token colours. */
+body.vscode-body[data-vscode-theme-name][class] :not(pre) > code {
+  font-family: "IBM Plex Mono", var(--vscode-editor-font-family, ui-monospace), monospace !important;
+  font-size: 0.86em !important;
+  background: var(--md-inline-code-bg) !important;
+  color: var(--md-inline-code-ink) !important;
+  border: 1px solid var(--md-inline-code-border) !important;
+  border-radius: var(--md-radius-small) !important;
+  padding: 0.5px 4px 1.5px !important;
+  margin: 0 3px 0 0 !important;
+}
+
+/* The table cell chip needs the same treatment; it is not a direct child of
+   an element that the prose rule above can rely on. */
+body.vscode-body[data-vscode-theme-name][class] .md-table-wrap td code {
+  font-family: "IBM Plex Mono", var(--vscode-editor-font-family, ui-monospace), monospace !important;
+  background: var(--md-inline-code-bg) !important;
+  color: var(--md-inline-code-ink) !important;
+  border: 1px solid var(--md-inline-code-border) !important;
+  border-radius: var(--md-radius-small) !important;
+  padding: 0.5px 4px 1.5px !important;
+  margin: 0 3px 0 0 !important;
+}
+
+/* Same "no left indent at block start" rule for prose and table chips. It is
+   placed after the table chip rule so equal specificity resolves in favour
+   of the left margin. */
+body.vscode-body[data-vscode-theme-name][class] :not(pre) > code:not(:first-child) {
+  margin-left: 3px !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] .markdown-body pre {
+  background: var(--md-code-bg) !important;
+  border: 1px solid var(--md-code-border) !important;
+  border-radius: var(--md-radius-card) !important;
+  overflow: auto !important;
+  padding: 16px !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] blockquote {
+  border: 0 !important;
+  border-left: 2px solid var(--md-accent) !important;
+  background: color-mix(in srgb, var(--md-surface) 92%, var(--md-accent) 8%) !important;
+  border-radius: var(--md-radius-small) !important;
+  padding: 14px 18px !important;
+  margin: 1.5em 0 !important;
+  color: var(--md-body) !important;
+}
+
+/* One Dark Pro sets display:block/overflow:auto on tables and an !important
+   full border on cells. The wrapper still owns the card; the table itself is
+   a plain table again and only draws horizontal rules. */
+body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) {
+  display: table !important;
+  width: 100% !important;
+  min-width: 720px !important;
+  margin: 0 !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  background: transparent !important;
+  font-family: var(--md-sans-font) !important;
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+  overflow: visible !important;
+}
+
+body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) th,
+body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) td {
+  border-top: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 1px solid var(--md-line-strong) !important;
+  padding: 10px 14px !important;
+  vertical-align: top;
+}
+
+body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) thead th {
+  background: var(--md-table-head-bg) !important;
+  color: var(--md-h3) !important;
+  font-family: var(--md-sans-font) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  white-space: nowrap !important;
+  border-bottom: 1px solid var(--md-line-strong) !important;
+}
+
+body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] hr {
+  height: 1px !important;
+  border: 0 !important;
+  background: color-mix(in srgb, var(--md-line) 80%, transparent) !important;
+  margin: 2.4em 0 !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] .markdown-body img {
+  border-radius: var(--md-radius-card) !important;
+}
+
+/* Theme link rules (One Dark Pro underlines links on hover) must not draw an
+   underline under the diagram or the lightbox edit link, and the cursor keeps
+   the edit/zoom split in every theme. */
+body.vscode-body[data-vscode-theme-name][class] .md-figure img {
+  cursor: pointer !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] .md-figure .md-diagram-link,
+body.vscode-body[data-vscode-theme-name][class] .md-lightbox-edit {
+  text-decoration: none !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] .md-figure .md-zoom-button {
+  cursor: zoom-in !important;
+}
+
+/* Keep the stacked mobile table after the desktop re-assertion above. */
+@media (max-width: 720px) {
+  body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) thead {
+    display: none !important;
+  }
+
+  body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) tbody,
+  body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) tr,
+  body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) td {
+    display: block !important;
+  }
+
+  body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) td {
+    border: 0 !important;
+    padding: 6px 14px !important;
+  }
 }

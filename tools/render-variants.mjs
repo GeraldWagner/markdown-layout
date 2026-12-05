@@ -8,7 +8,6 @@ const root = resolve(here, '..');
 const out = join(root, 'examples/03-markdown/variants');
 const require = createRequire(join(root, 'extension', 'package.json'));
 const MarkdownIt = require('markdown-it');
-const { extendMarkdownIt } = require(join(root, 'extension', 'lib', 'columns.js'));
 
 const markdown = readFileSync(join(root, 'examples/03-markdown/index.md'), 'utf8');
 const vscodeCss = readFileSync('/tmp/vscode-markdown.css', 'utf8');
@@ -17,7 +16,6 @@ const fontsCss = readFileSync(join(root, 'extension/media/fonts.css'), 'utf8').r
   `url('../fonts/`,
 );
 const designCss = readFileSync(join(root, 'extension/media/design.css'), 'utf8');
-const columnsCss = readFileSync(join(root, 'extension/media/columns.css'), 'utf8');
 const previewJs = readFileSync(join(root, 'extension/media/preview.js'), 'utf8');
 
 const variants = {
@@ -111,7 +109,6 @@ body.vscode-dark {
 mkdirSync(out, { recursive: true });
 
 const md = new MarkdownIt({ html: true, linkify: true, typographer: true });
-extendMarkdownIt(md);
 const body = md.render(markdown);
 
 function renderHtml(variantCss, dark) {
@@ -141,7 +138,6 @@ body.vscode-dark {
 ${vscodeVars}
 <style>${fontsCss}</style>
 <style>${designCss}</style>
-<style>${columnsCss}</style>
 <style>${variantCss}</style>
 <style>
   body.vscode-body { max-width: 1120px; margin: 0 auto; padding: 40px 32px 72px; }

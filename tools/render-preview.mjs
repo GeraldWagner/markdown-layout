@@ -7,7 +7,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
 const require = createRequire(join(root, 'extension', 'package.json'));
 const MarkdownIt = require('markdown-it');
-const { extendMarkdownIt } = require(join(root, 'extension', 'lib', 'columns.js'));
 
 const markdownPath = join(root, 'examples/03-markdown/index.md');
 const args = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
@@ -21,7 +20,6 @@ const fontsCss = readFileSync(join(root, 'extension/media/fonts.css'), 'utf8').r
   `url('file://${join(root, 'extension/media/fonts')}/`,
 );
 const designCss = readFileSync(join(root, 'extension/media/design.css'), 'utf8');
-const columnsCss = readFileSync(join(root, 'extension/media/columns.css'), 'utf8');
 const previewJs = readFileSync(join(root, 'extension/media/preview.js'), 'utf8');
 
 let vscodeCss;
@@ -39,7 +37,6 @@ if (existsSync(vscodeCssPath)) {
 }
 
 const md = new MarkdownIt({ html: true, linkify: true, typographer: true });
-extendMarkdownIt(md);
 const body = md.render(markdown);
 
 const vscodeVars = dark
@@ -68,7 +65,6 @@ const html = `<!doctype html>
 ${vscodeVars}
 <style>${fontsCss}</style>
 <style>${designCss}</style>
-<style>${columnsCss}</style>
 <style>
   body.vscode-body { max-width: 1120px; margin: 0 auto; padding: 40px 32px 72px; }
 </style>

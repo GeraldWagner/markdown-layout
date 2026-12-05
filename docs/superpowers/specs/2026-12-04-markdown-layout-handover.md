@@ -2,8 +2,12 @@
 
 **Datum:** 2026-12-04
 **Repo:** `/Users/g-rald/Development/playground/markdown-layout`
-**Aktueller Quellstand:** `0.3.1` (committed)
-**Installiert:** `local.markdown-layout@0.3.1` als VSIX + alter Symlink `local.markdown-layout` (0.1.0)
+**Aktueller Quellstand:** `0.11.0` (Arbeitsbaum, nicht committed)
+**Installiert:** `local.markdown-layout@0.11.0` (nur diese Version in `~/.vscode/extensions/local.markdown-layout-0.11.0`, in `extensions.json` gepinnt, `.obsolete` bereinigt; nach dem Update einmal **vollständig neu starten**)
+**Build-Artefakt:** `markdown-layout-0.11.0.vsix`
+**Spalten-Feature:** am 2026-12-05 **entfernt/vertagt** (`:::`-Container, `lib/columns.js`, `media/columns.css` und die Spalten-Tests sind gelöscht)
+**Screenshots:** `extension/media/screenshot-dark.png` und `-light.png`, eingebunden in beide READMEs
+**Packaged QA:** **ausstehend** (kein GUI-Lauf in dieser Runde)
 **Letzter Commit:** `f81b0e6 feat: apply reference design DNA and fix preview image swap`
 
 ## 1. Worum es geht
@@ -11,9 +15,10 @@
 Eine lokale VS-Code-Extension, die den eingebauten Markdown-Preview gestaltet:
 
 - Design-DNA der Referenz (`bg` + `surface`, IBM Plex, Blau als Akzent)
-- IBM Plex Serif für den Fließtext, IBM Plex Sans für Headlines/Tabellenköpfe, Mono für Code
-- explizite Spalten über `::: columns` / `::: column`
+- IBM Plex Sans für Fließtext, Headlines/Tabellenköpfe, Mono für Code (seit 0.5.0; die früheren Serif-Experimente sind Historie)
 - abgerundete Karten, Code-Blöcke, Tabellen, Zitate, Bilder
+- Diagramm-Bearbeitung (Klick = draw.io, ⤢ = Lightbox mit **✎ Bearbeiten**)
+- **Historisch:** explizite Spalten über `::: columns` / `::: column` — am 2026-12-05 entfernt/vertagt
 - drei Beispiel-Ordner: Original-HTML, HTML mit `.drawio.svg`, Markdown mit `.drawio.svg`
 - Design-Varianten: Reference Blue, Cool Teal, Warm Terracotta
 
@@ -21,25 +26,27 @@ Das Design ist in `compare.html` sichtbar und gefällt. Der **echte VS-Code-Prev
 
 ## 2. Aktueller Zustand in einem Satz
 
-Die Extension funktioniert im **Extension Development Host** und in einem **frisch geöffneten Fenster mit VSIX 0.2.0**. Ein **altes Fenster** läuft noch mit **0.1.0** und zeigt deshalb keine Headline-Farben. Die **Tabellen-Ecken** sind noch nicht sauber (geplante Wrapper-Card-Lösung nicht umgesetzt). Die Multi-Width-Screenshots sind nur teilweise erzeugt.
+Die Extension funktioniert im **Extension Development Host** und in einem **frisch geöffneten Fenster mit VSIX 0.2.0**. Ein **altes Fenster** lief noch mit **0.1.0** und zeigte deshalb keine Headline-Farben. Die **Tabellen-Ecken** waren noch nicht sauber (geplante Wrapper-Card-Lösung nicht umgesetzt). Die Multi-Width-Screenshots waren nur teilweise erzeugt.
+
+> Historischer Stand vor der Polish-Runde. Der aktuelle Stand steht in §13 und §14.
 
 ## 3. Dateien und Struktur
 
 ```
 extension/
-  package.json                 # 0.2.0, contributes: previewStyles, previewScripts, markdownItPlugins
-  extension.js                 # activate() -> { extendMarkdownIt }
-  lib/columns.js               # eigene markdown-it-Block-Rule mit Nesting-Zähler
+  package.json                 # 0.11.0, contributes: previewStyles, previewScripts
+  .vscodeignore                # hält Tests/Skripte/node_modules aus dem VSIX
+  LICENSE                      # MIT
+  CHANGELOG.md                 # im Repo-Root
   media/
     fonts.css                  # IBM Plex Sans/Mono/Serif (lokal, OFL)
     design.css                 # Tokens, Typografie, Karten, Tabellen, Radien
-    columns.css                # .md-columns / .md-column, responsive Stacking <720px
     preview.js                 # Dark-Image-Swap, Table-Wrapper, Figure-Wrapper
+    screenshot-dark.png        # README-Screenshot (One Dark Pro)
+    screenshot-light.png       # README-Screenshot (Light)
     fonts/                     # woff2 + LICENSE
   test/
-    columns.test.js            # Parser-Tests
-    assets.test.js             # CSS-/Preview-Smoke-Tests
-    extension.test.js          # activate() + Manifest
+    assets.test.js             # CSS-/Preview-/Manifest-Smoke-Tests (18)
   scripts/install-local.mjs    # Symlink/Copy-Installation
 examples/
   01-original-html/            # Referenz-Nachbau, Inline-SVG
@@ -109,7 +116,7 @@ docs/superpowers/
 ### 5.1 Automatisiert
 
 ```bash
-cd extension && npm test        # 17/17 grün
+cd extension && npm test        # 27/27 grün
 node tools/make-diagrams.mjs --check
 for f in examples/.../*.drawio.svg; do xmllint --noout "$f"; done
 node --check extension/media/preview.js
@@ -272,15 +279,17 @@ Die Eckzellen-Radien entfallen; der Wrapper besitzt die Rundung.
 
 ## 10. Akzeptanz-Checkliste für die Übergabe
 
-- [ ] Extension-Seite zeigt die erwartete Version und README
-- [ ] Normaler Preview (kein Dev Host) zeigt H2 blau, H3 blaugrau
-- [ ] Tabelle ist eine runde Card ohne Ecken-Artefakte
-- [ ] Tabellen/Code/Diagramme scrollen bei 768/390 innerhalb ihres Containers
-- [ ] Columns stacken unter 720px
-- [ ] Dark-Diagramm ist dunkel, Light-Diagramm hell
-- [ ] `npm test` 17/17
-- [ ] `make-diagrams --check` + `xmllint` grün
-- [ ] `compare.html` und Preview wirken wie derselbe Look (Light/Dark-Kontext beachten)
+- [ ] Extension-Seite zeigt die erwartete Version und README (0.5.0 installiert und gepinnt; nach Reload prüfen)
+- [x] Echte Preview im Testfenster zeigt H2 blau, H3 blaugrau (Verifier, 70/70 Quellstand)
+- [ ] Installierter Preview (kein Dev Host) zeigt denselben Stand (0.11.0 installiert; nach Neustart prüfen)
+- [x] Tabelle ist eine runde Card ohne Ecken-Artefakte
+- [x] Tabellen/Code/Diagramme scrollen bei 900/640px innerhalb ihres Containers
+- [x] Columns stacken unter 860px
+- [x] Dark-Diagramm ist dunkel, Light-Diagramm hell
+- [x] `npm test` 28/28
+- [x] `make-diagrams --check` + `xmllint` grün
+- [ ] `compare.html` und Preview wirken wie derselbe Look (Palette jetzt identisch; kein erneuter Vergleich in dieser Runde)
+- [x] Lightbox öffnet/schließt per Maus, Tastatur und Backdrop; Fokusfalle und Fokus-Rückgabe sind verifiziert (70/70 Quellstand)
 
 ## 11. Wichtige Befehle
 
@@ -307,13 +316,18 @@ tools/snapshot-vscode.sh /tmp/vscode.png
 
 # VSIX
 cd extension
-npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.3.1.vsix
-code --install-extension ../markdown-layout-0.3.1.vsix --force
+npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.5.0.vsix
+code --install-extension ../markdown-layout-0.5.0.vsix --force
+
+# Packaged QA (Wegwerf-Profil, keine Installation)
+cd ..
+node tools/verify-preview.mjs --theme=light --vsix=markdown-layout-0.5.0.vsix
+node tools/verify-preview.mjs --theme=dark --vsix=markdown-layout-0.5.0.vsix
 ```
 
 ## 12. Fazit
 
-Die Architektur ist richtig und getestet; das Design ist in `compare.html` und im Dev Host sichtbar. Der Table-Card-Fix ist umgesetzt; 0.3.1 ist installiert und der echte Verifier zeigt 23/23 in Light und Dark. Offen bleibt nur der saubere Fenster-Rollout (Reload/neues Fenster).
+Die Architektur ist richtig und getestet; das Design ist in `compare.html` und im Dev Host sichtbar. Der Table-Card-Fix ist umgesetzt; 0.3.1 ist installiert und der echte Verifier zeigte damals 23/23 in Light und Dark. Offen blieb der saubere Fenster-Rollout (Reload/neues Fenster). Der aktuelle Stand nach der Polish-Runde steht in §14.
 
 ## 13. Nachtrag 2026-12-04 — echte Ursache gefunden
 
@@ -374,3 +388,445 @@ Wichtig: Immer nur **eine** Testinstanz parallel. Der Verifier killt am Ende all
 - VSIX 0.3.0 bauen und in der echten Installation prüfen.
 - Entscheidung dokumentieren: Das Design überschreibt bewusst `markdown.preview.fontFamily`/`fontSize`; Override läuft über `--md-body-font`/`--md-body-size`.
 - `render-sections.mjs` bleibt langsam (ein Chrome-Start pro Screenshot); für die Abnahme reicht der neue Verifier.
+
+## 14. Nachtrag 2026-12-04 — Polish-Runde
+
+Die Polish-Runde hat die verbliebenen Design- und QA-Lücken geschlossen. Quellstand und VSIX sind jetzt **0.4.0**.
+
+### 14.1 Behobene Ursachen
+
+1. **Dark-Palette war generisch** (`--vscode-editor-background` + `color-mix`). Jetzt feste Referenz-/Diagramm-Palette: `bg #11151b`, `surface #19202a`, `line #2e3845`, `ink #e3e8ef`, `body #d8e0ea`, `muted #98a4b3`, `accent #72a9ea`, `accent-soft #1b2a3d`.
+2. **Tabellen-Ecken und Doppelkanten** kamen von Zellrahmen plus Eckzellen-Radien. Jetzt zweischichtig: `.md-table-wrap` (Rahmen/Radius/Clip) außen, `.md-table-scroll` (Scroll) innen; die Tabelle zeichnet nur horizontale Linien.
+3. **Typografie war zu eng**: 920px Lesebreite, 17px/1.7, Absätze 80ch; Karten 6px, Small 3px.
+4. **Inline-Code, Blockquote, `hr`** wirkten grau/schwer: Plex Mono 0.86em auf `accent-soft` mit accent-getöntem Rahmen; Blockquote ohne Vollrahmen mit 2px Accent links; `hr` als 1px `line` bei 80%.
+5. **Diagramme waren zu schmal und nicht zoombar**: `min-width: 760px`, explizite `*-light`-/`*-dark`-SVGs nach VS-Code-Theme, adaptive Basis als Fallback, Lightbox mit Fokusfalle, inert Hintergrund und Fokus-Rückgabe.
+6. **Der Verifier prüfte zu wenig**: jetzt 65 Checks inkl. Tabellenkarte, Mobile-Layout, Lightbox, Fonts und Kontrast.
+
+### 14.2 Ergebnis
+
+- `npm test`: **27/27** grün.
+- `verify:preview`: **65/65** Checks in Light und **65/65** in Dark.
+- Screenshots/Reports: `/tmp/ml-preview/real/` (`preview-light.png`, `preview-dark.png`, `preview-*-table.png`, `preview-*-lightbox.png`, `preview-*-900.png`, `preview-*-640.png`).
+- `make-diagrams --check`: 15 Dateien; `xmllint` auf allen 03-SVGs grün.
+- VSIX: `markdown-layout-0.4.0.vsix` im Repo-Root gebaut und manuell nach `~/.vscode/extensions/local.markdown-layout-0.4.0` entpackt. `extensions.json` pinnt `0.4.0`; das laufende Fenster muss noch per **Developer: Reload Window** nachziehen.
+
+### 14.3 Verbleibendes Follow-up
+
+One Dark Pro bzw. die Editor-Syntaxfarben fließen nicht in den Preview, weil das eingebaute `highlight.css` fest ist. Eine zweite Farbvariante aus der Marketplace-/One-Dark-Vorlage (rote Überschriften, grüne Strings, orange Zahlen) ist bewusst zurückgestellt, bis das Hauptdesign abgeschlossen ist.
+
+## 15. Nachtrag 2026-12-05 — Release 0.5.0 (Polish Task K)
+
+### 15.1 Ursache des alten Looks
+
+VS Code lud die installierte `local.markdown-layout@0.4.0`, während der
+Arbeitsbaum bereits neuere Änderungen enthielt. Ein Reload zeigt nur dann den
+neuen Stand, wenn die installierte Version auch dem Quellstand entspricht.
+Deshalb blieb nach den Reloads die alte Gestaltung sichtbar.
+
+### 15.2 Release-Stand
+
+- `package.json` und `package-lock.json` stehen auf `0.5.0`.
+- `markdown-layout-0.5.0.vsix` gebaut: **130.529 Bytes (127,47 KB), 21 Dateien**.
+- `package.json`, `media/design.css` und `media/preview.js` im VSIX wurden per
+  SHA-256 als byte-identisch zur Quelle geprüft.
+- **Packaged QA:** `node tools/verify-preview.mjs --theme=dark --vsix=markdown-layout-0.5.0.vsix`
+  → **70/70 Checks grün**.
+- **Installiert:** manuell nach `~/.vscode/extensions/local.markdown-layout-0.5.0`
+  entpackt und in `extensions.json` auf `0.5.0` gepinnt. Ein **Developer: Reload Window**
+  genügt; danach Preview mit `Cmd+K V` neu öffnen.
+
+### 15.3 Verifier-Installation ohne Code-CLI
+
+`tools/verify-preview.mjs` ruft für `--vsix` nicht mehr die Code-CLI auf, weil
+`--install-extension` in den Timeout lief. Stattdessen:
+
+1. VSIX per reinem Node-ZIP-Reader (stored + deflate) in ein Temp-Verzeichnis
+   entpacken,
+2. `extension/package.json` lesen und `publisher`, `name`, `version` bestimmen,
+3. `extension/` nach `<extensionsDir>/<publisher>.<name>-<version>` kopieren
+   (`extension/`-Prefix wird entfernt),
+4. `extension.vsixmanifest` als `<target>/.vsixmanifest` ablegen,
+5. Temp-Verzeichnis immer entfernen.
+
+### 15.4 Design- und QA-Stand (Quelle)
+
+- **Typografie:** IBM Plex Sans für Fließtext, Überschriften und Tabellen;
+  IBM Plex Mono für Code.
+- **Linien:** Light `line #e3e7ec`, `line-strong #cfd6de`; Dark
+  `line #2e3845`, `line-strong #3a4757`.
+- **Tabellen:** Header auf `surface` in Sentence Case; blaue Code-Chips.
+- **Diagramme:** Hintergrund mit `fill-opacity 0.65`.
+- **Echte Preview (Quellstand):** 70/70 Checks in Light und 70/70 in Dark.
+- **Unit-Tests:** 28/28. **Taste-Inspector:** 0 FAIL.
+- **Statische Checks:** `make-diagrams --check` 15/15, `node --check` 3/3,
+  `xmllint` auf allen 03-SVGs grün.
+
+### 15.5 Offen
+
+- Packaged QA der 0.5.0 in genau einem Testfenster; erst danach Installation
+  und **Developer: Reload Window**.
+- Die zweite Farbvariante (rote Überschriften, grüne Strings, orange Zahlen)
+  bleibt bewusst als Follow-up vertagt.
+
+## 16. Nachtrag 2026-12-05 — One Dark Pro und Uninstall-Falle
+
+### 16.1 Warum Reloads weiter den alten Look zeigten
+
+Zwei getrennte Ursachen:
+
+1. **Uninstall/Reste:** Nach dem Uninstall stand
+   `{"local.markdown-layout-0.5.0":true}` in `~/.vscode/extensions/.obsolete`,
+   der Eintrag fehlte in `extensions.json`. VS Code lädt die Extension dann
+   nicht, egal wie oft man das Fenster neu lädt.
+2. **One Dark Pro überschreibt den Preview:** Das Theme liefert eigene
+   `markdown.previewStyles` (`base-inside.css`, `markdown-inside.css`,
+   `atom-one-dark-inside.css`) mit hoher Spezifität:
+   Body `background:#282c34`, `color:#abb2bf`, `line-height:1.5`,
+   `padding-top:20px`; `table { border-collapse: collapse }`;
+   `td/th { border: 1px solid rgba(171,178,191,.5) !important; padding:0 }`;
+   `hr`, `blockquote`, `h1–h6`, `p`, Listen und Links werden ebenfalls gesetzt.
+   Unsere QA mit „Default Dark Modern" hat diese Styles nicht geladen und
+   deshalb 70/70 gemeldet, während das echte Fenster mit One Dark Pro anders
+   aussah.
+
+### 16.2 Fix und Verifikation
+
+- **Override-Layer** am Ende von `extension/media/design.css`:
+  `body.vscode-body[data-vscode-theme-name] ...` plus `!important` für
+  Hintergrund, Text, Typografie, Zeilenhöhe, Tabellen (`border-collapse`,
+  Zellrahmen, Padding), `pre`, `blockquote`, `hr`, Listen, Links.
+  Syntaxfarben der Code-Blöcke bleiben One Dark Pro.
+- **Verifier:** neues `--color-theme="One Dark Pro"`; kopiert das Theme in
+  das Wegwerf-Profil und prüft `data-vscode-theme-name`.
+- **Packaged QA mit One Dark Pro:**
+  `node tools/verify-preview.mjs --theme=dark --color-theme="One Dark Pro" --vsix=markdown-layout-0.6.0.vsix`
+  → **71/71 Checks grün**, inkl. Body-Hintergrund `#11151b`, Zeilenhöhe 1.7,
+  keine vertikalen Tabellenlinien und One-Dark-Pro-Theme-Erkennung.
+- **Release:** `0.6.0`, `markdown-layout-0.6.0.vsix`, 132.666 Bytes,
+  21 Dateien; VSIX-Hashes identisch zur Quelle.
+- **Installation:** nur `local.markdown-layout-0.6.0` bleibt in
+  `~/.vscode/extensions`; alte 0.2.0–0.5.0 wurden nach
+  `/tmp/ml-old-markdown-layout` verschoben, `.obsolete` wurde bereinigt,
+  `extensions.json` pinnt `0.6.0`, `code --list-extensions` zeigt
+  `local.markdown-layout@0.6.0`.
+- **Wichtig:** Nach dem Uninstall/One-Dark-Pro-Fix VS Code **vollständig
+  beenden und neu öffnen** (nicht nur Reload), dann Preview erneut öffnen.
+
+### 16.3 Bewusste Grenze
+
+Die zweite Farbvariante aus der Marketplace-/One-Dark-Pro-Vorlage (rote
+Überschriften, grüne Strings, orange Zahlen) bleibt als Follow-up vertagt.
+
+## 17. Nachtrag 2026-12-05 — Inline-Code grün + zweite Variante verworfen
+
+### 17.1 Warum
+
+Der Nutzer ist mit dem One-Dark-Pro-Syntaxhighlighting zufrieden. Nur die
+Inline-Code-Chips (Backtick-Code) waren zu hell und sollten leicht grün
+werden, analog zum grünen Diagramm-Knoten (`ext`). Die zweite Farbvariante
+aus der Marketplace-/One-Dark-Pro-Vorlage (rote Überschriften, grüne Strings,
+orange Zahlen) wurde am 2026-12-05 **verworfen/vertagt**: Sie ist aktuell
+nicht geplant; One Dark Pro bleibt das Editor-Highlighting.
+
+### 17.2 Exakte Tokens
+
+| Token | Light | Dark |
+|---|---|---|
+| `--md-inline-code-bg` | `#e1f0e7` | `#1b2e22` |
+| `--md-inline-code-border` | `color-mix(in srgb, #2f7552 25%, transparent)` | `color-mix(in srgb, #6fc499 38%, transparent)` |
+| `--md-inline-code-ink` | `#2f7552` | `#9fd6b9` |
+
+High Contrast mappt auf `--vscode-editor-background` (Chip), `--md-line`
+(Border) und `--vscode-editor-foreground` (Ink). Die Dark-Fallback-Tokens
+auf `.vscode-body` tragen dieselben grünen Werte. `pre code` und die
+Syntax-Tokenfarben bleiben unangetastet; die Theme-Farben (One Dark Pro)
+bleiben damit erhalten.
+
+### 17.3 Kontrast und Verifikation
+
+- Kontrast: Light **4.71:1**, Dark **8.76:1** (geprüft).
+- Unit-Tests: **30/30** (`npm test`).
+- `node --check` auf `preview.js`, `verify-preview.mjs`, `make-diagrams.mjs`.
+- Statische Checks: `make-diagrams --check`, `xmllint` auf den 03-SVGs.
+- **Kein GUI-Lauf in dieser Runde.** Die packaged QA mit One Dark Pro
+  (`node tools/verify-preview.mjs --theme=dark --color-theme="One Dark Pro" --vsix=markdown-layout-0.7.0.vsix`)
+  steht noch aus.
+
+### 17.4 Release
+
+`package.json`/`package-lock.json` stehen auf **`0.7.0`**;
+`markdown-layout-0.7.0.vsix` ist gebaut. Die Installation in der echten
+VS-Code-Instanz steht noch aus (bewusst nicht in dieser Runde).
+
+### 17.5 0.8.0: Inline-Code-Breathing-Room
+
+Der Nutzer wollte „ein Hauch“ mehr Luft um Inline-Code. Die grünen Chips
+aus 0.7.0 bleiben unverändert, erhalten aber `padding: 2px 6px` und
+`margin: 0 1px` (vorher `1px 5px` / `0`). Dieselben Werte tragen der
+Theme-Override (`:not(pre) > code`) und die Tabellenzellen
+(`.md-table-wrap td code`); `border-radius: 3px` und `pre code` bleiben
+unangetastet.
+
+- Quellstand `0.8.0`, Artefakt `markdown-layout-0.8.0.vsix`.
+- Unit-Tests: **30/30** (`npm test`); Verifier prüft zusätzlich
+  `padding: 2px 6px` und `margin: 0px 1px` als berechnete Styles.
+- **Kein GUI-Lauf in dieser Runde.** Die packaged QA mit One Dark Pro
+  (`node tools/verify-preview.mjs --theme=dark --color-theme="One Dark Pro" --vsix=markdown-layout-0.8.0.vsix`)
+  steht noch aus. Installation in die echte VS-Code-Instanz bleibt offen.
+
+## 18. Nachtrag 2026-12-05 — Polish Task O: Inline-Code entzerrt + Listen-Marker orange
+
+### 18.1 Nutzerfeedback
+
+> „less padding, more margin, subtler background, lighter outline; list
+> markers orange“
+
+Der Inline-Code-Chip soll also enger sitzen, aber mehr Abstand zum
+umgebenden Text haben, weniger flächig wirken und einen leichteren Rahmen
+tragen. Die Nummern- und Aufzählungszeichen der Listen bekommen den warmen
+`dormant`-Orange-Ton der Referenzpalette.
+
+### 18.2 Exakte Tokens und Regeln (0.9.0)
+
+| Token | Light | Dark |
+|---|---|---|
+| `--md-inline-code-bg` | `#edf6f1` | `color-mix(in srgb, #6fc499 8%, var(--md-surface))` |
+| `--md-inline-code-border` | `color-mix(in srgb, #2f7552 18%, transparent)` | `color-mix(in srgb, #9fd6b9 34%, transparent)` |
+| `--md-inline-code-ink` | `#2f7552` | `#9fd6b9` |
+| `--md-list-marker` | `#9a5b12` | `#e2a55c` |
+
+- **Spacing:** `padding: 1px 4px`, `margin: 0 3px` (vorher `2px 6px` /
+  `0 1px`) in allen Inline-Code-Regeln: Basis (`code`), Theme-Override
+  (`:not(pre) > code`) und Tabellenzellen (`.md-table-wrap td code`).
+  `border-radius: 3px`, IBM Plex Mono und `pre code` bleiben unverändert.
+- **High Contrast:** Chip bleibt `--vscode-editor-background`, Border
+  `--md-line`, Ink `--vscode-editor-foreground`; der Marker nutzt
+  `--vscode-textLink-foreground`.
+- **Listen:** `body.vscode-body li::marker` und der Theme-Override
+  `body.vscode-body[data-vscode-theme-name][class] li::marker` setzen
+  `color: var(--md-list-marker) !important; font-weight: 600;`. Das gilt
+  für `ol` und `ul`, verschachtelte Listen erben. Die Einrückung bleibt
+  `padding-left: 1.5em`.
+- **Zweite Farbvariante:** bleibt **verworfen/vertagt**; One Dark Pro
+  Syntax-Highlighting in `pre`-Blöcken wird nicht angefasst.
+
+### 18.3 Tests und Verifikation
+
+- Unit-Tests: **30/30** (`cd extension && npm test`).
+- `node --check` auf `preview.js`, `verify-preview.mjs`, `make-diagrams.mjs`.
+- `node tools/make-diagrams.mjs --check` → `checked 15 drawio files`.
+- `xmllint --noout` auf den 03-SVGs → OK.
+- Verifier prüft jetzt `padding: 1px 4px` / `margin: 0px 3px`; der
+  Listen-Marker wird über `getComputedStyle(li, '::marker').color` gelesen,
+  mit Fallback auf `getComputedStyle(body).getPropertyValue('--md-list-marker')`.
+  Die One-Dark-Pro-Checks bleiben erhalten.
+- **Kein GUI-Lauf in dieser Runde.** Die packaged QA steht aus:
+  `node tools/verify-preview.mjs --theme=dark --color-theme="One Dark Pro" --vsix=markdown-layout-0.9.0.vsix`
+
+### 18.4 Release
+
+- `package.json`/`package-lock.json`: **`0.9.0`**.
+- Artefakt: `markdown-layout-0.9.0.vsix`, **130.44 KB** (133573 Bytes),
+  SHA-256 `87c0fc306f34f64e4addecff3b99a4e7d8819cbcfba5ac9106e534515c69e51e`.
+- Inhalts-Hashes (Quelle = VSIX): `package.json`
+  `b2aa1907ccd44cb3fa2afbc0279b7a74e61a827a5ec05e89dcc87a96936d072b`,
+  `design.css`
+  `1b7ff3cc6858c02843bbd8e804531b06bc3c0f18aeb8ad696f2d023ef1ffc5f2`,
+  `preview.js`
+  `7c6b8a818f9a48a5fe6ed6eed9563dce4a0c50233a145b0ef7527f0843b6e89e`.
+- **Nicht installiert.** `local.markdown-layout@0.8.0` bleibt die letzte
+  Installation; 0.9.0 wird bewusst nicht in die echte VS-Code-Instanz
+  geschrieben.
+
+## 19. Polish Task P — Bildklick = draw.io, ⤢ = Lightbox (2026-12-05)
+
+### 19.1 Verhalten
+
+- **Bildklick öffnet draw.io.** `preview.js` wickelt ein `.markdown-body img[src$=".drawio.svg"]`, das noch in keinem `<a>` liegt, in einen relativen Bearbeiten-Link. Grundlage ist `image.dataset.src` (der ursprüngliche Markdown-Pfad), nicht die aufgelöste Webview-`src`.
+- **Nur relative Pfade.** Kein Schema (`http:`, `file:`, `vscode-webview:` …), kein führender `/`, kein `//`, und der Pfad muss auf `.drawio.svg` enden. Absolute oder bereits verlinkte Bilder bleiben unangetastet.
+- **⤢ bleibt der Lightbox-Trigger.** Der Button ruft `preventDefault()` und `stopPropagation()`; er öffnet die Lightbox. Bild-Click- und Keydown-Handler, die früher die Lightbox öffneten, sind entfernt.
+- **Lightbox hat ✎ Bearbeiten.** Der Link wird einmal beim Aufbau der Lightbox erzeugt, startet mit `hidden`, bekommt beim Öffnen dasselbe relative `href`/`data-href` wie der Bild-Link und bleibt ohne relativen Diagrammpfad verborgen. Ein `pointerdown` schließt die Lightbox nach 120 ms, damit sie nach dem Editor-Start nicht stehen bleibt.
+- **Kein zweiter Fokuspunkt am Bild.** `role`, `tabindex` und `aria-label` werden vom Bild entfernt; der Bearbeiten-Link ist fokussierbar. `md-zoomable` bleibt als Hook, der Cursor ist `pointer` (Bearbeiten); nur der ⤢-Button nutzt `zoom-in`.
+
+### 19.2 DOM
+
+```html
+<p class="md-figure">
+  <a class="md-diagram-link" href="assets/landscape.drawio.svg"
+     data-href="assets/landscape.drawio.svg" title="In draw.io bearbeiten">
+    <img class="md-zoomable" src="…/landscape-dark.drawio.svg"
+         data-src="assets/landscape.drawio.svg" alt="…">
+  </a>
+  <button type="button" class="md-zoom-button" aria-label="Diagramm im Vollbild öffnen" title="Vollbild">⤢</button>
+</p>
+
+<div class="md-lightbox is-open" role="dialog" aria-modal="true" aria-label="Diagramm-Vollbild">
+  <button type="button" class="md-lightbox-close" aria-label="Schließen">×</button>
+  <a class="md-lightbox-edit" href="assets/landscape.drawio.svg"
+     data-href="assets/landscape.drawio.svg" title="In draw.io bearbeiten">✎ Bearbeiten</a>
+  <img src="…/landscape-dark.drawio.svg" alt="…">
+</div>
+```
+
+`data-href` ist die Konvention des eingebauten Preview-Link-Handlers (`media/index.js`): Er postet `openLink` mit diesem relativen Pfad an den Extension-Host. Das zusätzliche Attribut ändert das sichtbare Verhalten nicht, macht den dynamisch erzeugten Link aber eindeutig als Preview-Link erkennbar.
+
+### 19.3 CSS
+
+- `.md-figure img { cursor: pointer; }`
+- `.md-figure .md-diagram-link { display: block; text-decoration: none; }`
+- `.md-figure .md-zoom-button { cursor: zoom-in; }` (bestehend)
+- `.md-lightbox-edit`: absolut oben links, `inline-flex`, `gap: 6px`, `padding: 6px 10px`, `1px solid var(--md-line)`, `border-radius: var(--md-radius-small)`, `background: var(--md-surface)`, `color: var(--md-accent)`, `font: 600 13px "IBM Plex Sans", sans-serif`, `text-decoration: none`; Hover setzt `border-color: var(--md-accent)`.
+- `.md-lightbox-edit[hidden] { display: none; }` verhindert, dass `inline-flex` das `hidden`-Attribut überstimmt.
+- Der Theme-Override-Layer setzt die Cursor-Aufteilung (`img` = `pointer`, `.md-zoom-button` = `zoom-in`) und `text-decoration: none` für `.md-diagram-link` und `.md-lightbox-edit` mit `!important`, damit One Dark Pros Link-Hover keine Unterstreichung unter das Bild oder den Lightbox-Link zieht.
+
+### 19.4 Tests und Verifikation
+
+- Unit-Tests: **31/31** (`cd extension && npm test`). Neu: `preview.js wraps relative drawio images in an edit link`; die bestehenden Tests prüfen keinen Bild-Click-Lightbox-Handler mehr und erwarten `cursor: pointer`, `.md-diagram-link`, `.md-lightbox-edit` sowie den beim Öffnen gesetzten Href.
+- Verifier: Nach dem Laden muss das erste Diagramm in `a.md-diagram-link` mit relativem, auf `.drawio.svg` endendem `href` liegen; die offene Lightbox muss einen sichtbaren `.md-lightbox-edit` mit demselben Href zeigen. Der ⤢-Button bleibt der einzige Lightbox-Trigger; das Bild wird im Test nicht geklickt, damit kein Editor-Tab aufgeht. Die bestehenden Open/Close-/Fokus-Checks bleiben.
+- `node --check` auf `preview.js`, `verify-preview.mjs`, `make-diagrams.mjs` → OK.
+- `node tools/make-diagrams.mjs --check` → `checked 15 drawio files`.
+- `xmllint --noout` auf den 03-SVGs → OK.
+- **Kein GUI-Lauf und keine Installation in dieser Runde.** Der packaged QA-Lauf steht aus:
+  `node tools/verify-preview.mjs --theme=dark --color-theme="One Dark Pro" --vsix=markdown-layout-0.10.0.vsix`
+
+### 19.5 Release
+
+- `package.json`/`package-lock.json`: **`0.10.0`**.
+- Artefakt: `markdown-layout-0.10.0.vsix`, **132.60 KB** (135781 Bytes), 21 Dateien,
+  SHA-256 `6640657728b9ed6eb851b23fa629018f1a6eb1f89da82de2e8a9e061f3347918`.
+- Inhalts-Hashes (Quelle = VSIX): `package.json`
+  `1b4adab269f6abeacd7e3cafdd1df3e1430087ab18049749f007fcbfab578d3f`,
+  `design.css`
+  `debc238b360d66d6f95098ea25972dce523130efd8a11f5f9d0ca458567bdde0`,
+  `preview.js`
+  `d12e58979fe0b5cdc464a3e6cf40a6d1d7bfae0388108b2144e293b86e2efa62`.
+- **Build war vorläufig.** Der finale 0.10.0-Stand mit Inline-Tweaks und
+  Bildklick/Ausgabe steht in §20 und ist installiert.
+- **draw.io-Schrift-Einbettung ist bewusst vertagt** (Nutzerentscheidung
+  2026-12-05). Die `.drawio.svg`-Dateien werden unverändert an den Editor
+  übergeben.
+
+## 20. Polish Task Q — finale Inline-Tweaks in 0.10.0 (2026-12-05)
+
+### 20.1 0.10.0-Beschreibung
+
+- **Bildklick = draw.io:** Ein Klick auf ein `.drawio.svg`-Bild folgt dem
+  relativen Bearbeiten-Link und öffnet den draw.io-Editor.
+- **⤢ = Lightbox:** Nur der Button öffnet das Vollbild; das Bild selbst ist
+  kein zweiter Lightbox-Trigger.
+- **Lightbox = ✎ Bearbeiten:** Der Link in der Lightbox nutzt denselben
+  relativen Href und schließt die Lightbox nach dem Editor-Start.
+- **Inline-Tweaks:** subtilere grüne Fläche und Rahmen, halber Pixel mehr
+  Luft unten, kein linker Versatz am Absatzanfang.
+- **draw.io-Schrift-Einbettung:** weiterhin **vertagt**
+  (Nutzerentscheidung 2026-12-05); die SVGs werden unverändert geöffnet.
+
+### 20.2 Exakte Inline-Code-Werte
+
+| Token | Light | Dark |
+|---|---|---|
+| `--md-inline-code-bg` | `#f2f8f5` | `color-mix(in srgb, #6fc499 5%, var(--md-surface))` |
+| `--md-inline-code-border` | `color-mix(in srgb, #2f7552 15%, transparent)` | `color-mix(in srgb, #9fd6b9 30%, transparent)` |
+| `--md-inline-code-ink` | `#2f7552` | `#9fd6b9` |
+
+- **Unverändert:** IBM Plex Mono mit `0.86em`, `border-radius: 3px`, die
+  grünen Ink-Tokens und `pre code` (One-Dark-Pro-Highlighting).
+- **Spacing:** `padding: 0.5px 4px 1.5px`, `margin: 0 3px 0 0` in Basis,
+  Theme-Override (`:not(pre) > code`) und Tabellenzellen
+  (`.md-table-wrap td code`).
+- **Linker Abstand:** `:not(pre) > code:not(:first-child)` setzt
+  `margin-left: 3px` (im Theme-Override mit `!important`). Damit sitzt ein
+  Chip am Block-/Absatzanfang bündig; nach vorangehendem Inhalt kommen
+  links 3px hinzu. CSS kann keine vorangehenden Textknoten inspizieren,
+  daher ist das die Approximation für „nur wenn etwas davor steht“.
+- **Verifier-Erwartung:** `padding: 0.5px 4px 1.5px`; erstes Elementkind
+  `margin: 0px 3px 0px 0px`; Chip mitten im Satz `0px 3px 0px 3px`.
+  One-Dark-Pro-, Bildklick- und Lightbox-Checks bleiben erhalten.
+
+### 20.3 Tests und Verifikation
+
+- Unit-Tests: **31/31** (`cd extension && npm test`).
+- `node --check` auf `preview.js`, `verify-preview.mjs`, `make-diagrams.mjs`.
+- `node tools/make-diagrams.mjs --check` → `checked 15 drawio files`.
+- `xmllint --noout` auf den 03-SVGs → OK.
+- **Kein GUI-Lauf und keine Installation in dieser Runde.** Packaged QA:
+  `node tools/verify-preview.mjs --theme=dark --color-theme="One Dark Pro" --vsix=markdown-layout-0.10.0.vsix`
+
+### 20.4 Release (final)
+
+- `package.json`/`package-lock.json`: **`0.10.0`**.
+- Artefakt: `markdown-layout-0.10.0.vsix`, **133.02 KB** (136211 Bytes),
+  19 Extension-Dateien / 21 VSIX-Einträge, SHA-256
+  `4eaf086894e9666a2a559a2b22a663c3fac3ba9648a2d5f1acdfd3749b6b72d4`.
+- Inhalts-Hashes (Quelle = VSIX): `package.json`
+  `1b4adab269f6abeacd7e3cafdd1df3e1430087ab18049749f007fcbfab578d3f`,
+  `design.css`
+  `90b2fc0e0d37ef18715da0d5e81e0f6d016b78b37fe14a44af74b90bb2de5529`,
+  `preview.js`
+  `d12e58979fe0b5cdc464a3e6cf40a6d1d7bfae0388108b2144e293b86e2efa62`.
+- **Nicht installiert.** `local.markdown-layout@0.9.0` bleibt die letzte
+  Installation; 0.10.0 wird bewusst nicht in die echte VS-Code-Instanz
+  geschrieben.
+
+## 21. Polish Task R — 0.11.0 ohne Spalten, mit GitHub-Paket (2026-12-05)
+
+### 21.1 Aktueller Stand
+
+- **Quellstand:** `0.11.0`, nicht committed.
+- **Spalten-Feature:** am 2026-12-05 **entfernt/vertagt**. Gelöscht:
+  `extension.js`, `lib/columns.js`, `media/columns.css`,
+  `test/columns.test.js`, `test/extension.test.js`. Das Beispiel
+  `examples/03-markdown/index.md` hat statt `::: columns` sequenzielle
+  `###`-Abschnitte.
+- **Manifest:** kein `main`, keine `activationEvents`, kein
+  `markdown.markdownItPlugins`; `markdown.previewStyles` =
+  `fonts.css` + `design.css`, `markdown.previewScripts` = `preview.js`.
+  Version `0.11.0`, `license: MIT`, Keywords und eine `repository`-URL
+  (`https://github.com/g-rald/markdown-layout.git`) für auflösbare
+  README-Bilder.
+- **Screenshots:** `extension/media/screenshot-dark.png` und
+  `screenshot-light.png` (je 1440×1029) liegen im VSIX und sind in beiden
+  READMEs eingebunden.
+- **Packaging:** `extension/.vscodeignore`, MIT-`LICENSE` (Root +
+  Extension) und `CHANGELOG.md` neu. Die IBM-Plex-Schriften bleiben OFL
+  (`extension/media/fonts/LICENSE.txt`).
+
+### 21.2 Tests und Checks
+
+- `cd extension && npm test` → **18/18** (nur `assets.test.js`; neuer
+  Manifest-Test).
+- `node --check` auf `preview.js`, `verify-preview.mjs`,
+  `make-diagrams.mjs`, `render-preview.mjs`, `render-sections.mjs`,
+  `render-variants.mjs` → OK.
+- `node tools/make-diagrams.mjs --check` → `checked 15 drawio files`.
+- `xmllint --noout examples/03-markdown/assets/*.svg` → OK.
+- `node tools/render-preview.mjs /tmp/ml-preview/{light,dark}.html` und
+  `node tools/render-variants.mjs` → keine `md-columns`/`:::`-Spuren.
+- Repo-Grep nach `::: columns`, `columns.css`, `lib/columns`,
+  `extendMarkdownIt`: keine Live-Referenzen, nur historische Notizen.
+
+### 21.3 Release
+
+- **Artefakt:** `markdown-layout-0.11.0.vsix`, **889.55 KB**
+  (910903 Bytes), 17 VSIX-Einträge / 15 Extension-Dateien.
+- **SHA-256:** `e9c4b1a610d221b97bc7cc1d4086a3d62e9806210370518477afeaab614985f9`.
+- **Inhalts-Hashes (Quelle = VSIX):** `package.json`
+  `2b73527d81355a92cf19a6e660de0581fb71e83622547353f935e1d455323fd6`,
+  `design.css`
+  `90b2fc0e0d37ef18715da0d5e81e0f6d016b78b37fe14a44af74b90bb2de5529`,
+  `preview.js`
+  `d12e58979fe0b5cdc464a3e6cf40a6d1d7bfae0388108b2144e293b86e2efa62`.
+- **Enthalten:** beide Screenshots und `media/fonts/LICENSE.txt`.
+  **Ausgeschlossen:** `test/`, `scripts/`, `package-lock.json`,
+  `node_modules/`.
+- **Packaged QA mit One Dark Pro:**
+  `node tools/verify-preview.mjs --theme=dark --color-theme="One Dark Pro" --vsix=markdown-layout-0.11.0.vsix`
+  → **83/83 Checks grün**.
+- **Installiert:** nur
+  `~/.vscode/extensions/local.markdown-layout-0.11.0`, in `extensions.json`
+  auf `0.11.0` gepinnt, `.obsolete` bereinigt, alte Versionen nach
+  `/tmp/ml-old-markdown-layout` verschoben. `code --list-extensions` zeigt
+  `local.markdown-layout@0.11.0`.
+- **Nächster Schritt:** VS Code **vollständig beenden und neu öffnen**.
+- **GitHub:** Quellstand ist commit-fertig; VSIX ist per `.gitignore`
+  ausgeschlossen und für ein GitHub-Release gedacht.

@@ -608,8 +608,14 @@ body.vscode-dark {
 }
 </style>
 <style>/* Markdown Layout & Design — Referenz-DNA.
-   Grund: bg + surface, Ink, Blau als Akzent, IBM Plex.
-   Keine erfundenen Farbwelten; die Vorlage gibt die Rollen vor. */
+   Grund: bg + surface, Ink, Blau als Akzent.
+   Keine erfundenen Farbwelten; die Vorlage gibt die Rollen vor.
+   Dieses Stylesheet wird ausschließlich über "markdown.previewStyles"
+   in den Markdown-Preview geladen. Es verändert keine VS-Code-UI- oder
+   Chat-Schrift: dort bleibt die Editor-/UI-Schrift aus den
+   Benutzereinstellungen (z. B. JetBrains) unangetastet.
+   Preview-Typografie: Fließtext, Überschriften und Tabellen
+   IBM Plex Sans, Code IBM Plex Mono. */
 
 body.vscode-light {
   --md-bg: #f3f5f8;
@@ -617,7 +623,8 @@ body.vscode-light {
   --md-ink: #16202c;
   --md-body: #16202c;
   --md-muted: #586474;
-  --md-line: #ccd3dc;
+  --md-line: #e3e7ec;
+  --md-line-strong: #cfd6de;
   --md-accent: #1d5ea8;
   --md-accent-soft: #e2ebf7;
   --md-h1: #16202c;
@@ -625,28 +632,36 @@ body.vscode-light {
   --md-h3: #3d5a78;
   --md-h4: #586474;
   --md-code-bg: #ffffff;
-  --md-code-border: #ccd3dc;
-  --md-inline-code-bg: color-mix(in srgb, var(--md-accent) 10%, transparent);
-  --md-table-head-bg: #f3f5f8;
+  --md-code-border: var(--md-line);
+  --md-inline-code-bg: #f2f8f5;
+  --md-inline-code-border: color-mix(in srgb, #2f7552 15%, transparent);
+  --md-inline-code-ink: #2f7552;
+  --md-list-marker: #9a5b12;
+  --md-table-head-bg: #ffffff;
 }
 
 body.vscode-dark {
-  --md-bg: var(--vscode-editor-background);
-  --md-surface: color-mix(in srgb, var(--vscode-editor-background) 86%, white 14%);
-  --md-ink: var(--vscode-editor-foreground);
-  --md-body: var(--vscode-editor-foreground);
-  --md-muted: var(--vscode-descriptionForeground);
-  --md-line: color-mix(in srgb, var(--vscode-editor-foreground) 22%, transparent);
+  /* Referenzpalette, identisch mit den Diagramm-SVGs: bg/surface/line/accent. */
+  --md-bg: #11151b;
+  --md-surface: #19202a;
+  --md-ink: #e3e8ef;
+  --md-body: #d8e0ea;
+  --md-muted: #98a4b3;
+  --md-line: #2e3845;
+  --md-line-strong: #3a4757;
   --md-accent: #72a9ea;
-  --md-accent-soft: color-mix(in srgb, #72a9ea 16%, transparent);
-  --md-h1: var(--vscode-editor-foreground);
+  --md-accent-soft: #1b2a3d;
+  --md-h1: #e3e8ef;
   --md-h2: #72a9ea;
   --md-h3: #a9c3e0;
-  --md-h4: var(--vscode-descriptionForeground);
-  --md-code-bg: color-mix(in srgb, var(--vscode-editor-background) 86%, white 14%);
-  --md-code-border: color-mix(in srgb, var(--vscode-editor-foreground) 18%, transparent);
-  --md-inline-code-bg: color-mix(in srgb, var(--vscode-editor-foreground) 10%, transparent);
-  --md-table-head-bg: var(--vscode-editor-background);
+  --md-h4: #98a4b3;
+  --md-code-bg: #19202a;
+  --md-code-border: var(--md-line);
+  --md-inline-code-bg: color-mix(in srgb, #6fc499 5%, var(--md-surface));
+  --md-inline-code-border: color-mix(in srgb, #9fd6b9 30%, transparent);
+  --md-inline-code-ink: #9fd6b9;
+  --md-list-marker: #e2a55c;
+  --md-table-head-bg: #19202a;
 }
 
 body.vscode-high-contrast,
@@ -657,6 +672,7 @@ body.vscode-high-contrast-light {
   --md-body: var(--vscode-editor-foreground);
   --md-muted: var(--vscode-descriptionForeground);
   --md-line: var(--vscode-contrastBorder, var(--vscode-editor-foreground));
+  --md-line-strong: var(--md-line);
   --md-accent: var(--vscode-textLink-foreground);
   --md-accent-soft: var(--vscode-editor-background);
   --md-h1: var(--vscode-editor-foreground);
@@ -666,23 +682,62 @@ body.vscode-high-contrast-light {
   --md-code-bg: var(--vscode-editor-background);
   --md-code-border: var(--md-line);
   --md-inline-code-bg: var(--vscode-editor-background);
+  --md-inline-code-border: var(--md-line);
+  --md-inline-code-ink: var(--vscode-editor-foreground);
+  --md-list-marker: var(--vscode-textLink-foreground);
   --md-table-head-bg: var(--vscode-editor-background);
 }
 
+html,
+body.vscode-body {
+  margin: 0;
+  padding: 0;
+}
+
 .vscode-body {
+  --md-radius-card: 6px;
+  --md-radius-small: 3px;
+  /* Preview-only typography. These tokens never reach the VS Code UI or
+     chat; only the Markdown Preview loads this stylesheet. Override them in
+     markdown.styles if you want a different preview font. */
+  --md-body-font: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --md-sans-font: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --md-body-size: 17px;
+  /* Dark fallback so the preview survives a missing vscode-dark class. */
+  --md-bg: #11151b;
+  --md-surface: #19202a;
+  --md-ink: #e3e8ef;
+  --md-body: #d8e0ea;
+  --md-muted: #98a4b3;
+  --md-line: #2e3845;
+  --md-line-strong: #3a4757;
+  --md-accent: #72a9ea;
+  --md-accent-soft: #1b2a3d;
+  --md-h1: #e3e8ef;
+  --md-h2: #72a9ea;
+  --md-h3: #a9c3e0;
+  --md-h4: #98a4b3;
+  --md-code-bg: #19202a;
+  --md-code-border: var(--md-line);
+  --md-inline-code-bg: color-mix(in srgb, #6fc499 5%, var(--md-surface));
+  --md-inline-code-border: color-mix(in srgb, #9fd6b9 30%, transparent);
+  --md-inline-code-ink: #9fd6b9;
+  --md-list-marker: #e2a55c;
+  --md-table-head-bg: #19202a;
   min-height: 100vh;
   padding-top: 0;
   background: var(--md-bg);
   color: var(--md-body);
-  font-family: var(--markdown-font-family, "IBM Plex Serif", Georgia, "Times New Roman", serif);
-  font-size: var(--markdown-font-size, 16px);
-  line-height: 1.65;
+  font-family: var(--md-body-font);
+  font-size: var(--md-body-size);
+  line-height: 1.7;
 }
 
 .markdown-body {
-  max-width: 1120px;
+  box-sizing: border-box;
+  max-width: 920px;
   margin: 0 auto;
-  padding: 40px clamp(16px, 4vw, 40px) 72px;
+  padding: 40px clamp(20px, 4vw, 44px) 80px;
 }
 
 .vscode-body h1,
@@ -691,114 +746,130 @@ body.vscode-high-contrast-light {
 .vscode-body h4,
 .vscode-body h5,
 .vscode-body h6 {
-  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-family: var(--md-sans-font);
 }
 
-.vscode-body h1 {
-  font-size: clamp(28px, 4vw, 40px);
+body.vscode-body h1 {
+  font-size: clamp(30px, 4vw, 42px);
   line-height: 1.2;
   letter-spacing: -0.01em;
   text-wrap: balance;
-  color: var(--md-h1);
-  border-bottom: 1px solid var(--md-line);
+  color: var(--md-h1) !important;
+  border-bottom: 1px solid var(--md-line) !important;
   padding-bottom: 0.2em;
 }
 
-.vscode-body h2 {
-  font-size: 23px;
+body.vscode-body h2 {
+  font-size: 24px;
   line-height: 1.3;
   text-wrap: balance;
-  color: var(--md-h2);
-  border-bottom: 1px solid var(--md-accent-soft);
+  color: var(--md-h2) !important;
+  border-bottom: 1px solid var(--md-accent-soft) !important;
   padding-bottom: 0.15em;
 }
 
-.vscode-body h3 {
-  font-size: 16px;
+body.vscode-body h3 {
+  font-size: 18px;
   line-height: 1.4;
   text-wrap: balance;
-  color: var(--md-h3);
+  color: var(--md-h3) !important;
+  margin-top: 1.6em;
 }
 
-.vscode-body h4,
-.vscode-body h5,
-.vscode-body h6 {
-  color: var(--md-h4);
+body.vscode-body h4,
+body.vscode-body h5,
+body.vscode-body h6 {
+  color: var(--md-h4) !important;
 }
 
 .vscode-body p {
-  max-width: 72ch;
+  max-width: 80ch;
 }
 
 .vscode-body a {
   color: var(--md-accent);
 }
 
+/* Both ordered and unordered markers (and nested lists) pick up the warm
+   accent; the marker pseudo-element is inherited by every li descendant. */
+body.vscode-body li::marker {
+  color: var(--md-list-marker) !important;
+  font-weight: 600;
+}
+
 .vscode-body code {
+  font-family: "IBM Plex Mono", var(--vscode-editor-font-family, ui-monospace), monospace;
+  font-size: 0.86em;
   background: var(--md-inline-code-bg);
-  color: var(--md-ink);
-  border-radius: 3px;
-  padding: 1px 4px;
+  color: var(--md-inline-code-ink);
+  border: 1px solid var(--md-inline-code-border);
+  border-radius: var(--md-radius-small);
+  padding: 0.5px 4px 1.5px;
+  margin: 0 3px 0 0;
+  white-space: nowrap;
 }
 
 .vscode-body pre {
   background: var(--md-code-bg);
   border: 1px solid var(--md-code-border);
-  border-radius: 6px;
-  overflow: hidden;
+  border-radius: var(--md-radius-card);
+  overflow: auto;
 }
 
 .vscode-body pre code {
   background: transparent;
+  border: 0;
   border-radius: 0;
   padding: 0;
+  white-space: pre;
 }
 
 .vscode-body pre code > div {
   border-radius: 0;
+  overflow: visible;
 }
 
 .vscode-body blockquote {
-  background: var(--md-surface);
-  border: 1px solid var(--md-line);
-  border-left: 3px solid var(--md-accent);
-  border-radius: 6px;
-  padding: 12px 16px;
+  border: 0;
+  border-left: 2px solid var(--md-accent);
+  background: color-mix(in srgb, var(--md-surface) 92%, var(--md-accent) 8%);
+  border-radius: var(--md-radius-small);
+  padding: 14px 18px;
   color: var(--md-body);
 }
 
-/* Tabellen: Rahmen aus Zellrändern, damit die runden Ecken sichtbar bleiben. */
+/* Tabellen: eine Karte um die Tabelle. Der Wrapper besitzt Rahmen und
+   Rundung; die Tabelle selbst zeichnet nur innere Trennlinien. */
 .vscode-body table:not(.frontmatter) {
+  width: 100%;
+  min-width: 720px;
   border-collapse: separate;
   border-spacing: 0;
-  background: var(--md-surface);
+  background: transparent;
+  font-family: var(--md-sans-font);
+  font-size: 14px;
+  line-height: 1.55;
 }
 
 .vscode-body table:not(.frontmatter) th,
 .vscode-body table:not(.frontmatter) td {
-  border: none;
-  border-right: 1px solid var(--md-line);
-  border-bottom: 1px solid var(--md-line);
+  border: 0;
+  border-bottom: 1px solid var(--md-line-strong);
+  padding: 10px 14px;
+  vertical-align: top;
+  text-align: left;
 }
 
-.vscode-body table:not(.frontmatter) th:first-child,
-.vscode-body table:not(.frontmatter) td:first-child {
-  border-left: 1px solid var(--md-line);
-}
-
-.vscode-body table:not(.frontmatter) > tbody > tr + tr > td {
-  border-top: none;
-}
-
-.vscode-body table:not(.frontmatter) thead th {
-  border-top: 1px solid var(--md-line);
-  background: var(--md-table-head-bg);
-  color: var(--md-muted);
-  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  font-size: 12px;
+body.vscode-body table:not(.frontmatter) thead th {
+  background: var(--md-table-head-bg) !important;
+  color: var(--md-h3) !important;
+  font-family: var(--md-sans-font);
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--md-line-strong);
 }
 
 .vscode-body table:not(.frontmatter) tbody td {
@@ -806,39 +877,178 @@ body.vscode-high-contrast-light {
   color: var(--md-body);
 }
 
-.vscode-body table:not(.frontmatter) thead th:first-child {
-  border-top-left-radius: 6px;
+/* VS Code's built-in markdown CSS also styles code chips. This selector is
+   specific enough to keep the green token and the ext border inside cells. */
+.vscode-body .md-table-wrap td code {
+  background: var(--md-inline-code-bg);
+  color: var(--md-inline-code-ink);
+  border: 1px solid var(--md-inline-code-border);
+  padding: 0.5px 4px 1.5px;
+  margin: 0 3px 0 0;
+  white-space: nowrap;
 }
 
-.vscode-body table:not(.frontmatter) thead th:last-child {
-  border-top-right-radius: 6px;
+/* CSS cannot look at preceding text nodes, so this is the closest match for
+   "only when something stands before": an inline chip at the start of a
+   block is flush left; a later chip keeps the 3px breathing room. */
+.vscode-body :not(pre) > code:not(:first-child) {
+  margin-left: 3px;
 }
 
-.vscode-body table:not(.frontmatter) tbody tr:last-child td:first-child {
-  border-bottom-left-radius: 6px;
+.vscode-body table:not(.frontmatter) tbody tr:last-child td {
+  border-bottom: 0;
 }
 
-.vscode-body table:not(.frontmatter) tbody tr:last-child td:last-child {
-  border-bottom-right-radius: 6px;
+.md-table-wrap {
+  overflow: hidden;
+  margin: 1.1em 0;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-radius-card);
+  background: var(--md-surface);
+}
+
+.md-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.md-table-wrap table:not(.frontmatter) {
+  margin: 0;
+  background: transparent;
+}
+
+.md-figure {
+  max-width: none !important;
+  position: relative;
+  overflow-x: auto;
+  margin: 1.25em 0;
+  padding: 0;
+}
+
+.md-figure img {
+  min-width: 760px;
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+}
+
+.md-figure .md-diagram-link {
+  display: block;
+  text-decoration: none;
+}
+
+.md-figure .md-zoom-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-radius-small);
+  background: var(--md-surface);
+  color: var(--md-accent);
+  cursor: zoom-in;
+  opacity: 0.82;
+  transition: opacity 120ms ease;
+}
+
+.md-figure .md-zoom-button:hover,
+.md-figure .md-zoom-button:focus-visible {
+  opacity: 1;
+}
+
+@media (max-width: 720px) {
+  .md-table-scroll {
+    overflow: visible;
+  }
+
+  .md-table-wrap table:not(.frontmatter) {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .md-table-wrap table:not(.frontmatter),
+  .md-table-wrap table:not(.frontmatter) thead,
+  .md-table-wrap table:not(.frontmatter) tbody,
+  .md-table-wrap table:not(.frontmatter) tr,
+  .md-table-wrap table:not(.frontmatter) th,
+  .md-table-wrap table:not(.frontmatter) td {
+    display: block;
+  }
+
+  .md-table-wrap table:not(.frontmatter) thead {
+    display: none;
+  }
+
+  .md-table-wrap table:not(.frontmatter) tr {
+    border-bottom: 1px solid var(--md-line-strong);
+    padding: 8px 0;
+  }
+
+  .md-table-wrap table:not(.frontmatter) tr:last-child {
+    border-bottom: 0;
+  }
+
+  /* Must match the specificity of the desktop cell rule above, otherwise
+     the desktop padding/border keeps winning and the stacked layout breaks. */
+  .md-table-wrap table:not(.frontmatter) td {
+    border: 0;
+    padding: 6px 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .md-table-wrap table:not(.frontmatter) td code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Prose inline code must wrap on narrow screens. Code blocks keep their
+     own scrolling behaviour (pre code is deliberately not targeted). */
+  .vscode-body p code,
+  .vscode-body li code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .md-table-wrap table:not(.frontmatter) td::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--md-sans-font);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--md-muted);
+    margin-bottom: 2px;
+  }
+
+  .md-figure img {
+    min-width: 520px;
+  }
 }
 
 .vscode-body hr {
-  border-color: var(--md-line);
+  border: 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--md-line) 80%, transparent);
+  margin: 2.4em 0;
 }
 
 .vscode-body img {
-  border-radius: 6px;
+  border-radius: var(--md-radius-card);
 }
 
 .vscode-body kbd {
   border: 1px solid var(--md-line);
-  border-radius: 3px;
+  border-radius: var(--md-radius-small);
 }
 
 .vscode-body details {
   background: var(--md-surface);
   border: 1px solid var(--md-line);
-  border-radius: 6px;
+  border-radius: var(--md-radius-card);
   padding: 8px 12px;
 }
 
@@ -846,29 +1056,318 @@ body.vscode-high-contrast-light {
   background: var(--md-accent-soft);
   color: inherit;
 }
-</style>
-<style>.md-columns {
+
+/* Lightbox (Öffnen/Schließen kommt in Task B). */
+.md-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  place-items: center;
+  padding: 24px;
+  background: rgba(8, 12, 18, 0.88);
+  backdrop-filter: blur(6px);
+}
+
+.md-lightbox.is-open {
   display: grid;
-  gap: 20px;
-  align-items: start;
-  margin: 1.25em 0;
 }
 
-.md-column {
-  min-width: 0;
+.md-lightbox img {
+  max-width: 96vw;
+  max-height: 88vh;
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
 }
 
-.md-column > :first-child {
-  margin-top: 0;
+.md-lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--md-line);
+  border-radius: 50%;
+  background: var(--md-surface);
+  color: var(--md-accent);
+  font-size: 22px;
+  line-height: 1;
+  cursor: zoom-out;
 }
 
-.md-column > :last-child {
-  margin-bottom: 0;
+.md-lightbox-edit {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-radius-small);
+  background: var(--md-surface);
+  color: var(--md-accent);
+  font: 600 13px "IBM Plex Sans", sans-serif;
+  text-decoration: none;
 }
 
+.md-lightbox-edit:hover {
+  border-color: var(--md-accent);
+}
+
+.md-lightbox-edit[hidden] {
+  display: none;
+}
+
+body.md-lightbox-open {
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------------------
+   Theme override layer.
+
+   Some colour themes ship their own markdown.previewStyles (One Dark Pro is
+   the important one). Those rules target the preview body with three class
+   tokens and use !important on table cell borders, so the base rules above
+   can lose in the real window even when they win in a Default Dark Modern
+   window. This final layer re-asserts the design with selectors that outrank
+   the theme rules. It only matches the Markdown Preview body; the VS Code UI
+   and chat never load this stylesheet.
+
+   [class] is deliberate: it adds one class-level specificity token, so the
+   body rule beats
+   .vscode-dark[data-vscode-theme-name="One Dark Pro"].vscode-body.
+   --------------------------------------------------------------------------- */
+body.vscode-body[data-vscode-theme-name][class] {
+  background: var(--md-bg) !important;
+  color: var(--md-body) !important;
+  font-family: var(--md-body-font) !important;
+  font-size: var(--md-body-size) !important;
+  line-height: 1.7 !important;
+  padding-top: 0 !important;
+}
+
+/* Headings re-assert the type scale; the H1/H2 underlines from the base
+   layer stay. One Dark Pro otherwise forces its github-markdown margins,
+   line-height and near-white colour onto every heading. */
+body.vscode-body[data-vscode-theme-name][class] h1 {
+  font-family: var(--md-sans-font) !important;
+  font-size: clamp(30px, 4vw, 42px) !important;
+  line-height: 1.2 !important;
+  color: var(--md-h1) !important;
+  margin: 1.4em 0 0.6em !important;
+  padding-bottom: 0.2em !important;
+  border-bottom: 1px solid var(--md-line) !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] h2 {
+  font-family: var(--md-sans-font) !important;
+  font-size: 24px !important;
+  line-height: 1.3 !important;
+  color: var(--md-h2) !important;
+  margin: 1.8em 0 0.55em !important;
+  padding-bottom: 0.15em !important;
+  border-bottom: 1px solid var(--md-accent-soft) !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] h3 {
+  font-family: var(--md-sans-font) !important;
+  font-size: 18px !important;
+  line-height: 1.4 !important;
+  color: var(--md-h3) !important;
+  margin: 1.6em 0 0.5em !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] h4 {
+  font-family: var(--md-sans-font) !important;
+  font-size: 16px !important;
+  line-height: 1.4 !important;
+  color: var(--md-h4) !important;
+  margin: 1.4em 0 0.4em !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] h5 {
+  font-family: var(--md-sans-font) !important;
+  font-size: 15px !important;
+  line-height: 1.4 !important;
+  color: var(--md-h4) !important;
+  margin: 1.4em 0 0.4em !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] h6 {
+  font-family: var(--md-sans-font) !important;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+  color: var(--md-h4) !important;
+  margin: 1.4em 0 0.4em !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] p {
+  margin: 0 0 1.1em !important;
+  max-width: 80ch;
+}
+
+body.vscode-body[data-vscode-theme-name][class] ul,
+body.vscode-body[data-vscode-theme-name][class] ol {
+  padding-left: 1.5em !important;
+  margin: 0 0 1.1em !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] li::marker {
+  color: var(--md-list-marker) !important;
+  font-weight: 600;
+}
+
+body.vscode-body[data-vscode-theme-name][class] a {
+  color: var(--md-accent) !important;
+}
+
+/* Inline code only. pre > code keeps the theme's syntax-token colours; this
+   layer touches surfaces and layout, never highlight token colours. */
+body.vscode-body[data-vscode-theme-name][class] :not(pre) > code {
+  font-family: "IBM Plex Mono", var(--vscode-editor-font-family, ui-monospace), monospace !important;
+  font-size: 0.86em !important;
+  background: var(--md-inline-code-bg) !important;
+  color: var(--md-inline-code-ink) !important;
+  border: 1px solid var(--md-inline-code-border) !important;
+  border-radius: var(--md-radius-small) !important;
+  padding: 0.5px 4px 1.5px !important;
+  margin: 0 3px 0 0 !important;
+}
+
+/* The table cell chip needs the same treatment; it is not a direct child of
+   an element that the prose rule above can rely on. */
+body.vscode-body[data-vscode-theme-name][class] .md-table-wrap td code {
+  font-family: "IBM Plex Mono", var(--vscode-editor-font-family, ui-monospace), monospace !important;
+  background: var(--md-inline-code-bg) !important;
+  color: var(--md-inline-code-ink) !important;
+  border: 1px solid var(--md-inline-code-border) !important;
+  border-radius: var(--md-radius-small) !important;
+  padding: 0.5px 4px 1.5px !important;
+  margin: 0 3px 0 0 !important;
+}
+
+/* Same "no left indent at block start" rule for prose and table chips. It is
+   placed after the table chip rule so equal specificity resolves in favour
+   of the left margin. */
+body.vscode-body[data-vscode-theme-name][class] :not(pre) > code:not(:first-child) {
+  margin-left: 3px !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] .markdown-body pre {
+  background: var(--md-code-bg) !important;
+  border: 1px solid var(--md-code-border) !important;
+  border-radius: var(--md-radius-card) !important;
+  overflow: auto !important;
+  padding: 16px !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] blockquote {
+  border: 0 !important;
+  border-left: 2px solid var(--md-accent) !important;
+  background: color-mix(in srgb, var(--md-surface) 92%, var(--md-accent) 8%) !important;
+  border-radius: var(--md-radius-small) !important;
+  padding: 14px 18px !important;
+  margin: 1.5em 0 !important;
+  color: var(--md-body) !important;
+}
+
+/* One Dark Pro sets display:block/overflow:auto on tables and an !important
+   full border on cells. The wrapper still owns the card; the table itself is
+   a plain table again and only draws horizontal rules. */
+body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) {
+  display: table !important;
+  width: 100% !important;
+  min-width: 720px !important;
+  margin: 0 !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  background: transparent !important;
+  font-family: var(--md-sans-font) !important;
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+  overflow: visible !important;
+}
+
+body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) th,
+body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) td {
+  border-top: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 1px solid var(--md-line-strong) !important;
+  padding: 10px 14px !important;
+  vertical-align: top;
+}
+
+body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) thead th {
+  background: var(--md-table-head-bg) !important;
+  color: var(--md-h3) !important;
+  font-family: var(--md-sans-font) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  white-space: nowrap !important;
+  border-bottom: 1px solid var(--md-line-strong) !important;
+}
+
+body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] hr {
+  height: 1px !important;
+  border: 0 !important;
+  background: color-mix(in srgb, var(--md-line) 80%, transparent) !important;
+  margin: 2.4em 0 !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] .markdown-body img {
+  border-radius: var(--md-radius-card) !important;
+}
+
+/* Theme link rules (One Dark Pro underlines links on hover) must not draw an
+   underline under the diagram or the lightbox edit link, and the cursor keeps
+   the edit/zoom split in every theme. */
+body.vscode-body[data-vscode-theme-name][class] .md-figure img {
+  cursor: pointer !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] .md-figure .md-diagram-link,
+body.vscode-body[data-vscode-theme-name][class] .md-lightbox-edit {
+  text-decoration: none !important;
+}
+
+body.vscode-body[data-vscode-theme-name][class] .md-figure .md-zoom-button {
+  cursor: zoom-in !important;
+}
+
+/* Keep the stacked mobile table after the desktop re-assertion above. */
 @media (max-width: 720px) {
-  .md-columns {
-    grid-template-columns: 1fr !important;
+  body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) thead {
+    display: none !important;
+  }
+
+  body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) tbody,
+  body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) tr,
+  body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) td {
+    display: block !important;
+  }
+
+  body.vscode-body[data-vscode-theme-name] .md-table-wrap table:not(.frontmatter) td {
+    border: 0 !important;
+    padding: 6px 14px !important;
   }
 }
 </style>
@@ -960,26 +1459,18 @@ body.vscode-dark {
 <h2>Die Schleife: 1 bis N Tool-Calls, dann zusammenführen</h2>
 <p>Das Modell darf pro Runde mehrere Tool-Calls anfordern. Der Harness führt sie mit begrenzter Parallelität aus und gibt die Ergebnisse gesammelt in die nächste Runde. Ob nacheinander oder gleichzeitig, entscheidet das Modell: Abhängige Schritte fordert es in getrennten Runden an, unabhängige in derselben. Ein Router-Graph wird damit überflüssig.</p>
 <p><img src="assets/harness.drawio.svg" alt="Harness-Schleife mit parallelen Tool-Calls"></p>
-<div class="md-columns" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
-<div class="md-column">
 <h3>Sub-Agent als Tool</h3>
 <p><code>ai-tool · toolType=sub_agent → assistant</code></p>
 <p>Name und Beschreibung des Tools kommen vom Ziel-Assistenten. Das Eingabeschema ist <code>task</code> plus optional <code>context</code>.</p>
 <p>Wie das Task-Tool in Claude Code: Der Sub-Agent bekommt nur den Auftrag, nicht den ganzen Verlauf. Zurück kommt das Endergebnis, dazu strukturierte Artefakte wie Tabellen. Trace-Events tragen eine <code>parentId</code>.</p>
 <p>Grenzen: maximale Tiefe 2, Parallelität je Runde, Token- und Zeitbudget je Turn. Mandanten-Kontext wird durchgereicht, nicht kopiert.</p>
-</div>
-<div class="md-column">
 <h3>Zusammenführen der Ergebnisse</h3>
 <p><code>wrapToolCall-Middleware</code></p>
 <p>Pro Tool: Timeout, Retry, Kürzen großer Ergebnisse mit Hinweis an das Modell. Fehler gehen als Ergebnis zurück, nicht als Abbruch.</p>
 <p>Tabellen und Abfragen gehen in den State und per SSE ans DataResultPanel. Das Modell bekommt nur eine kompakte Fassung. Damit fallen die heutigen Sonderwege <code>generatedSql</code> und <code>queryResults</code> weg.</p>
 <p><code>aid</code>, <code>rlsRoles</code> und der OBO-Token laufen über <code>contextSchema</code> statt über den State. So landen sie nie im Checkpoint.</p>
-</div>
-</div>
 <h2>Skills on demand</h2>
 <p>Ein Skill besteht aus Katalog-Eintrag, Inhalt und Tools. Der Katalog-Eintrag ist immer im Kontext. Inhalt und Tools kommen erst nach <code>load_skill</code> dazu. Pro Zuweisung im CMS lässt sich festlegen, ob ein Skill immer geladen ist und wie ausführlich sein Katalog-Eintrag ist.</p>
-<div class="md-columns" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
-<div class="md-column">
 <h3>Kontext zu Beginn eines Turns</h3>
 <ul>
 <li><code>assistant.systemPrompt</code>: Persona, Leitplanken, Antwortformat</li>
@@ -987,16 +1478,12 @@ body.vscode-dark {
 <li><strong>Skills mit <code>loadMode=always</code>:</strong> komplett eingebunden, wie heute</li>
 <li><strong>Tools:</strong> <code>load_skill</code>, Sub-Agents und direkt zugewiesene Tools. Skill-Tools sind noch gesperrt.</li>
 </ul>
-</div>
-<div class="md-column">
 <h3>Nach <code>load_skill(&quot;if-statistik&quot;)</code></h3>
 <ul>
 <li><strong>Tool-Ergebnis:</strong> Skill-Prompt, Terminologie und Beispiele, gerendert vom heutigen <code>SkillCompositionService</code>. Er steht als Tool-Nachricht im Verlauf, der System-Prompt bleibt unverändert. So bleibt der Prompt-Cache gültig.</li>
 <li><strong><code>state.activeSkills += if-statistik</code>:</strong> Der SkillLoader gibt in <code>wrapModelCall</code> die Tools des Skills frei.</li>
 <li><strong>Bleibt für den Thread aktiv:</strong> wird mitgecheckpointet. Bei langen Threads verdichtet die Summarization-Middleware den Verlauf.</li>
 </ul>
-</div>
-</div>
 <p>Direktes Vorbild ist <code>createSkillsMiddleware</code> aus LangChains <code>deepagents</code>: Skill-Tools bleiben dort gesperrt, bis der Agent den Skill gelesen hat. Dort sind Skills allerdings <code>SKILL.md</code>-Dateien. Bei uns kommen sie aus dem CMS, deshalb würde ich die Middleware selbst schreiben und das Muster übernehmen.</p>
 <h2>RAG in der eigenen MariaDB</h2>
 <p>Heute lädt das CMS Dateien per <code>openai.files.create</code> in Azure Vector Stores. Der Chat-Bot sucht dort mit <code>file_search</code>. Künftig startet derselbe Upload einen Ingestion-Job in der API. Gespeichert wird in <strong>ki-vectordb</strong>, die für die Schema-Suche schon als eigene MariaDB-11.8-Instanz entschieden ist. Die Originaldateien liegen bereits in der Strapi-Mediathek.</p>
@@ -1230,58 +1717,492 @@ body.vscode-dark {
 
   const DARK_CLASS = 'vscode-dark';
   const SOURCE_SUFFIX = '.drawio.svg';
+  const LIGHT_SUFFIX = '-light.drawio.svg';
   const DARK_SUFFIX = '-dark.drawio.svg';
+  const CONTENT_IMAGE_SELECTOR = `.markdown-body img[src$="${SOURCE_SUFFIX}"]`;
+  const ZOOM_LABEL = 'Diagramm im Vollbild öffnen';
+  const EDIT_TITLE = 'In draw.io bearbeiten';
+  const EDIT_LABEL = '✎ Bearbeiten';
+
+  // Bound once per element. The observer re-runs update() on every DOM change,
+  // so listeners must never be stacked.
+  const boundFigures = new WeakSet();
+  const boundSwaps = new WeakSet();
+
+  let lightbox = null;
+  let lastTrigger = null;
+  let lastImage = null;
+  let inertTarget = null;
+  let priorAriaHidden = null;
 
   function isDark() {
-    return document.body.classList.contains(DARK_CLASS);
+    const classes = document.body.classList;
+    // Check the light high-contrast class first: it must never count as dark.
+    if (classes.contains('vscode-high-contrast-light')) {
+      return false;
+    }
+    return classes.contains(DARK_CLASS) || classes.contains('vscode-high-contrast');
   }
 
-  function update() {
+  /**
+   * The original relative Markdown path of a diagram. VS Code keeps it in
+   * data-src while src points at the webview resource URL. Only relative
+   * .drawio.svg paths may become edit links; remote and absolute paths stay
+   * untouched so the preview never turns them into editor links by accident.
+   */
+  function relativeDiagramHref(value) {
+    const source = String(value || '').trim();
+    if (!source || source.startsWith('/') || source.startsWith('\\') || source.startsWith('//')) {
+      return null;
+    }
+    if (/^[a-z][a-z0-9+.-]*:/i.test(source)) {
+      return null;
+    }
+    if (!/\.drawio\.svg$/i.test(source)) {
+      return null;
+    }
+    return source;
+  }
+
+  function diagramHref(image) {
+    const direct = relativeDiagramHref(image && image.dataset ? image.dataset.src : '');
+    if (direct) {
+      return direct;
+    }
+    const link = image ? image.closest('a') : null;
+    return link
+      ? relativeDiagramHref(link.getAttribute('href') || link.dataset.href || '')
+      : null;
+  }
+
+  /** The edit link is focusable; the image itself must not be a second button. */
+  function clearImageActivation(image) {
+    for (const attribute of ['role', 'tabindex', 'aria-label']) {
+      if (image.hasAttribute(attribute)) {
+        image.removeAttribute(attribute);
+      }
+    }
+    if (!image.classList.contains('md-zoomable')) {
+      image.classList.add('md-zoomable');
+    }
+  }
+
+  function wrapTables() {
+    for (const table of document.querySelectorAll('.markdown-body table:not(.frontmatter)')) {
+      // A table already inside the two-layer card must not be wrapped again.
+      if (table.closest('.md-table-wrap')) {
+        continue;
+      }
+
+      const headers = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+      for (const row of table.querySelectorAll('tbody tr')) {
+        [...row.children].forEach((cell, index) => {
+          if (cell.tagName === 'TD') {
+            cell.dataset.label = headers[index] || '';
+          }
+        });
+      }
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'md-table-wrap';
+
+      const scroll = document.createElement('div');
+      scroll.className = 'md-table-scroll';
+
+      table.parentNode.insertBefore(wrapper, table);
+      wrapper.appendChild(scroll);
+      scroll.appendChild(table);
+    }
+  }
+
+  function createLightbox() {
+    if (lightbox && lightbox.isConnected) {
+      return lightbox;
+    }
+
+    // A full preview content replacement can detach the node while the
+    // variable still points at it. Rebuild once instead of leaving a dead
+    // lightbox behind.
+    if (lightbox && document.body) {
+      document.body.classList.remove('md-lightbox-open');
+      lastTrigger = null;
+      lastImage = null;
+      setBodyInert(false);
+    }
+
+    lightbox = document.createElement('div');
+    lightbox.className = 'md-lightbox';
+    lightbox.setAttribute('role', 'dialog');
+    lightbox.setAttribute('aria-modal', 'true');
+    lightbox.setAttribute('aria-label', 'Diagramm-Vollbild');
+
+    const closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.className = 'md-lightbox-close';
+    closeButton.setAttribute('aria-label', 'Schließen');
+    closeButton.textContent = '×';
+
+    const editLink = document.createElement('a');
+    editLink.className = 'md-lightbox-edit';
+    editLink.title = EDIT_TITLE;
+    editLink.textContent = EDIT_LABEL;
+    editLink.hidden = true;
+
+    const enlarged = document.createElement('img');
+    enlarged.alt = '';
+
+    lightbox.appendChild(closeButton);
+    lightbox.appendChild(editLink);
+    lightbox.appendChild(enlarged);
+    document.body.appendChild(lightbox);
+
+    closeButton.addEventListener('click', closeLightbox);
+    // The built-in preview link handler must see the click. Let it bubble; the
+    // short delay only closes the overlay once the editor has taken over.
+    editLink.addEventListener('pointerdown', () => {
+      window.setTimeout(closeLightbox, 120);
+    });
+    lightbox.addEventListener('click', (event) => {
+      // Only the backdrop itself closes; clicks on the enlarged image do not.
+      if (event.target === lightbox) {
+        closeLightbox();
+      }
+    });
+
+    // While the dialog is open, Tab must cycle inside it. Only the close
+    // button and the edit link are tabbable today, but the query keeps the
+    // trap correct if the lightbox grows more controls later.
+    lightbox.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeLightbox();
+        return;
+      }
+      if (event.key !== 'Tab') {
+        return;
+      }
+
+      const focusable = [...lightbox.querySelectorAll(
+        'button:not([disabled]):not([hidden]), [href]:not([hidden]), '
+        + 'input:not([disabled]):not([hidden]), select:not([disabled]):not([hidden]), '
+        + 'textarea:not([disabled]):not([hidden]), [tabindex]:not([tabindex="-1"]):not([hidden])',
+      )];
+      if (!focusable.length) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      const inside = lightbox.contains(active);
+
+      if (event.shiftKey) {
+        if (!inside || active === first) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (!inside || active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    return lightbox;
+  }
+
+  function setBodyInert(on) {
+    const body = document.querySelector('.markdown-body');
+    if (!body) {
+      return;
+    }
+
+    if (on) {
+      inertTarget = body;
+      priorAriaHidden = body.getAttribute('aria-hidden');
+      body.inert = true;
+      body.setAttribute('aria-hidden', 'true');
+      return;
+    }
+
+    if (inertTarget && inertTarget.isConnected) {
+      inertTarget.inert = false;
+      if (priorAriaHidden === null) {
+        inertTarget.removeAttribute('aria-hidden');
+      } else {
+        inertTarget.setAttribute('aria-hidden', priorAriaHidden);
+      }
+    }
+    inertTarget = null;
+    priorAriaHidden = null;
+  }
+
+  function updateLightboxEdit(image) {
+    if (!lightbox) {
+      return;
+    }
+    const editLink = lightbox.querySelector('.md-lightbox-edit');
+    if (!editLink) {
+      return;
+    }
+
+    const href = diagramHref(image);
+    if (!href) {
+      editLink.removeAttribute('href');
+      editLink.removeAttribute('data-href');
+      editLink.hidden = true;
+      return;
+    }
+
+    editLink.href = href;
+    editLink.dataset.href = href;
+    editLink.hidden = false;
+  }
+
+  function refreshLightboxImage() {
+    if (!lightbox || !lastImage) {
+      return;
+    }
+    const enlarged = lightbox.querySelector('img');
+    if (!enlarged) {
+      return;
+    }
+
+    const src = lastImage.currentSrc || lastImage.src;
+    if (src && enlarged.getAttribute('src') !== src) {
+      enlarged.src = src;
+    }
+    if (enlarged.alt !== lastImage.alt) {
+      enlarged.alt = lastImage.alt || '';
+    }
+    updateLightboxEdit(lastImage);
+  }
+
+  function openLightbox(image, trigger) {
+    const box = createLightbox();
+    const enlarged = box.querySelector('img');
+    const closeButton = box.querySelector('.md-lightbox-close');
+
+    enlarged.src = image.currentSrc || image.src;
+    enlarged.alt = image.alt || '';
+    lastTrigger = trigger || image;
+    lastImage = image;
+    updateLightboxEdit(image);
+
+    box.classList.add('is-open');
+    document.body.classList.add('md-lightbox-open');
+    setBodyInert(true);
+    closeButton.focus();
+  }
+
+  function closeLightbox() {
+    if (!lightbox || !lightbox.classList.contains('is-open')) {
+      return;
+    }
+
+    lightbox.classList.remove('is-open');
+    document.body.classList.remove('md-lightbox-open');
+
+    // Drop inert before focusing the trigger; a trigger inside an inert
+    // subtree cannot receive focus.
+    setBodyInert(false);
+    lastImage = null;
+
+    const trigger = lastTrigger;
+    lastTrigger = null;
+    if (trigger && typeof trigger.focus === 'function') {
+      trigger.focus();
+    }
+  }
+
+  function onKeydown(event) {
+    if (event.key === 'Escape') {
+      closeLightbox();
+    }
+  }
+
+  function addZoomButton(figure, image) {
+    let button = figure.querySelector('.md-zoom-button');
+    if (!button) {
+      button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'md-zoom-button';
+      button.setAttribute('aria-label', ZOOM_LABEL);
+      button.setAttribute('title', 'Vollbild');
+      button.textContent = '⤢';
+      figure.appendChild(button);
+    }
+
+    if (boundFigures.has(figure)) {
+      return;
+    }
+    boundFigures.add(figure);
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      openLightbox(image, button);
+    });
+  }
+
+  function wrapFigures() {
+    for (const image of document.querySelectorAll(CONTENT_IMAGE_SELECTOR)) {
+      const paragraph = image.closest('p');
+      // Never write the class when it is already there. A classList.add() on
+      // an unchanged class still produced a mutation in the VS Code webview
+      // and could keep the observer's update loop alive forever.
+      if (paragraph && !paragraph.classList.contains('md-figure')) {
+        paragraph.classList.add('md-figure');
+      }
+
+      let link = image.closest('a');
+      if (!link) {
+        const href = relativeDiagramHref(image.dataset.src);
+        if (href) {
+          link = document.createElement('a');
+          link.className = 'md-diagram-link';
+          link.href = href;
+          // The built-in preview link handler reads data-href. Adding it here
+          // makes the dynamically wrapped image behave like a rendered link.
+          link.dataset.href = href;
+          link.title = EDIT_TITLE;
+          image.parentNode.insertBefore(link, image);
+          link.appendChild(image);
+        }
+      }
+
+      // The wrapping link is focusable, so the image must not stay a second
+      // button/tab stop. The zoom button below remains the lightbox trigger.
+      clearImageActivation(image);
+
+      if (paragraph) {
+        addZoomButton(paragraph, image);
+      }
+    }
+  }
+
+  // Markdown references the adaptive base SVG. The explicit variants replace
+  // the plain .drawio.svg name (and any already applied variant suffix).
+  function baseSource(source) {
+    return source.replace(/(?:-light|-dark)?\.drawio\.svg$/, SOURCE_SUFFIX);
+  }
+
+  function bindImageFallback(image) {
+    if (boundSwaps.has(image)) {
+      return;
+    }
+    boundSwaps.add(image);
+
+    image.addEventListener('error', () => {
+      const attempted = image.dataset.mdAttempt;
+      if (!attempted) {
+        return;
+      }
+
+      // Remember which explicit variant is unavailable so the next update
+      // does not retry it in a loop.
+      if (attempted === 'dark') {
+        image.dataset.mdDarkMissing = '1';
+      } else {
+        image.dataset.mdLightMissing = '1';
+      }
+
+      image.src = baseSource(image.getAttribute('src') || image.src || '');
+      delete image.dataset.mdAttempt;
+    });
+
+    image.addEventListener('load', () => {
+      delete image.dataset.mdAttempt;
+    });
+  }
+
+  function swapImages() {
     const dark = isDark();
-    const images = document.querySelectorAll(`img[src$="${SOURCE_SUFFIX}"]`);
+    const images = document.querySelectorAll(CONTENT_IMAGE_SELECTOR);
 
     for (const image of images) {
-      const light = image.dataset.mdLight || image.getAttribute('src');
-      if (!light || image.dataset.mdDarkMissing === '1') {
+      const current = image.getAttribute('src');
+      if (!current) {
         continue;
       }
 
-      const darkSource = light.replace(/\.drawio\.svg$/, DARK_SUFFIX);
-      image.dataset.mdLight = light;
+      const base = baseSource(current);
+      const lightSource = base.replace(/\.drawio\.svg$/, LIGHT_SUFFIX);
+      const darkSource = base.replace(/\.drawio\.svg$/, DARK_SUFFIX);
+
+      image.dataset.mdLight = lightSource;
       image.dataset.mdDark = darkSource;
 
-      const target = dark ? darkSource : light;
-      if (image.getAttribute('src') === target) {
+      const missing = dark
+        ? image.dataset.mdDarkMissing === '1'
+        : image.dataset.mdLightMissing === '1';
+      const target = missing ? base : dark ? darkSource : lightSource;
+
+      if (current === target) {
         continue;
       }
 
-      image.addEventListener(
-        'error',
-        () => {
-          image.dataset.mdDarkMissing = '1';
-          image.src = light;
-        },
-        { once: true },
-      );
+      bindImageFallback(image);
+      if (target === base) {
+        delete image.dataset.mdAttempt;
+      } else {
+        image.dataset.mdAttempt = dark ? 'dark' : 'light';
+      }
       image.src = target;
     }
   }
 
+  function update() {
+    wrapTables();
+    wrapFigures();
+    swapImages();
+    // Content updates replace the body children, so make sure the lightbox
+    // still exists. Appending it once triggers one observer round; the next
+    // call sees a connected node and stops.
+    if (document.body) {
+      createLightbox();
+    }
+    // A theme swap while the dialog is open replaces the source of the
+    // (now hidden) thumbnail. Keep the enlarged image in sync, but never
+    // close the dialog.
+    if (lightbox && lightbox.classList.contains('is-open')) {
+      refreshLightboxImage();
+    }
+  }
+
+  let scheduled = false;
+
+  function schedule() {
+    if (scheduled) {
+      return;
+    }
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      update();
+    });
+  }
+
   function boot() {
     update();
-    window.addEventListener('vscode.markdown.updateContent', update);
 
     if (document.body) {
-      new MutationObserver(update).observe(document.body, {
+      document.addEventListener('keydown', onKeydown);
+      window.addEventListener('vscode.markdown.updateContent', schedule);
+
+      // Content changes (new headings, tables, images) only need childList.
+      // Theme changes are a class change on <body>. Keeping them in separate
+      // observers stops update()'s own class writes from re-triggering it.
+      new MutationObserver(schedule).observe(document.body, {
         childList: true,
         subtree: true,
+      });
+      new MutationObserver(schedule).observe(document.body, {
         attributes: true,
         attributeFilter: ['class'],
       });
     }
 
-    setTimeout(update, 100);
-    setTimeout(update, 500);
+    setTimeout(schedule, 100);
+    setTimeout(schedule, 500);
   }
 
   if (document.readyState === 'loading') {

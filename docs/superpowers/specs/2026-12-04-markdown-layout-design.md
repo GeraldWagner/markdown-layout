@@ -1,12 +1,17 @@
 # Markdown Layout & Design — Design Spec
 
 **Datum:** 2026-12-04
-**Status:** Umgesetzt (v0.6, Serif-Test)
+**Status:** Umgesetzt (v0.11.0, Bildklick öffnet draw.io, ⤢ öffnet die Lightbox, Lightbox **✎ Bearbeiten**, Screenshots in den READMEs)
 **Repo:** `/Users/g-rald/Development/playground/markdown-layout`
+
+> **Spalten-Feature am 2026-12-05 entfernt/vertagt.** Alle `:::`-Container,
+> `lib/columns.js`, `media/columns.css` und die Spalten-Tests sind gelöscht.
+> Die folgenden Abschnitte zu Spalten (4.3–4.5, 5.4, Teile von 6.3, 10, 11)
+> sind **historisch** und beschreiben nicht mehr den aktuellen Stand.
 
 ## 1. Ziel
 
-Eine lokale VS-Code-Extension, die den eingebauten Markdown-Preview gezielt verfeinert und explizite Spalten im Markdown erlaubt.
+Eine lokale VS-Code-Extension, die den eingebauten Markdown-Preview gezielt verfeinert.
 
 Die Extension überträgt die Design-DNA der Vorlage auf den Preview: Seitenhintergrund `bg`, Karten auf `surface`, IBM Plex Serif für den Fließtext, IBM Plex Sans für Headlines, die Referenz-Typografie und Blau als Akzent. Das komplette Code-Highlighting bleibt der VS-Code-Default, ebenso der Editor-Font für Code.
 
@@ -20,7 +25,7 @@ Die Beispiele vergleichen **Inhalt, Struktur und Diagrammtreue**, nicht Pixel-Gl
 
 ## 2. Nicht-Ziele
 
-- Kein Marketplace-Release, kein `.vsix` in v1.
+- Kein Marketplace-Release. Das `.vsix` ist ein lokales Build-Artefakt.
 - Kein eigenes Sidebar-Panel und keine Theme-Auswahl-UI.
 - Kein Farbsystem außerhalb der Vorlage. Die Palette kommt aus der Referenz; Abweichungen sind nur die Varianten in Abschnitt 12.
 - Keine eigene Code-Typografie und keine eigenen Code-Farben. IBM Plex Serif/Sans/Mono werden lokal gebündelt; Code bleibt der VS-Code-Editor-Font, Highlight.js bleibt Default.
@@ -28,6 +33,7 @@ Die Beispiele vergleichen **Inhalt, Struktur und Diagrammtreue**, nicht Pixel-Gl
 - Keine Editor-Unterstützung (Syntax-Highlighting, Vorschau-Snippets) für `:::`.
 - Keine PDF-/HTML-Export-Funktion.
 - Keine Abhängigkeit von der draw.io-Desktop-App oder einem MCP-Server.
+- Keine draw.io-Schrift-Einbettung. Die `.drawio.svg`-Dateien werden unverändert an den draw.io-Editor übergeben; Font-Embedding ist am 2026-12-05 bewusst vertagt (Nutzerentscheidung).
 
 ## 3. Vorlage und Design-DNA
 
@@ -37,26 +43,34 @@ Aus der Vorlage übernehmen wir nur die Farb-DNA, nicht das komplette Layout. Di
 
 ### 3.1 Referenzpalette
 
-| Token | Light | Dark | Verwendung |
+| Token | Light | Dark | Verwendung im Preview |
 |---|---|---|---|
-| `surface` | `#ffffff` | `#19202a` | Flächen in den HTML-Beispielen |
-| `muted` | `#586474` | `#98a4b3` | Sekundärtext in den HTML-Beispielen |
-| `line` | `#ccd3dc` | `#2e3845` | Rahmen und Trennlinien in den HTML-Beispielen |
-| `accent` | `#1d5ea8` | `#72a9ea` | Links und Akzente in den HTML-Beispielen |
-| `accent-soft` | `#e2ebf7` | `#1b2a3d` | Inline-Code in den HTML-Beispielen |
-| `bg` | `#f3f5f8` | `#11151b` | Nur in den HTML-Beispielen |
-| `ext` | `#2f7552` | `#6fc499` | Nur in den HTML-Beispielen |
-| `dormant` | `#9a5b12` | `#e2a55c` | Nur in den HTML-Beispielen |
-| `cms` | `#6b4aa0` | `#b79be6` | Nur in den HTML-Beispielen |
+| `bg` | `#f3f5f8` | `#11151b` | Seitenhintergrund, Tabellenkopf |
+| `surface` | `#ffffff` | `#19202a` | Karten, Tabellenbody, Code, Blockquote, Bilder |
+| `ink` | `#16202c` | `#e3e8ef` | H1 |
+| `body` | `#16202c` | `#d8e0ea` | Fließtext |
+| `muted` | `#586474` | `#98a4b3` | Sekundärtext, Tabellenkopf |
+| `line` | `#ccd3dc` | `#2e3845` | Rahmen und Trennlinien |
+| `accent` | `#1d5ea8` | `#72a9ea` | Links, H2, Akzentkanten |
+| `accent-soft` | `#e2ebf7` | `#1b2a3d` | H2-Unterstrich |
+| `inline-code-bg` | `#f2f8f5` | `color-mix(in srgb, #6fc499 5%, var(--md-surface))` | Inline-Code-Chip (subtile grüne `ext`-Palette) |
+| `inline-code-border` | `color-mix(in srgb, #2f7552 15%, transparent)` | `color-mix(in srgb, #9fd6b9 30%, transparent)` | Leichter grüner Chip-Rahmen |
+| `inline-code-ink` | `#2f7552` | `#9fd6b9` | Inline-Code-Text (grüne `ext`-Palette) |
+| `list-marker` | `#9a5b12` | `#e2a55c` | `ol`-/`ul`-Marker in warmem Orange (`dormant`) |
+| `table-head-bg` | `#f3f5f8` | `#11151b` | Tabellenkopf |
 
-Das ist die Palette der Vorlage, der HTML-Beispiele und der Extension-Default. Die konkreten Tokens stehen in Abschnitt 5.1.
+Zusätzlich nutzen die HTML-Beispiele `ext`, `dormant` und `cms`. Im Preview
+werden `ext` als grüne Inline-Code-Palette (`ext-soft`-Chip, `ext`-Text und
+-Rahmen) und `dormant` als warmes Orange für Listen-Marker verwendet. `cms`
+hat im Preview keine Entsprechung. Die konkreten Tokens stehen in
+Abschnitt 5.1.
 
 ### 3.2 Typografie
 
-- Fließtext: IBM Plex Serif, lokal als woff2 gebündelt (OFL), 16px/1.65. VS Code setzt `--markdown-font-family` und `--markdown-font-size` immer inline; deshalb verwendet die Extension eigene Tokens `--md-body-font` und `--md-body-size`. Ein eigenes `markdown.styles` kann diese Tokens überschreiben.
-- Headlines und Tabellenköpfe: IBM Plex Sans.
-- Code: bleibt der VS-Code-Editor-Font (`--vscode-editor-font-family`), Highlight.js bleibt Default.
-- Größen: H1 `clamp(28px, 4vw, 40px)`, H2 23px, H3 16px; Fließtext `max-width: 72ch`.
+- Fließtext: IBM Plex Serif, lokal als woff2 gebündelt (OFL), 17px/1.7. VS Code setzt `--markdown-font-family` und `--markdown-font-size` immer inline; deshalb verwendet die Extension eigene Tokens `--md-body-font` und `--md-body-size`. Ein eigenes `markdown.styles` kann diese Tokens überschreiben.
+- Headlines und Tabellen: IBM Plex Sans. Inline-Code: IBM Plex Mono mit 0.86em.
+- Code-Blöcke: bleiben beim VS-Code-Editor-Font (`--vscode-editor-font-family`), Highlight.js bleibt Default.
+- Größen: H1 `clamp(30px, 4vw, 42px)`, H2 24px, H3 18px; Lesebreite 920px, Fließtext `max-width: 80ch`.
 - Überschriften-Hierarchie:
   - H1: Ink, 1px Unterstrich in `--md-line`
   - H2: Referenz-Blau, 1px Unterstrich in `--md-accent-soft`
@@ -81,19 +95,20 @@ Damit folgt das Design dem VS-Code-Theme, nicht dem Betriebssystem.
 ```
 extension/
 ├── package.json
-├── extension.js
-├── lib/columns.js
+├── .vscodeignore
+├── LICENSE
 ├── media/
 │   ├── fonts.css
 │   ├── design.css
-│   ├── columns.css
 │   ├── preview.js
+│   ├── screenshot-dark.png
+│   ├── screenshot-light.png
 │   └── fonts/
 │       ├── ibm-plex-sans.woff2
 │       ├── ibm-plex-mono-400.woff2
 │       ├── ibm-plex-mono-500.woff2
 │       └── LICENSE.txt
-├── test/columns.test.js
+├── test/assets.test.js
 └── scripts/install-local.mjs
 ```
 
@@ -103,37 +118,39 @@ extension/
 {
   "name": "markdown-layout",
   "displayName": "Markdown Layout & Design",
-  "description": "Abgerundete Ecken, Akzentfarben und Spalten für den Markdown-Preview.",
-  "version": "0.1.0",
+  "description": "Referenz-Design für den VS-Code-Markdown-Preview: IBM Plex, ruhige Tabellen, grüne Inline-Codes, Diagramm-Lightbox und draw.io-Bearbeitung.",
+  "version": "0.11.0",
   "publisher": "local",
+  "license": "MIT",
   "engines": { "vscode": "^1.85.0" },
   "categories": ["Other"],
-  "main": "./extension.js",
   "contributes": {
     "markdown.previewStyles": [
       "./media/fonts.css",
-      "./media/design.css",
-      "./media/columns.css"
+      "./media/design.css"
     ],
     "markdown.previewScripts": [
       "./media/preview.js"
-    ],
-    "markdown.markdownItPlugins": true
+    ]
   },
   "devDependencies": {
     "markdown-it": "^14.0.0"
   },
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "verify:preview": "node ../tools/verify-preview.mjs"
   }
 }
 ```
 
-`markdown.markdownItPlugins: true` aktiviert die Extension lazy beim ersten Preview. `markdown.previewStyles` wird nach den eingebauten Styles und vor `markdown.styles` geladen. `markdown.previewScripts` tauscht `.drawio.svg`-Bilder im Dark Mode gegen `*-dark.drawio.svg`, sofern vorhanden.
+`markdown.previewStyles` wird nach den eingebauten Styles und vor `markdown.styles` geladen. `markdown.previewScripts` wählt die explizite Light-/Dark-Diagrammdatei, legt die zweischichtige Tabellenkarte an und steuert die Lightbox (Öffnen, Schließen, Fokus). Seit 0.11.0 gibt es keinen `main`-Einstieg und keine `markdownItPlugins` mehr.
 
-### 4.3 Einstiegspunkt
+### 4.3 Einstiegspunkt (historisch)
 
-`extension.js` exportiert `activate()` und gibt `{ extendMarkdownIt }` zurück. `extendMarkdownIt(md)` registriert die beiden Container `columns` und `column`.
+> Spalten-Feature am 2026-12-05 entfernt/vertagt. `extension.js` und
+> `lib/columns.js` existieren nicht mehr.
+
+`extension.js` exportierte `activate()` und gab `{ extendMarkdownIt }` zurück. `extendMarkdownIt(md)` registrierte die beiden Container `columns` und `column`.
 
 ```js
 const { extendMarkdownIt } = require('./lib/columns');
@@ -145,7 +162,10 @@ function activate() {
 module.exports = { activate };
 ```
 
-### 4.4 Spalten-Syntax
+### 4.4 Spalten-Syntax (historisch)
+
+> Spalten-Feature am 2026-12-05 entfernt/vertagt. Die Syntax wird nicht mehr
+> unterstützt.
 
 ```markdown
 ::: columns 1-2
@@ -177,9 +197,11 @@ Regeln:
 
 `markdown-it-container` unterstützt keine verschachtelten Container mit demselben `:::`-Marker: der äußere Block würde am ersten inneren `:::` schließen. Deshalb implementiert `lib/columns.js` eine kleine eigene Block-Rule mit einem Nesting-Zähler. Die Syntax bleibt wie oben; die Extension hat dadurch keine Runtime-Abhängigkeit. `:::`-Zeilen innerhalb eines Code-Fence werden beim Suchen des Container-Endes übersprungen.
 
-### 4.5 Rendering
+### 4.5 Rendering (historisch)
 
-Die Block-Rule setzt `class` und `style` direkt auf den Tokens; der Renderer ruft `self.renderToken(...)` auf. Dadurch bleiben VS Codes `data-line`-/`code-line`-Attribute für die Editor-Synchronisation erhalten.
+> Spalten-Feature am 2026-12-05 entfernt/vertagt.
+
+Die Block-Rule setzte `class` und `style` direkt auf den Tokens; der Renderer ruft `self.renderToken(...)` auf. Dadurch bleiben VS Codes `data-line`-/`code-line`-Attribute für die Editor-Synchronisation erhalten.
 
 Ergebnis:
 
@@ -214,69 +236,97 @@ body.vscode-light {
   --md-h3: #3d5a78;
   --md-h4: #586474;
   --md-code-bg: #ffffff;
-  --md-code-border: #ccd3dc;
-  --md-inline-code-bg: #e2ebf7;
+  --md-code-border: #e3e7ec;
+  --md-inline-code-bg: #f2f8f5;
+  --md-inline-code-border: color-mix(in srgb, #2f7552 15%, transparent);
+  --md-inline-code-ink: #2f7552;
+  --md-list-marker: #9a5b12;
   --md-table-head-bg: #f3f5f8;
 }
 
 body.vscode-dark {
-  --md-bg: var(--vscode-editor-background);
-  --md-surface: color-mix(in srgb, var(--vscode-editor-background) 86%, white 14%);
-  --md-ink: var(--vscode-editor-foreground);
-  --md-body: var(--vscode-editor-foreground);
-  --md-muted: var(--vscode-descriptionForeground);
-  --md-line: color-mix(in srgb, var(--vscode-editor-foreground) 22%, transparent);
+  /* Referenzpalette, identisch mit den Diagramm-SVGs. */
+  --md-bg: #11151b;
+  --md-surface: #19202a;
+  --md-ink: #e3e8ef;
+  --md-body: #d8e0ea;
+  --md-muted: #98a4b3;
+  --md-line: #2e3845;
   --md-accent: #72a9ea;
-  --md-accent-soft: color-mix(in srgb, #72a9ea 16%, transparent);
-  --md-h1: var(--vscode-editor-foreground);
+  --md-accent-soft: #1b2a3d;
+  --md-h1: #e3e8ef;
   --md-h2: #72a9ea;
   --md-h3: #a9c3e0;
-  --md-h4: var(--vscode-descriptionForeground);
-  --md-code-bg: color-mix(in srgb, var(--vscode-editor-background) 86%, white 14%);
-  --md-code-border: color-mix(in srgb, var(--vscode-editor-foreground) 18%, transparent);
-  --md-inline-code-bg: color-mix(in srgb, var(--vscode-editor-foreground) 10%, transparent);
-  --md-table-head-bg: var(--vscode-editor-background);
+  --md-h4: #98a4b3;
+  --md-code-bg: #19202a;
+  --md-code-border: #2e3845;
+  --md-inline-code-bg: color-mix(in srgb, #6fc499 5%, var(--md-surface));
+  --md-inline-code-border: color-mix(in srgb, #9fd6b9 30%, transparent);
+  --md-inline-code-ink: #9fd6b9;
+  --md-list-marker: #e2a55c;
+  --md-table-head-bg: #11151b;
 }
 ```
 
-`body.vscode-high-contrast` und `body.vscode-high-contrast-light` mappen dieselben Tokens auf `--vscode-*`-Variablen, damit hoher Kontrast erhalten bleibt.
+Zusätzlich setzt `.vscode-body` `--md-radius-card: 6px`, `--md-radius-small: 3px`, `--md-body-font` und `--md-body-size: 17px`. Die Dark-Werte stehen auch als Fallback auf `.vscode-body`, falls die Theme-Klasse fehlt; dazu gehören dieselben grünen Inline-Code-Tokens (`#6fc499`-Mix, `#9fd6b9`-Border, `#9fd6b9`) und `--md-list-marker: #e2a55c`.
+
+`body.vscode-high-contrast` und `body.vscode-high-contrast-light` mappen dieselben Tokens auf `--vscode-*`-Variablen, damit hoher Kontrast erhalten bleibt. Für Inline-Code sind das `--vscode-editor-background` (Chip), `--md-line` (Border) und `--vscode-editor-foreground` (Ink).
 
 ### 5.2 Grundregel
 
-**Nicht anfassen:** Code-Textfarben, Highlight.js-Tokenfarben, Copy-Button, die VS-Code-Editor-Schrift für Code.
+**Nicht anfassen:** Code-Textfarben in `pre code`, Highlight.js-/Theme-Tokenfarben, Copy-Button, die VS-Code-Editor-Schrift für Code.
 
-**Anfassen:** Seitenhintergrund (`bg`), Kartenflächen (`surface`), `font-family` (IBM Plex Sans mit VS-Code-Fallback), Überschriftenfarben und -größen, `border-radius`, `border-color`, Tabellenkopf, Akzentfarbe von Links und Zitatkanten.
+**Anfassen:** Seitenhintergrund (`bg`), Kartenflächen (`surface`), `font-family` (IBM Plex Sans mit VS-Code-Fallback), Überschriftenfarben und -größen, `border-radius`, `border-color`, Tabellenkopf, Akzentfarbe von Links und Zitatkanten, Hintergrund/Text/Rahmen der Inline-Code-Chips, Markerfarbe der Listen.
+
+Die Syntaxfarben in Code-Blöcken bleiben bewusst theme-eigen. Mit One Dark
+Pro im Editor liefert das Theme auch die Tokenfarben im Preview; die
+Extension setzt dort nur Fläche, Rahmen und Typografie, keine Tokenfarben.
+Die grünen Inline-Code-Tokens gelten ausschließlich für Backtick-Chips
+(`:not(pre) > code`), nicht für `pre code`. Der Chip hat rechts 3px Abstand;
+links kommt derselbe Abstand nur über `:not(:first-child)` hinzu. CSS kann
+keine vorangehenden Textknoten inspizieren, daher ist das die Approximation
+für „nur wenn etwas davor steht“: Am Anfang eines Blocks sitzt der Chip
+bündig, mitten im Satz trennt bereits das natürliche Leerzeichen.
 
 ### 5.3 Element-Mapping
 
 | Element | Änderung |
 |---|---|
-| Body | `background: var(--md-bg)`, `color: var(--md-body)`, `font-family: var(--markdown-font-family, "IBM Plex Serif", …)`, `font-size: var(--markdown-font-size, 16px)`, `line-height: 1.65` |
-| `.markdown-body` | `max-width: 1120px`, zentriert, `padding: 40px clamp(16px, 4vw, 40px) 72px` |
+| Body | `background: var(--md-bg)`, `color: var(--md-body)`, `font-family: var(--md-body-font)`, `font-size: var(--md-body-size)`, `line-height: 1.7` |
+| `.markdown-body` | `max-width: 920px`, zentriert, `padding: 40px clamp(20px, 4vw, 44px) 80px` |
 | `h1`–`h6` | `font-family: "IBM Plex Sans", …` |
-| `h1` | `font-size: clamp(28px, 4vw, 40px)`, `color: var(--md-h1)`, 1px Unterstrich in `--md-line` |
-| `h2` | `font-size: 23px`, `color: var(--md-h2)`, 1px Unterstrich in `--md-accent-soft` |
-| `h3` | `font-size: 16px`, `color: var(--md-h3)` |
+| `h1` | `font-size: clamp(30px, 4vw, 42px)`, `color: var(--md-h1)`, 1px Unterstrich in `--md-line` |
+| `h2` | `font-size: 24px`, `color: var(--md-h2)`, 1px Unterstrich in `--md-accent-soft` |
+| `h3` | `font-size: 18px`, `color: var(--md-h3)` |
 | `h4`–`h6` | `color: var(--md-h4)` |
-| `p` | `max-width: 72ch` |
+| `p` | `max-width: 80ch` |
 | `a` | `color: var(--md-accent)` |
-| `code` inline | `background: var(--md-inline-code-bg)`, `color: var(--md-ink)`, `padding: 1px 5px`, `border-radius: 3px` |
-| `pre` | `background: var(--md-code-bg)`, `border: 1px solid var(--md-code-border)`, `border-radius: 6px`, `overflow: hidden`; Textfarben und Highlight.js bleiben Default |
-| `pre code` | kein eigener Hintergrund, kein zusätzliches Padding |
-| `blockquote` | `background: var(--md-surface)`, `border: 1px solid var(--md-line)`, `border-left: 3px solid var(--md-accent)`, `border-radius: 6px`, `padding: 12px 16px` |
-| `.md-table-wrap` | eine Card: `border: 1px solid var(--md-line)`, `border-radius: var(--md-radius-card)`, `background: var(--md-surface)`, `overflow-x: auto` |
-| `table` | `border-collapse: separate; border-spacing: 0`, transparent; nur innere Trennlinien, keine Außenkanten |
-| `thead th` | `background: var(--md-table-head-bg)`, `color: var(--md-h3)`, `font-family: "IBM Plex Sans", …`, 13px, Sentence Case, `font-weight: 600` |
-| `tbody td` | `background: var(--md-surface)` |
-| `hr` | `border-color: var(--md-line)` |
+| `code` inline | `font-family: "IBM Plex Mono", …`, `font-size: 0.86em`, `background: var(--md-inline-code-bg)` (subtiles grünes `ext-soft`), `color: var(--md-inline-code-ink)` (grünes `ext`), `border: 1px solid var(--md-inline-code-border)` (leicht grün getönt), `border-radius: 3px`, `padding: 0.5px 4px 1.5px`, `margin: 0 3px 0 0`; links zusätzlich 3px nur bei `:not(:first-child)`, also wenn etwas davor steht. Am Absatzanfang kein linker Versatz. |
+| `li::marker` | `color: var(--md-list-marker)` (warmes `dormant`-Orange), `font-weight: 600`; gilt für `ol` und `ul`, verschachtelte Listen erben; `ul`/`ol` behalten `padding-left: 1.5em` |
+| `pre` | `background: var(--md-code-bg)`, `border: 1px solid var(--md-code-border)`, `border-radius: 6px`, `overflow: auto`; Textfarben und Highlight.js bleiben Default |
+| `pre code` | kein eigener Hintergrund, kein zusätzliches Padding, `white-space: pre` |
+| `blockquote` | kein Vollrahmen; `border-left: 2px solid var(--md-accent)`, `background` als Surface-/Accent-Tint, `border-radius: 3px`, `padding: 14px 18px` |
+| `.md-table-wrap` | äußere Karte: `border: 1px solid var(--md-line)`, `border-radius: var(--md-radius-card)`, `background: var(--md-surface)`, `overflow: hidden` |
+| `.md-table-scroll` | innerer Scrollcontainer: `overflow-x: auto`, `-webkit-overflow-scrolling: touch` |
+| `table` | `border-collapse: separate; border-spacing: 0`, transparent, `min-width: 720px`, IBM Plex Sans 14px; nur horizontale Trennlinien, keine Außenkanten |
+| `thead th` | `background: var(--md-table-head-bg)`, `color: var(--md-muted)`, IBM Plex Sans, 12px, uppercase, `letter-spacing: 0.06em`, `font-weight: 600` |
+| `tbody td` | `background: var(--md-surface)`, `color: var(--md-body)` |
+| `hr` | 1px `--md-line` bei 80% Deckkraft, kein Border |
 | `img` | `border-radius: 6px` |
+| `.md-figure img` | `min-width: 760px`, `width: 100%`, `cursor: pointer` (Klick öffnet draw.io); auf schmalen Screens 520px |
+| `.md-figure .md-diagram-link` | umschließt das Bild, `display: block`, `text-decoration: none`, `href`/`data-href` = relative `data-src` |
+| `.md-lightbox` | fixes Overlay, `display: grid` bei `.is-open`, Backdrop-Blur; Bild max. 96vw/88vh, Close-Button, Bearbeiten-Link, Fokusfalle |
+| `.md-lightbox-edit` | expliziter Link **✎ Bearbeiten** oben links, oberflächenfarbene Karte, Accent-Rahmen bei Hover |
 | `kbd` | `border-radius: 3px`, `border: 1px solid var(--md-line)` |
 | `details` | `background: var(--md-surface)`, `border: 1px solid var(--md-line)`, `border-radius: 6px`, `padding: 8px 12px` |
 | `mark` | `background: var(--md-accent-soft)`, `color: inherit` |
 
-Der Wrapper `.md-table-wrap` besitzt Rahmen, Radius und Scroll-Container. Die Tabelle selbst zeichnet nur vertikale und horizontale Trennlinien zwischen den Zellen; Außenkanten und gerundete Eckzellen entfallen. `media/preview.js` legt den Wrapper um jede Tabelle.
+Der Wrapper `.md-table-wrap` besitzt Rahmen, Radius und Clip; `.md-table-scroll` übernimmt den horizontalen Scroll. Die Tabelle selbst zeichnet nur horizontale Trennlinien; Außenkanten und gerundete Eckzellen entfallen. `media/preview.js` legt beide Ebenen um jede Tabelle und setzt `data-label` aus den Header-Zellen. Unter 720px werden Header und Zellen zu Blöcken, der Header wird ausgeblendet.
 
-### 5.4 Spalten-CSS
+### 5.4 Spalten-CSS (historisch)
+
+> Spalten-Feature am 2026-12-05 entfernt/vertagt. `media/columns.css` ist
+> gelöscht.
 
 ```css
 .md-columns {
@@ -293,14 +343,27 @@ Der Wrapper `.md-table-wrap` besitzt Rahmen, Radius und Scroll-Container. Die Ta
 .md-column > :first-child { margin-top: 0; }
 .md-column > :last-child  { margin-bottom: 0; }
 
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   .md-columns { grid-template-columns: 1fr !important; }
 }
 ```
 
-`min-width: 0` verhindert, dass lange Code-Zeilen das Grid sprengen. Unter 720px Breite klappen die Spalten untereinander. Das `!important` ist nötig, weil die Spaltenanzahl als Inline-Style auf dem Element steht.
+`min-width: 0` verhindert, dass lange Code-Zeilen das Grid sprengen. Unter 860px Breite klappen die Spalten untereinander. Das `!important` ist nötig, weil die Spaltenanzahl als Inline-Style auf dem Element steht.
 
-### 5.5 Override-Punkt
+### 5.5 Diagramm-Klick, Lightbox und Bearbeiten
+
+`media/preview.js` unterscheidet zwei Aktionen pro Diagramm:
+
+- **Bildklick = draw.io bearbeiten.** Liegt das Bild noch in keinem `<a>`, wird es in `<a class="md-diagram-link" href="<data-src>" data-href="<data-src>" title="In draw.io bearbeiten">` gewickelt. `data-src` ist der ursprüngliche relative Markdown-Pfad (z. B. `assets/landscape.drawio.svg`), nicht die aufgelöste Webview-Ressource. Nur relative Pfade, die auf `.drawio.svg` enden, werden gewickelt; absolute, Remote- und bereits verlinkte Bilder bleiben unangetastet. Der Klick läuft über den Link-Handler des eingebauten Previews (postMessage → Extension-Host). Ist die draw.io-Extension der Standard-Editor für `*.drawio.svg`, öffnet sich der Editor.
+- **⤢ = Lightbox.** Der Button bleibt der einzige Lightbox-Trigger. Er ruft `preventDefault()` und `stopPropagation()` auf, damit der umschließende Bearbeiten-Link nicht zusätzlich reagiert.
+
+Die Lightbox ist ein `<div role="dialog" aria-modal="true">` mit vergrößertem Bild, Close-Button und einem expliziten Link **✎ Bearbeiten** (`.md-lightbox-edit`). Dessen `href`/`data-href` wird beim Öffnen aus demselben relativen `data-src` gesetzt und bleibt verborgen, wenn kein relativer Diagrammpfad existiert. Ein Klick darauf läuft ebenfalls durch den eingebauten Link-Handler; ein `pointerdown` schließt die Lightbox nach 120 ms, damit sie nach dem Editor-Start nicht stehen bleibt. Schließen per Button, Escape oder Klick auf den Backdrop. Beim Öffnen wird `.markdown-body` `inert` und `aria-hidden`, der Fokus wandert auf den Close-Button; Tab bleibt in der Lightbox. Beim Schließen werden `inert` und `aria-hidden` zurückgesetzt und der Fokus kehrt zum auslösenden Element (⤢-Button) zurück. Ein Theme-Wechsel aktualisiert das vergrößerte Bild und den Bearbeiten-Link, ohne den Dialog zu schließen.
+
+Das Bild selbst ist kein zweiter Button: `role`, `tabindex` und `aria-label` werden entfernt, sobald es im Bearbeiten-Link liegt. `md-zoomable` bleibt als Hook erhalten, der Cursor ist aber `pointer` (Bearbeiten); nur der ⤢-Button zeigt `zoom-in`.
+
+Der `MutationObserver` beobachtet `childList`/`subtree` und getrennt davon `class` auf `<body>`. Updates laufen über `requestAnimationFrame`; `wrapFigures()` schreibt die `md-figure`-Klasse nur, wenn sie fehlt, und wickelt nur, wenn `image.closest('a')` leer ist. Das verhindert die Endlosschleife, die die Webview zuvor einfrieren ließ.
+
+### 5.6 Override-Punkt
 
 Alle Tokens sind CSS-Variablen. Ein Nutzer kann sie in seinem eigenen `markdown.styles` überschreiben, ohne die Extension zu ändern. Die README dokumentiert die Variablen.
 
@@ -328,8 +391,7 @@ Gleiche Seite, gleiche Komponenten, gleiches CSS. Unterschied:
 
 `index.md` enthält ausschließlich:
 
-- Standard-Markdown
-- die `::: columns`-Erweiterung der Extension
+- Standard-Markdown (Abschnitte, Tabellen, Listen, Code)
 - Bildreferenzen auf `assets/*.drawio.svg`
 
 Kein HTML, keine Inline-SVGs, keine `<picture>`-Elemente. Die Spezialkomponenten werden übersetzt:
@@ -341,10 +403,13 @@ Kein HTML, keine Inline-SVGs, keine `<picture>`-Elemente. Die Spezialkomponenten
 | Steps | geordnete Liste |
 | Findings | `###`-Überschrift + Absatz |
 | Panels | Blockquote |
-| Zwei-Spalten-Blöcke | `::: columns` + `::: column` |
 | Diagramme | `![…](assets/….drawio.svg)` |
 
-Weil `<img>`-SVGs die Theme-Variablen nicht erben, liegt neben jedem Diagramm eine `*-dark.drawio.svg`. Das Markdown referenziert nur die helle Datei; `media/preview.js` tauscht im Dark Mode auf die dunkle Variante und fällt bei fehlender Datei auf die helle zurück. Die Extension gibt Bildern nur abgerundete Ecken, keinen eigenen Rahmen.
+Zwei-Spalten-Blöcke werden seit dem 2026-12-05 als sequenzielle
+`###`-Abschnitte dargestellt (Spalten-Feature entfernt/vertagt).
+
+Weil `<img>`-SVGs die Theme-Variablen nicht erben, liegen neben jedem Diagramm explizite `*-light.drawio.svg` und `*-dark.drawio.svg`. Das Markdown referenziert die adaptive Basis `*.drawio.svg`; `media/preview.js` wählt anhand der VS-Code-Theme-Klasse die passende Variante und fällt bei fehlender Datei auf die Basis zurück. Ein Klick auf das Bild öffnet draw.io; nur der ⤢-Button (sowie Enter/Space)
+öffnet die Lightbox. Die Extension gibt Bildern abgerundete Ecken, keinen eigenen Rahmen.
 
 ## 7. draw.io-SVG-Erzeugung
 
@@ -352,36 +417,28 @@ Weil `<img>`-SVGs die Theme-Variablen nicht erben, liegt neben jedem Diagramm ei
 
 - `examples/01-original-html/diagrams/*.svg` — eigenständige SVGs, die inline eingebettet werden
 - `examples/02-html-drawio-svg/assets/*-light.drawio.svg` und `*-dark.drawio.svg`
-- `examples/03-markdown/assets/*.drawio.svg` und `*-dark.drawio.svg`
+- `examples/03-markdown/assets/*.drawio.svg` — adaptive Basis mit beiden Paletten
+- `examples/03-markdown/assets/*-light.drawio.svg` und `*-dark.drawio.svg` — explizite Varianten für den Preview-Swap
 
 Jede `.drawio.svg` besteht aus:
 
 1. einem gerenderten SVG-Body mit den sichtbaren Knoten, Kanten und Labels,
 2. einem `content`-Attribut auf dem Root-`<svg>`, das das XML-escapte `<mxfile>` mit `<mxGraphModel>` enthält.
 
-Die Markdown-Varianten enthalten zusätzlich zwei Gruppen (`md-theme-light`/`md-theme-dark`) und eine `@media (prefers-color-scheme: dark)`-Regel. Dadurch schaltet das Diagramm auch ohne Preview-Script korrekt.
+Die adaptive Basis der Markdown-Varianten enthält zusätzlich zwei Gruppen (`md-theme-light`/`md-theme-dark`) und eine `@media (prefers-color-scheme: dark)`-Regel. Dadurch schaltet das Diagramm auch ohne Preview-Script korrekt. Die expliziten `*-light`-/`*-dark`-Dateien sind einfarbig gebacken und werden vom Preview-Script bevorzugt.
 
 Das XML ist unkomprimiert, enthält die Pflichtzellen `<mxCell id="0"/>` und `<mxCell id="1" parent="0"/>`, eindeutige IDs, `vertex="1"` für Knoten und `edge="1"` für Kanten. Damit lässt sich jede Datei unter `app.diagrams.net` öffnen und weiterbearbeiten, ohne lokale draw.io-Installation.
 
-Das Skript ist deterministisch: gleiche Eingabe erzeugt byte-gleiche Ausgabe. Ein `--check`-Modus prüft, ob alle erwarteten Dateien existieren und das `content`-Attribut wohlgeformtes XML enthält.
+Das Skript ist deterministisch: gleiche Eingabe erzeugt byte-gleiche Ausgabe. Ein `--check`-Modus prüft, ob alle 15 erwarteten Dateien existieren und das `content`-Attribut wohlgeformtes XML enthält.
 
 ## 8. Tests
 
-`extension/test/columns.test.js` nutzt `node:test` und `node:assert`. Getestet wird das Plugin mit einer echten `markdown-it`-Instanz:
+`extension/test/` nutzt `node:test` und `node:assert`. Die Suite umfasst 18 Tests:
 
-1. `::: columns` erzeugt `md-columns` mit `grid-template-columns: repeat(2, minmax(0, 1fr))`.
-2. `::: columns 3` erzeugt drei gleiche Spalten.
-3. `::: columns 1-2` erzeugt `1fr 2fr`.
-4. `::: columns 2-1-1` erzeugt `2fr 1fr 1fr`.
-5. Ungültige Argumente (`0`, `1`, `abc`, leer, negativ) fallen auf zwei gleiche Spalten zurück.
-6. Mehr als sechs Verhältnis-Teile werden auf sechs geklemmt.
-7. Markdown in den Spalten (Listen, Code-Fences, Links) wird korrekt gerendert.
-8. `::: column` außerhalb von `::: columns` erzeugt keinen Fehler.
-9. Eine nicht geschlossene Box wird am Dokumentende geschlossen.
-10. Der Renderer verwendet `self.renderToken` und verwirft von markdown-it gesetzte Attribute nicht.
-11. Ein `:::` innerhalb eines Code-Fence schließt den Container nicht vorzeitig.
+- **CSS-/Preview-Smoke** (`assets.test.js`): Light-/Dark-Pflichtwerte, 920px/17px/1.7, 80ch, 6px/3px-Radien, Tabellenkarte, Inline-Code, Blockquote, `hr`, Lightbox-Markup inkl. Bearbeiten-Link, Diagramm-Wrapping, `preview.js`, Manifest.
+- Das frühere Spalten-Parser-Testfile (`columns.test.js`) und `extension.test.js` sind am 2026-12-05 mit dem Spalten-Feature entfallen.
 
-Der Test prüft keine VS-Code-Interna. Dafür gibt es `tools/verify-preview.mjs`: Es startet genau eine VS-Code-Testinstanz mit Wegwerf-Profil, öffnet den echten Preview, liest die berechneten Styles aus der Webview und prüft Light/Dark, Fonts, Tabellenkarte, Spalten und schmale Breiten. Screenshots und Report landen unter `/tmp/ml-preview/real/`.
+Der Verifier `tools/verify-preview.mjs` startet genau eine VS-Code-Testinstanz mit Wegwerf-Profil, öffnet den echten Preview, liest die berechneten Styles aus der Webview und prüft Light/Dark, Plex-Fonts, Kontraste, Tabellenkarte, Mobile-Layout (720px), Lightbox und Diagramm-Varianten. Spalten-Checks sind am 2026-12-05 entfallen. Seit 0.10.0 prüft er zusätzlich, dass das erste Diagramm in `a.md-diagram-link` mit relativem `.drawio.svg`-Href liegt, dass die Lightbox einen sichtbaren Bearbeiten-Link mit demselben Href zeigt und dass der ⤢-Button der Lightbox-Trigger bleibt; das Bild wird dabei nicht geklickt. Beim Inline-Code prüft er `padding: 0.5px 4px 1.5px`, den rechten 3px-Abstand, den zusätzlichen linken 3px-Abstand bei `:not(:first-child)` und `0px 3px 0px 0px` am Blockanfang. Screenshots und Report landen unter `/tmp/ml-preview/real/`. Der GUI-Lauf für 0.10.0 steht aus; der letzte verifizierte Stand war 76/76 Checks pro Theme in 0.9.0.
 
 ```bash
 cd extension
@@ -422,24 +479,25 @@ Das Repo wird in `markdown-layout/` initialisiert. `.gitignore` enthält `node_m
 
 ## 10. Abnahmekriterien
 
-1. `npm test` in `extension/` läuft grün.
+1. `npm test` in `extension/` läuft mit 18/18 grün.
 2. F5 startet den Extension Development Host ohne Fehler.
-3. `examples/03-markdown/index.md` zeigt im Preview den Referenz-Look: `bg` + `surface`, IBM Plex, blaue H2, abgerundete Code-Blöcke, Tabellen und Zitate; das Code-Highlighting bleibt unverändert.
+3. `examples/03-markdown/index.md` zeigt im Preview den Referenz-Look: `bg` + `surface`, IBM Plex, blaue H2, Tabellenkarte, Blockquote und Code-Blöcke; das Code-Highlighting bleibt unverändert.
 4. Ein Wechsel des VS-Code-Themes wechselt die Akzent- und Rahmenfarben korrekt.
-5. `::: columns 1-2` zeigt zwei Spalten im Verhältnis 1:2; unter 720px klappen sie untereinander.
+5. Tabellen wechseln unter 720px ins Block-Layout mit `data-label`. Das Spalten-Feature ist am 2026-12-05 entfernt/vertagt und wird nicht mehr geprüft.
 6. Der Copy-Button auf Code-Blöcken funktioniert weiter.
 7. `examples/01-original-html/index.html` und `examples/02-html-drawio-svg/index.html` sehen bei gleicher Fensterbreite praktisch gleich aus.
 8. Alle `.drawio.svg` lassen sich unter `app.diagrams.net` öffnen und zeigen das erwartete Diagramm.
 9. `examples/03-markdown/index.md` enthält kein HTML und kein Inline-SVG.
 10. Die Symlink-Installation macht den Feinschliff nach einem Reload im normalen VS Code sichtbar.
 11. Die Preview-Konsole zeigt keine Fehler.
+12. Ein Klick auf ein Diagrammbild öffnet den draw.io-Editor; der ⤢-Button öffnet die Lightbox mit **✎ Bearbeiten**. Die Lightbox schließt per Button/Escape/Backdrop; Fokus wird gefangen und zurückgegeben. `tools/verify-preview.mjs` prüft die neuen Link-Checks zusätzlich.
 
 ## 11. Annahmen
 
-- `::: columns` gilt als „Markdown" im Sinne der Vorgabe „nur Markdown und drawio.svg". Verboten sind rohe HTML-Blöcke und Inline-SVGs. Falls `:::` ebenfalls ausgeschlossen sein soll, kann das Markdown-Beispiel die Spalten nicht zeigen.
-- Die Markdown-Diagramme enthalten beide Paletten im selben SVG (Light/Dark-Gruppen, `prefers-color-scheme`). `media/preview.js` tauscht zusätzlich auf `*-dark.drawio.svg`, falls das Script geladen ist. Das Markdown selbst bleibt bei einer Referenz.
+- **Historisch:** `::: columns` galt als „Markdown" im Sinne der Vorgabe „nur Markdown und drawio.svg". Das Spalten-Feature ist am 2026-12-05 entfernt/vertagt.
+- Die Markdown-Diagramme referenzieren die adaptive Basis (Light/Dark-Gruppen, `prefers-color-scheme`). `media/preview.js` wählt bevorzugt `*-light.drawio.svg` bzw. `*-dark.drawio.svg` anhand der VS-Code-Theme-Klasse und fällt bei fehlender Datei auf die Basis zurück. Das Markdown selbst bleibt bei einer Referenz.
 - Die Extension fügt kein Sidebar-Panel hinzu. Sie erscheint in der Extensions-Liste und verändert den Markdown-Preview.
-- Die Extension übernimmt die Referenz-DNA (IBM Plex, `bg` + `surface`, 1120px). Die HTML-Beispiele zeigen denselben Look mit den vollen Spezialkomponenten; das Markdown-Beispiel zeigt die realistische Reduktion auf Standard-Markdown.
+- Die Extension übernimmt die Referenz-DNA (IBM Plex, `bg` + `surface`, 920px). Die HTML-Beispiele zeigen denselben Look mit den vollen Spezialkomponenten; das Markdown-Beispiel zeigt die realistische Reduktion auf Standard-Markdown.
 
 ## 12. Design-Varianten
 

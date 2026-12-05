@@ -39,8 +39,6 @@ Das Modell darf pro Runde mehrere Tool-Calls anfordern. Der Harness führt sie m
 
 ![Harness-Schleife mit parallelen Tool-Calls](assets/harness.drawio.svg)
 
-::: columns
-::: column
 ### Sub-Agent als Tool
 
 `ai-tool · toolType=sub_agent → assistant`
@@ -50,8 +48,7 @@ Name und Beschreibung des Tools kommen vom Ziel-Assistenten. Das Eingabeschema i
 Wie das Task-Tool in Claude Code: Der Sub-Agent bekommt nur den Auftrag, nicht den ganzen Verlauf. Zurück kommt das Endergebnis, dazu strukturierte Artefakte wie Tabellen. Trace-Events tragen eine `parentId`.
 
 Grenzen: maximale Tiefe 2, Parallelität je Runde, Token- und Zeitbudget je Turn. Mandanten-Kontext wird durchgereicht, nicht kopiert.
-:::
-::: column
+
 ### Zusammenführen der Ergebnisse
 
 `wrapToolCall-Middleware`
@@ -61,30 +58,23 @@ Pro Tool: Timeout, Retry, Kürzen großer Ergebnisse mit Hinweis an das Modell. 
 Tabellen und Abfragen gehen in den State und per SSE ans DataResultPanel. Das Modell bekommt nur eine kompakte Fassung. Damit fallen die heutigen Sonderwege `generatedSql` und `queryResults` weg.
 
 `aid`, `rlsRoles` und der OBO-Token laufen über `contextSchema` statt über den State. So landen sie nie im Checkpoint.
-:::
-:::
 
 ## Skills on demand
 
 Ein Skill besteht aus Katalog-Eintrag, Inhalt und Tools. Der Katalog-Eintrag ist immer im Kontext. Inhalt und Tools kommen erst nach `load_skill` dazu. Pro Zuweisung im CMS lässt sich festlegen, ob ein Skill immer geladen ist und wie ausführlich sein Katalog-Eintrag ist.
 
-::: columns
-::: column
 ### Kontext zu Beginn eines Turns
 
 - `assistant.systemPrompt`: Persona, Leitplanken, Antwortformat
 - **Skill-Katalog:** je Skill Name, Beschreibung, wann einsetzen. Optional Fähigkeiten und Kurzbeschreibungen der Tools.
 - **Skills mit `loadMode=always`:** komplett eingebunden, wie heute
 - **Tools:** `load_skill`, Sub-Agents und direkt zugewiesene Tools. Skill-Tools sind noch gesperrt.
-:::
-::: column
+
 ### Nach `load_skill("if-statistik")`
 
 - **Tool-Ergebnis:** Skill-Prompt, Terminologie und Beispiele, gerendert vom heutigen `SkillCompositionService`. Er steht als Tool-Nachricht im Verlauf, der System-Prompt bleibt unverändert. So bleibt der Prompt-Cache gültig.
 - **`state.activeSkills += if-statistik`:** Der SkillLoader gibt in `wrapModelCall` die Tools des Skills frei.
 - **Bleibt für den Thread aktiv:** wird mitgecheckpointet. Bei langen Threads verdichtet die Summarization-Middleware den Verlauf.
-:::
-:::
 
 Direktes Vorbild ist `createSkillsMiddleware` aus LangChains `deepagents`: Skill-Tools bleiben dort gesperrt, bis der Agent den Skill gelesen hat. Dort sind Skills allerdings `SKILL.md`-Dateien. Bei uns kommen sie aus dem CMS, deshalb würde ich die Middleware selbst schreiben und das Muster übernehmen.
 

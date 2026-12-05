@@ -9,7 +9,6 @@ const root = resolve(here, '..');
 const out = '/tmp/ml-preview/sections';
 const require = createRequire(join(root, 'extension', 'package.json'));
 const MarkdownIt = require('markdown-it');
-const { extendMarkdownIt } = require(join(root, 'extension', 'lib', 'columns.js'));
 
 const markdown = readFileSync(join(root, 'examples/03-markdown/index.md'), 'utf8');
 const vscodeCss = readFileSync('/tmp/vscode-markdown.css', 'utf8');
@@ -18,7 +17,6 @@ const fontsCss = readFileSync(join(root, 'extension/media/fonts.css'), 'utf8').r
   `url('file://${join(root, 'extension/media/fonts')}/`,
 );
 const designCss = readFileSync(join(root, 'extension/media/design.css'), 'utf8');
-const columnsCss = readFileSync(join(root, 'extension/media/columns.css'), 'utf8');
 const previewJs = readFileSync(join(root, 'extension/media/preview.js'), 'utf8');
 
 const sections = [];
@@ -47,7 +45,6 @@ function slugify(value) {
 }
 
 const md = new MarkdownIt({ html: true, linkify: true, typographer: true });
-extendMarkdownIt(md);
 
 const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const widthsArg = process.argv.find((arg) => arg.startsWith('--widths='));
@@ -86,7 +83,6 @@ body.vscode-dark {
 </style>
 <style>${fontsCss}</style>
 <style>${designCss}</style>
-<style>${columnsCss}</style>
 </head>
 <body class="vscode-body vscode-dark">
 <div class="markdown-body">${body}</div>
