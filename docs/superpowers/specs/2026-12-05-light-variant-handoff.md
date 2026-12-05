@@ -2,11 +2,12 @@
 
 **Datum:** 2026-12-05
 **Repo:** `markdown-layout`
-**Aktueller Stand:** `0.13.0` installiert (nur
-`~/.vscode/extensions/local.markdown-layout-0.13.0`, in `extensions.json`
-gepinnt)
-**Ziel:** `0.14.0` — die **Light/White-Variante** genauso ausarbeiten wie die
-dunkle, mit **weißen Diagrammkarten**; die dunkle Variante bleibt erhalten.
+**Stand 2026-12-05:** umgesetzt als `0.14.0` (Commit/Tag `v0.14.0`).
+Installiert ist nur `~/.vscode/extensions/local.markdown-layout-0.14.0`, in
+`extensions.json` gepinnt. Offen sind nur der vollständige VS-Code-Neustart und
+der öffentliche GitHub-Push samt Release (das lokale Repo hat keinen Remote).
+**Ziel war:** `0.14.0` — die **Light/White-Variante** genauso ausarbeiten wie
+die dunkle, mit **weißen Diagrammkarten**; die dunkle Variante bleibt erhalten.
 
 Lies zuerst dieses Dokument, dann:
 
