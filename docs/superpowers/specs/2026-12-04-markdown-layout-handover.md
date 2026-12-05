@@ -2,7 +2,7 @@
 
 **Datum:** 2026-12-04
 **Repo:** `/Users/g-rald/Development/playground/markdown-layout`
-**Aktueller Quellstand:** `0.14.0` (committed, Tag `v0.14.0`, `488b026`; Light/White-Basis + Dark-Variante)
+**Aktueller Quellstand:** `0.14.0` (committed, Tag `v0.14.0`; Light/White-Basis + Dark-Variante)
 **Installiert:** `local.markdown-layout@0.14.0` (nur `~/.vscode/extensions/local.markdown-layout-0.14.0`, in `extensions.json` gepinnt, `.obsolete` bereinigt); nach dem Update VS Code einmal **vollständig beenden und neu öffnen**
 **Build-Artefakt:** `markdown-layout-0.14.0.vsix` mit default vsce link rewriting
 **Diagramme:** zwei bewusste `.drawio.svg`-Dateien pro Diagramm (03): Light/White-Basis `<name>.drawio.svg` und Dark `<name>-dark.drawio.svg`; das HTML-`<picture>`-Beispiel (02) behält sein Sechser-Paar
@@ -10,7 +10,7 @@
 **Spalten-Feature:** am 2026-12-05 **entfernt/vertagt** (`:::`-Container, `lib/columns.js`, `media/columns.css` und die Spalten-Tests sind gelöscht)
 **Screenshots:** `extension/media/screenshot-dark.png` und `-light.png` sind im VSIX enthalten; der VSIX-README nutzt absolute GitHub-raw-URLs (siehe §23.2).
 **Packaged QA:** 0.14.0 grün (90/90 mit One Dark Pro gegen `markdown-layout-0.14.0.vsix`)
-**Letzter Commit:** `488b026 feat: ship light/white diagram variant for 0.14.0`
+**Letzter Commit:** Tag `v0.14.0` (Stand 0.14.0)
 
 ## 1. Worum es geht
 
