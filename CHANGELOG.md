@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.14.0 — 2026-12-05
+
+- **Light/White-Variante:** Jedes 03-Diagramm hat jetzt zwei bewusste Dateien:
+  `<name>.drawio.svg` (Light-Basis, `#ffffff` / `#ccd3dc`) und
+  `<name>-dark.drawio.svg` (Dark, `#19202a` / `#2e3845`). Kein `-light`-File,
+  keine dritte adaptive Variante, kein `prefers-color-scheme`.
+- **Preview-Swap:** `preview.js` tauscht Bild, `a.md-diagram-link` und den
+  Lightbox-Edit-Link gemeinsam auf die angezeigte Datei; fehlende Dark-Datei
+  fällt ohne Endlosschleife auf die Basis zurück.
+- **Seitenhintergrund:** `mxGraphModel` trägt pro Variante den passenden
+  `background`, damit draw.io ohne fremden Kartenrand öffnet.
+- **Verifier/Tests:** Light-/Dark-Suffixe, mitziehende Links, beide
+  SVG-Hintergründe und 12 Dateien in `make-diagrams --check`.
+- **Dokumentation:** READMEs, Draw.io-Stilführer, Design-Spec und Handover auf
+  den Light/White-Stand mit Dark-Paar aktualisiert.
+
 ## 0.11.1
 
 - Extension icon (`media/icon.png`) for the Extensions view and GitHub.

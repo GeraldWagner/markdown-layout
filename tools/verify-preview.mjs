@@ -903,27 +903,59 @@ async function collectAndCheck(client, sessionId) {
     'no role/tabindex (the edit link is focusable)');
   check('zoom button stays the lightbox trigger',
     styles.zoomButton?.text === '⤢' && styles.zoomButton?.cursor === 'zoom-in', styles.zoomButton, '⤢ with zoom-in cursor');
-  // One editable card in both themes: the source is the base .drawio.svg, never
-  // a -light/-dark swap. The same check runs in the light and dark passes.
+  // Two deliberate files: the light base is .drawio.svg, the dark variant is
+  // -dark.drawio.svg. The same check runs in the light and dark passes.
   const diagramSrc = (styles.image?.src || '').split('?')[0];
-  check('diagram uses the single editable .drawio.svg',
-    /\.drawio\.svg$/.test(diagramSrc)
-      && !/-light\.drawio\.svg$/.test(diagramSrc)
-      && !/-dark\.drawio\.svg$/.test(diagramSrc),
+  const diagramIsDarkVariant = /-dark\.drawio\.svg$/.test(diagramSrc);
+  check(
+    dark
+      ? 'diagram uses the dark -dark.drawio.svg variant'
+      : 'diagram uses the light base .drawio.svg',
+    dark
+      ? diagramIsDarkVariant
+      : /\.drawio\.svg$/.test(diagramSrc) && !diagramIsDarkVariant,
     diagramSrc,
-    'one base *.drawio.svg without -light/-dark');
+    dark ? '*-dark.drawio.svg' : '*.drawio.svg without -dark',
+  );
+  const expectedDiagramHref = dark ? /-dark\.drawio\.svg$/ : /(?<!-dark)\.drawio\.svg$/;
+  check(
+    'diagram edit link points at the displayed variant',
+    expectedDiagramHref.test(String(styles.image?.linkHref || '')),
+    styles.image?.linkHref,
+    dark ? 'relative *-dark.drawio.svg' : 'relative *.drawio.svg',
+  );
+  check(
+    'diagram edit link data-href mirrors the displayed variant',
+    styles.image?.linkDataHref === styles.image?.linkHref,
+    styles.image?.linkDataHref,
+    styles.image?.linkHref,
+  );
 
-  // The <img> hides the SVG internals, so inspect the generated card directly:
-  // the Markdown diagrams are one opaque dark card in both themes.
+  // The <img> hides the SVG internals, so inspect both generated files:
+  // light base #ffffff/#ccd3dc, dark #19202a/#2e3845, both static.
   for (const name of ['landscape', 'harness', 'ingestion']) {
-    const svgFile = join(root, `examples/03-markdown/assets/${name}.drawio.svg`);
-    const svgSource = existsSync(svgFile) ? readFileSync(svgFile, 'utf8') : '';
-    const darkCard = svgSource.includes('fill="#19202a"')
-      && /fill="#19202a" stroke="#2e3845" stroke-width="2"/.test(svgSource)
-      && !svgSource.includes('prefers-color-scheme')
-      && !svgSource.includes('fill-opacity');
-    check(`diagram ${name} is one opaque dark card`, darkCard, svgSource ? darkCard : 'missing file',
-      '#19202a card with #2e3845 border, no theme variants');
+    const lightFile = join(root, `examples/03-markdown/assets/${name}.drawio.svg`);
+    const darkFile = join(root, `examples/03-markdown/assets/${name}-dark.drawio.svg`);
+    const lightSource = existsSync(lightFile) ? readFileSync(lightFile, 'utf8') : '';
+    const darkSource = existsSync(darkFile) ? readFileSync(darkFile, 'utf8') : '';
+
+    const lightCard = lightSource.includes('fill="#ffffff"')
+      && /fill="#ffffff" stroke="#ccd3dc" stroke-width="2"/.test(lightSource)
+      && lightSource.includes('background=&quot;#ffffff&quot;')
+      && !lightSource.includes('prefers-color-scheme')
+      && !lightSource.includes('fill-opacity');
+    check(`diagram ${name} has an opaque light base card`, lightCard,
+      lightSource ? lightCard : 'missing file',
+      '#ffffff card with #ccd3dc border, white page background, no variants');
+
+    const darkCard = darkSource.includes('fill="#19202a"')
+      && /fill="#19202a" stroke="#2e3845" stroke-width="2"/.test(darkSource)
+      && darkSource.includes('background=&quot;#19202a&quot;')
+      && !darkSource.includes('prefers-color-scheme')
+      && !darkSource.includes('fill-opacity');
+    check(`diagram ${name} has an opaque dark variant card`, darkCard,
+      darkSource ? darkCard : 'missing file',
+      '#19202a card with #2e3845 border, dark page background, no variants');
   }
 
   return {
@@ -1103,6 +1135,14 @@ async function checkLightbox(client, sessionId, report) {
       expected: '.md-lightbox.is-open with img src containing .drawio.svg',
     });
     report.checks.push({
+      name: 'lightbox image follows the displayed variant',
+      ok: options.theme === 'dark'
+        ? /-dark\.drawio\.svg/.test(opened.src || '')
+        : /(?<!-dark)\.drawio\.svg/.test(opened.src || ''),
+      actual: opened.src,
+      expected: options.theme === 'dark' ? '*-dark.drawio.svg' : '*.drawio.svg without -dark',
+    });
+    report.checks.push({
       name: 'lightbox has a visible Bearbeiten edit link',
       ok: Boolean(opened.edit) && !opened.edit.hidden && opened.edit.display !== 'none'
         && /Bearbeiten/.test(opened.edit.text || ''),
@@ -1115,6 +1155,14 @@ async function checkLightbox(client, sessionId, report) {
         && opened.edit.href === opened.diagramHref,
       actual: { edit: opened.edit?.href, diagram: opened.diagramHref },
       expected: 'same relative *.drawio.svg href as a.md-diagram-link',
+    });
+    report.checks.push({
+      name: 'lightbox edit link follows the displayed variant',
+      ok: Boolean(opened.edit) && (options.theme === 'dark'
+        ? /-dark\.drawio\.svg$/.test(opened.edit.href || '')
+        : /(?<!-dark)\.drawio\.svg$/.test(opened.edit.href || '')),
+      actual: opened.edit?.href,
+      expected: options.theme === 'dark' ? '*-dark.drawio.svg' : '*.drawio.svg without -dark',
     });
 
     await client.send('Page.bringToFront');
@@ -1244,6 +1292,25 @@ async function captureScreenshots(client, sessionId, report) {
   await capturePage(client, topPath);
   report.screenshots.preview = topPath;
 
+  const diagramScrolled = await evalInPreview(
+    client,
+    sessionId,
+    `
+    const figure = d.querySelector('.md-figure');
+    if (!figure) return false;
+    figure.scrollIntoView({ block: 'start' });
+    return true;
+    `,
+    4000,
+  ).catch(() => false);
+
+  if (diagramScrolled) {
+    await delay(400);
+    const diagramPath = join(outDir, `preview-${options.theme}-diagram.png`);
+    await capturePage(client, diagramPath);
+    report.screenshots.diagram = diagramPath;
+  }
+
   const scrolled = await evalInPreview(
     client,
     sessionId,
@@ -1278,6 +1345,7 @@ function printReport(report, reportPath) {
   }
   console.log(`\n${pass}/${report.checks.length} checks passed`);
   console.log(`screenshot: ${report.screenshots.preview}`);
+  if (report.screenshots.diagram) console.log(`diagram:    ${report.screenshots.diagram}`);
   if (report.screenshots.table) console.log(`table:      ${report.screenshots.table}`);
   if (report.screenshots.lightbox) console.log(`lightbox:   ${report.screenshots.lightbox}`);
   for (const entry of report.responsive || []) {

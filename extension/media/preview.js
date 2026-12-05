@@ -1,7 +1,9 @@
 (function () {
   'use strict';
 
+  const DARK_CLASS = 'vscode-dark';
   const SOURCE_SUFFIX = '.drawio.svg';
+  const DARK_SUFFIX = '-dark.drawio.svg';
   const CONTENT_IMAGE_SELECTOR = `.markdown-body img[src$="${SOURCE_SUFFIX}"]`;
   const ZOOM_LABEL = 'Diagramm im Vollbild öffnen';
   const EDIT_TITLE = 'In draw.io bearbeiten';
@@ -10,12 +12,22 @@
   // Bound once per element. The observer re-runs update() on every DOM change,
   // so listeners must never be stacked.
   const boundFigures = new WeakSet();
+  const boundSwaps = new WeakSet();
 
   let lightbox = null;
   let lastTrigger = null;
   let lastImage = null;
   let inertTarget = null;
   let priorAriaHidden = null;
+
+  function isDark() {
+    const classes = document.body.classList;
+    // Check the light high-contrast class first: it must never count as dark.
+    if (classes.contains('vscode-high-contrast-light')) {
+      return false;
+    }
+    return classes.contains(DARK_CLASS) || classes.contains('vscode-high-contrast');
+  }
 
   /**
    * The original relative Markdown path of a diagram. VS Code keeps it in
@@ -38,6 +50,10 @@
   }
 
   function diagramHref(image) {
+    const current = relativeDiagramHref(image && image.dataset ? image.dataset.mdCurrent : '');
+    if (current) {
+      return current;
+    }
     const direct = relativeDiagramHref(image && image.dataset ? image.dataset.src : '');
     if (direct) {
       return direct;
@@ -352,9 +368,114 @@
     }
   }
 
+  // Markdown references the light base SVG. The dark theme swaps only the
+  // displayed file (base -> -dark); there is no -light file and no adaptive
+  // third variant.
+  function baseSource(source) {
+    return String(source || '').replace(/-dark(\.drawio\.svg)(?=$|[?#])/i, '$1');
+  }
+
+  function variantSource(source, dark) {
+    const base = baseSource(source);
+    return dark ? base.replace(/\.drawio\.svg(?=$|[?#])/i, DARK_SUFFIX) : base;
+  }
+
+  function variantHref(baseHref, dark) {
+    return dark ? baseHref.replace(/\.drawio\.svg$/i, DARK_SUFFIX) : baseHref;
+  }
+
+  function updateDiagramLink(image, href) {
+    const link = image.closest('a.md-diagram-link');
+    if (!link) {
+      return;
+    }
+    if (link.getAttribute('href') !== href) {
+      link.href = href;
+    }
+    if (link.dataset.href !== href) {
+      link.dataset.href = href;
+    }
+  }
+
+  function bindImageFallback(image) {
+    if (boundSwaps.has(image)) {
+      return;
+    }
+    boundSwaps.add(image);
+
+    image.addEventListener('error', () => {
+      // Only a missing dark variant needs a fallback. The light base is the
+      // fallback, so a failed base load must not retry anything.
+      if (image.dataset.mdAttempt !== 'dark') {
+        return;
+      }
+
+      image.dataset.mdDarkMissing = '1';
+      delete image.dataset.mdAttempt;
+      image.src = variantSource(image.getAttribute('src') || image.src || '', false);
+
+      const baseHref = image.dataset.mdBase;
+      if (baseHref) {
+        image.dataset.mdCurrent = baseHref;
+        updateDiagramLink(image, baseHref);
+        if (lightbox && lastImage === image) {
+          updateLightboxEdit(image);
+        }
+      }
+    });
+
+    image.addEventListener('load', () => {
+      delete image.dataset.mdAttempt;
+    });
+  }
+
+  function swapImages() {
+    const dark = isDark();
+
+    for (const image of document.querySelectorAll(CONTENT_IMAGE_SELECTOR)) {
+      const link = image.closest('a.md-diagram-link');
+      const baseHref = image.dataset.mdBase
+        || relativeDiagramHref(image.dataset.src)
+        || (link ? relativeDiagramHref(link.getAttribute('href') || link.dataset.href || '') : null);
+      if (!baseHref) {
+        continue;
+      }
+      image.dataset.mdBase = baseHref;
+
+      const missing = dark && image.dataset.mdDarkMissing === '1';
+      const useDark = dark && !missing;
+      const href = variantHref(baseHref, useDark);
+
+      const current = image.getAttribute('src') || '';
+      const target = variantSource(current, useDark);
+      if (current && current !== target) {
+        bindImageFallback(image);
+        if (useDark) {
+          image.dataset.mdAttempt = 'dark';
+        } else {
+          delete image.dataset.mdAttempt;
+        }
+        // 1. The displayed image switches first. The edit targets below then
+        // follow exactly that file.
+        image.src = target;
+      }
+
+      // 2. The wrapping link must edit the displayed variant, not always the
+      // light base.
+      image.dataset.mdCurrent = href;
+      updateDiagramLink(image, href);
+
+      // 3. The open lightbox mirrors the same file.
+      if (lightbox && lastImage === image) {
+        updateLightboxEdit(image);
+      }
+    }
+  }
+
   function update() {
     wrapTables();
     wrapFigures();
+    swapImages();
     // Content updates replace the body children, so make sure the lightbox
     // still exists. Appending it once triggers one observer round; the next
     // call sees a connected node and stops.
@@ -388,12 +509,16 @@
       document.addEventListener('keydown', onKeydown);
       window.addEventListener('vscode.markdown.updateContent', schedule);
 
-      // Content changes (new headings, tables, images) are the only reason
-      // update() needs to run again. The diagram source is theme-independent,
-      // so there is no class observer.
+      // Content changes (new headings, tables, images) only need childList.
+      // Theme changes are a class change on <body>. Keeping them in separate
+      // observers stops update()'s own image/link writes from re-triggering it.
       new MutationObserver(schedule).observe(document.body, {
         childList: true,
         subtree: true,
+      });
+      new MutationObserver(schedule).observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class'],
       });
     }
 

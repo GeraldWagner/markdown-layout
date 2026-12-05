@@ -1,35 +1,70 @@
-# Draw.io-Stilführer — eine Karte, beide Themes
+# Draw.io-Stilführer — Light-Basis und Dark-Variante
 
 Kurzreferenz für alle `.drawio.svg`-Diagramme im Markdown-Preview. Abgeleitet
 aus der gemessenen Design-DNA (`design_system` / `design_style`) der Referenz:
-eine dunkle, theme-unabhängige Diagrammkarte, die in Light **und** Dark
-identisch aussieht und direkt in draw.io editierbar bleibt.
+zwei bewusste Karten pro Diagramm, direkt in draw.io editierbar.
 
-> **Prinzip:** Ein Diagramm = eine Datei = eine dunkle Karte. Keine
-> Light-/Dark-Varianten, keine Verläufe, keine Glows auf Knoten.
+> **Prinzip:** Ein Diagramm = zwei Dateien. `<name>.drawio.svg` ist die
+> **Light/White-Basis**, `<name>-dark.drawio.svg` die Dark-Variante. Kein
+> `-light`-File, kein dritter adaptiver Satz, keine Verläufe, keine Glows.
 
-## 1. Canvas
+## 1. Dateien und Verwendung
 
-| Eigenschaft | Wert |
-|---|---|
-| Fläche | **1200 × 760** (Referenz-Canvas; die drei bestehenden Diagramme behalten ihre inhaltsgetriebene Höhe, z. B. 1100 × 600) |
-| Hintergrund | `#19202a` (`surface`), **deckend** |
-| Seitenhintergrund (draw.io) | `#19202a` als `background` am `<mxGraphModel>`; **kein weißer Canvas-Rand** |
-| Rahmen | `#2e3845` (`line`), **2 px**, 1 px nach innen gesetzt |
-| Ecken | in draw.io eckig; im Preview **6 px** Radius über CSS (`--md-radius-card`) |
-| Raster | 20 px; Abstände und Knoten am Raster ausrichten |
-| Innenabstand | 14 px; Lücken zwischen Knoten 20 px |
+| Datei | Theme | Hintergrund | Rand |
+|---|---|---|---|
+| `<name>.drawio.svg` | Light, Basis, Fallback | `#ffffff` | `#ccd3dc` |
+| `<name>-dark.drawio.svg` | Dark | `#19202a` | `#2e3845` |
+
+`examples/03-markdown/index.md` referenziert immer die Basis
+(`assets/<name>.drawio.svg`). `media/preview.js` tauscht im Dark-Theme nur die
+angezeigte Datei auf `-dark`. Ein Klick auf das Bild, der ⤢-Button und
+**✎ Bearbeiten** folgen der angezeigten Variante. Das HTML-Beispiel
+`02-html-drawio-svg` behält seine sechs `<picture>`-Dateien
+(`*-light.drawio.svg`, `*-dark.drawio.svg`).
+
+## 2. Canvas
+
+| Eigenschaft | Light-Basis | Dark-Variante |
+|---|---|---|
+| Fläche | **1200 × 760** (Referenz-Canvas; die drei bestehenden Diagramme behalten ihre inhaltsgetriebene Höhe, z. B. 1100 × 600) | dito |
+| Hintergrund | `#ffffff` (`surface`), **deckend** | `#19202a` (`surface`), **deckend** |
+| Seitenhintergrund (draw.io) | `#ffffff` als `background` am `<mxGraphModel>`; **kein weißer bzw. grauer Canvas-Rand** | `#19202a` als `background` am `<mxGraphModel>` |
+| Rahmen | `#ccd3dc` (`line`), **2 px**, 1 px nach innen gesetzt | `#2e3845` (`line`), **2 px**, 1 px nach innen gesetzt |
+| Ecken | in draw.io eckig; im Preview **6 px** Radius über CSS (`--md-radius-card`) | dito |
+| Raster | 20 px; Abstände und Knoten am Raster ausrichten | dito |
+| Innenabstand | 14 px; Lücken zwischen Knoten 20 px | dito |
 
 Der Seitenhintergrund ist Teil des editierbaren `mxGraphModel`
-(`background="#19202a"`). Dadurch öffnet draw.io die Datei direkt auf der
-Kartenfläche; um die Karte bleibt kein weißer Seitenrand. Die SVG-Vorschau
+(`background="<palette.surface>"`). Dadurch öffnet draw.io die Datei direkt auf
+der Kartenfläche; um die Karte bleibt kein fremder Seitenrand. Die SVG-Vorschau
 selbst bleibt unverändert — nur der editierbare `content`-Anteil trägt den
 Seitenhintergrund.
 
-Die Karte bleibt auch im Light-Theme dunkel. Das ist Absicht: Das Diagramm ist
-ein Medienobjekt, keine Fortsetzung der Seitenfläche.
+Light/White ist der bevorzugte Look. Die Dark-Variante ist eine bewusste
+zweite Datei, keine adaptive Fortsetzung der Seitenfläche.
 
-## 2. Palette
+## 3. Palette
+
+### Light (Diagramm und Preview)
+
+| Token | Hex | Verwendung |
+|---|---|---|
+| `bg` | `#f3f5f8` | Seiten-/Bühnenhintergrund außerhalb der Karte |
+| `surface` | `#ffffff` | Kartenhintergrund, Standardknoten |
+| `line` | `#ccd3dc` | Rahmen, Trennlinien, Standardknoten |
+| `ink` | `#16202c` | Titel, H1 |
+| `body` | `#16202c` | Fließtext |
+| `muted` | `#586474` | Unterzeilen, technische Labels, gedämpfte Kanten |
+| `accent` | `#1d5ea8` | Hub, Fokus, Akzentkanten |
+| `accent-soft` | `#e2ebf7` | Hub-Fläche |
+| `ext` | `#2f7552` | externe Systeme, grüne Inline-Chips |
+| `ext-soft` | `#e1f0e7` | Fläche externer Systeme |
+| `dormant` | `#9a5b12` | pausiert/optional, Listen-Marker |
+| `dormant-soft` | `#f7ecda` | Fläche pausierter Systeme |
+| `cms` | `#6b4aa0` | CMS/Quelle |
+| `cms-soft` | `#eee8f7` | CMS-Fläche |
+
+### Dark
 
 | Token | Hex | Verwendung |
 |---|---|---|
@@ -48,7 +83,7 @@ ein Medienobjekt, keine Fortsetzung der Seitenfläche.
 | `cms` | `#b79be6` | CMS/Quelle |
 | `cms-soft` | `#261f35` | CMS-Fläche |
 
-## 3. Typografie
+## 4. Typografie
 
 | Rolle | Schrift | Größe / Gewicht | Zeilenhöhe |
 |---|---|---|---|
@@ -60,64 +95,82 @@ ein Medienobjekt, keine Fortsetzung der Seitenfläche.
 - Technische Zeilen (Pfade, Tool-Namen, Typen) in Mono, nie als Fließtext.
 - Keine Schrift unter 10.5 px; keine fette Unterzeile.
 
-## 4. Draw.io-Style-Strings
+## 5. Draw.io-Style-Strings
 
-Die Strings sind copy-paste-fertig. `html=1` erlaubt `<b>` im Titel und
-`<br>` in der Unterzeile.
+Die Strings sind copy-paste-fertig. Die Farben stammen aus der jeweiligen
+Palette; das `tools/make-diagrams.mjs` erzeugt beide Varianten aus derselben
+Datenstruktur.
 
-### Knoten
+### Knoten (Light)
 
 **Standard**
 ```text
-rounded=1;whiteSpace=wrap;html=1;fillColor=#19202a;strokeColor=#2e3845;fontColor=#e3e8ef;fontFamily=IBM Plex Sans;fontSize=13;align=left;verticalAlign=top;spacingLeft=14;spacingTop=6;
+rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ccd3dc;fontColor=#16202c;fontFamily=IBM Plex Sans;fontSize=13;align=left;verticalAlign=top;spacingLeft=14;spacingTop=6;
 ```
 
 **Hub / Fokus**
 ```text
-rounded=1;whiteSpace=wrap;html=1;fillColor=#1b2a3d;strokeColor=#72a9ea;fontColor=#e3e8ef;fontFamily=IBM Plex Sans;fontSize=13;align=left;verticalAlign=top;spacingLeft=14;spacingTop=6;
+rounded=1;whiteSpace=wrap;html=1;fillColor=#e2ebf7;strokeColor=#1d5ea8;fontColor=#16202c;fontFamily=IBM Plex Sans;fontSize=13;align=left;verticalAlign=top;spacingLeft=14;spacingTop=6;
 ```
 
 **External**
 ```text
-rounded=1;whiteSpace=wrap;html=1;fillColor=#182c22;strokeColor=#6fc499;fontColor=#e3e8ef;fontFamily=IBM Plex Sans;fontSize=13;align=left;verticalAlign=top;spacingLeft=14;spacingTop=6;
+rounded=1;whiteSpace=wrap;html=1;fillColor=#e1f0e7;strokeColor=#2f7552;fontColor=#16202c;fontFamily=IBM Plex Sans;fontSize=13;align=left;verticalAlign=top;spacingLeft=14;spacingTop=6;
 ```
 
 **CMS / Quelle**
 ```text
-rounded=1;whiteSpace=wrap;html=1;fillColor=#261f35;strokeColor=#b79be6;fontColor=#e3e8ef;fontFamily=IBM Plex Sans;fontSize=13;align=left;verticalAlign=top;spacingLeft=14;spacingTop=6;
+rounded=1;whiteSpace=wrap;html=1;fillColor=#eee8f7;strokeColor=#6b4aa0;fontColor=#16202c;fontFamily=IBM Plex Sans;fontSize=13;align=left;verticalAlign=top;spacingLeft=14;spacingTop=6;
 ```
 
 **Dormant / optional**
 ```text
-rounded=1;whiteSpace=wrap;html=1;fillColor=#33281a;strokeColor=#e2a55c;fontColor=#e3e8ef;fontFamily=IBM Plex Sans;fontSize=13;align=left;verticalAlign=top;spacingLeft=14;spacingTop=6;dashed=1;
+rounded=1;whiteSpace=wrap;html=1;fillColor=#f7ecda;strokeColor=#9a5b12;fontColor=#16202c;fontFamily=IBM Plex Sans;fontSize=13;align=left;verticalAlign=top;spacingLeft=14;spacingTop=6;dashed=1;
 ```
 
 **Frame / Gruppe**
 ```text
-rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#72a9ea;fontColor=#72a9ea;fontFamily=IBM Plex Sans;fontSize=13;align=left;verticalAlign=top;spacingLeft=14;spacingTop=6;dashed=1;
+rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#1d5ea8;fontColor=#1d5ea8;fontFamily=IBM Plex Sans;fontSize=13;align=left;verticalAlign=top;spacingLeft=14;spacingTop=6;dashed=1;
 ```
+
+### Knoten (Dark)
+
+Ersetze in den Strings oben die Light-Werte durch die Dark-Palette:
+
+| Rolle | fillColor | strokeColor | fontColor |
+|---|---|---|---|
+| Standard | `#19202a` | `#2e3845` | `#e3e8ef` |
+| Hub | `#1b2a3d` | `#72a9ea` | `#e3e8ef` |
+| External | `#182c22` | `#6fc499` | `#e3e8ef` |
+| CMS | `#261f35` | `#b79be6` | `#e3e8ef` |
+| Dormant | `#33281a` | `#e2a55c` | `#e3e8ef` |
+| Frame | `none` | `#72a9ea` | `#72a9ea` |
 
 ### Kanten
 
-**Accent edge**
+**Accent edge (Light / Dark)**
+```text
+edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1d5ea8;strokeWidth=2.2;endArrow=block;endFill=1;
+```
 ```text
 edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#72a9ea;strokeWidth=2.2;endArrow=block;endFill=1;
 ```
 
-**Muted edge**
+**Muted edge (Light / Dark)**
+```text
+edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#586474;strokeWidth=1.4;endArrow=block;endFill=1;
+```
 ```text
 edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#98a4b3;strokeWidth=1.4;endArrow=block;endFill=1;
 ```
 
-**Dashed edge** (gestrichelt, z. B. Rückkopplung)
-```text
-edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#72a9ea;strokeWidth=2.2;endArrow=block;endFill=1;dashed=1;
-```
+**Dashed edge** (gestrichelt, z. B. Rückkopplung): gleicher String wie oben,
+zusätzlich `dashed=1;`.
 
-Kantenlabels: IBM Plex Mono, 10.5 px, `#98a4b3` (`muted`), mittig oder am
-Kantenanfang.
+Kantenlabels: IBM Plex Mono, 10.5 px, `muted` (`#586474` Light /
+`#98a4b3` Dark), mittig oder am Kantenanfang.
 
-## 5. Layout
+## 6. Layout
 
 - **20-px-Raster:** Knoten auf 20er-Koordinaten setzen; Zwischenräume bleiben
   einheitlich.
@@ -127,29 +180,32 @@ Kantenanfang.
 - Maximal zwei Textzeilen pro Knoten; mehr Inhalt gehört in ein eigenes
   technisches Label oder in den Fließtext.
 - Gruppe/Frame zuerst zeichnen, dann Knoten darüber; Kanten zuletzt.
+- Keine Gradienten, Glows oder Schatten auf Knoten oder Kanten; Tiefe entsteht
+  nur über Flächen, Rahmen und Abstände.
 
-## 6. Export
+## 7. Export
 
 1. **File → Export as → SVG …**
 2. **Include a copy of my diagram** aktivieren (bleibt als `content`-Attribut
    in der Datei und macht sie in draw.io wieder editierbar).
-3. **Background** einschalten, damit die dunkle Karte deckend bleibt.
-   Zusätzlich steht der Seitenhintergrund als `background="#19202a"` im
-   `mxGraphModel`, damit der draw.io-Editor ohne weißen Rand öffnet.
-4. Als `<name>.drawio.svg` speichern — **eine** Datei pro Diagramm.
-5. Keine `-light`-/`-dark`-Dateien anlegen. Dieselbe Datei wird im Light- und
-   Dark-Theme verwendet.
+3. **Background** einschalten, damit die Karte deckend bleibt. Zusätzlich steht
+   der Seitenhintergrund als `background="#ffffff"` bzw.
+   `background="#19202a"` im `mxGraphModel`, damit der draw.io-Editor ohne
+   fremden Rand öffnet.
+4. Light als `<name>.drawio.svg` speichern, Dark als
+   `<name>-dark.drawio.svg`.
+5. Kein `<name>-light.drawio.svg` anlegen. Im Markdown-Beispiel referenziert
+   `index.md` nur die Basis; `preview.js` wählt im Dark-Theme die
+   `-dark`-Datei.
 
-Der dunkle Kartenhintergrund ist im Light-Theme gewollt. Keine Verläufe und
-keine Glows auf Knoten oder Kanten; Tiefe entsteht nur über Flächen, Rahmen
-und Abstände.
+## 8. Bearbeiten im Preview
 
-## 7. Bearbeiten im Preview
+1. **Klick auf das Diagrammbild** → öffnet die **angezeigte** Datei im
+   draw.io-Editor.
+2. **⤢** → öffnet die Lightbox mit derselben Datei.
+3. **✎ Bearbeiten** in der Lightbox → derselbe Editor, dieselbe angezeigte
+   Datei.
 
-1. **Klick auf das Diagrammbild** → öffnet den draw.io-Editor über den
-   relativen `.drawio.svg`-Link.
-2. **⤢** → öffnet die Lightbox.
-3. **✎ Bearbeiten** in der Lightbox → derselbe Editor, gleiche Datei.
-
-Es gibt keine Theme-Umschaltung und keinen Bild-Swap: Die Karte bleibt in
-beiden Themes identisch.
+Im Light-Theme ist das `<name>.drawio.svg`, im Dark-Theme
+`<name>-dark.drawio.svg`. Der Preview tauscht Bild, umgebenden
+`a.md-diagram-link` und den Lightbox-Edit-Link gemeinsam.

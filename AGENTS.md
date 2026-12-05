@@ -1,12 +1,12 @@
 # AGENTS.md — markdown-layout
 
-Aktueller Stand: **0.13.0** installiert (`local.markdown-layout@0.13.0`).
-Nächster geplanter Schritt: **0.14.0 — Light/White-Variante mit weißen
-Diagrammen**.
+Aktueller Stand: **0.14.0** (Light/White-Variante mit weißen
+Diagrammen, Dark-Variante als zweite Datei). Installation und packaged QA
+stehen im Handoff-Verfahren.
 
 ## Zuerst lesen
 
-- **Handoff (nächster Umbau):**
+- **Handoff (0.14.0, umgesetzt):**
   `docs/superpowers/specs/2026-12-05-light-variant-handoff.md`
 - **Diagramm-Skill:**
   `.agents/skills/drawio-diagrams/SKILL.md`

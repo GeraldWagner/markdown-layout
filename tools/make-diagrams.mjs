@@ -350,21 +350,32 @@ for (const [name, diagram] of Object.entries(diagrams)) {
   // The HTML example uses <picture> and keeps an explicit light/dark pair.
   const lightSvg = renderDrawioSvg(diagram, light, { background: true });
   const darkSvg = renderDrawioSvg(diagram, dark, { background: true });
-  // Markdown gets exactly one editable, opaque dark card that stays the same
-  // in both VS Code themes: surface #19202a with a 2px #2e3845 border.
-  const cardSvg = renderDrawioSvg(diagram, dark, { background: true, backgroundStroke: true });
+
+  // Markdown gets two deliberate files: the light base card and a dark
+  // variant. Both are opaque and carry a 2px card border. There is no third,
+  // adaptive file and no -light suffix.
+  const markdownLightSvg = renderDrawioSvg(diagram, light, {
+    background: true,
+    backgroundStroke: true,
+  });
+  const markdownDarkSvg = renderDrawioSvg(diagram, dark, {
+    background: true,
+    backgroundStroke: true,
+  });
 
   const lightPath = join(root, `examples/02-html-drawio-svg/assets/${name}-light.drawio.svg`);
   const darkPath = join(root, `examples/02-html-drawio-svg/assets/${name}-dark.drawio.svg`);
-  const cardPath = join(root, `examples/03-markdown/assets/${name}.drawio.svg`);
+  const markdownLightPath = join(root, `examples/03-markdown/assets/${name}.drawio.svg`);
+  const markdownDarkPath = join(root, `examples/03-markdown/assets/${name}-dark.drawio.svg`);
 
   if (!check) {
     writeFileSync(lightPath, `${lightSvg}\n`);
     writeFileSync(darkPath, `${darkSvg}\n`);
-    writeFileSync(cardPath, `${cardSvg}\n`);
+    writeFileSync(markdownLightPath, `${markdownLightSvg}\n`);
+    writeFileSync(markdownDarkPath, `${markdownDarkSvg}\n`);
   }
 
-  expected.push(lightPath, darkPath, cardPath);
+  expected.push(lightPath, darkPath, markdownLightPath, markdownDarkPath);
 }
 
 if (check) {
@@ -381,36 +392,51 @@ if (check) {
       failed = true;
     }
 
-    // Markdown has one static dark card, not an adaptive Light/Dark SVG.
+    // Markdown has exactly two deliberate files per diagram: the light base
+    // card and the dark variant. Both are static (no adaptive media query).
     const normalized = path.split('\\').join('/');
     if (normalized.includes('03-markdown/assets')) {
+      const isDark = normalized.endsWith('-dark.drawio.svg');
       if (file.includes('prefers-color-scheme')) {
         console.error(`unexpected adaptive theme in Markdown diagram: ${path}`);
         failed = true;
       }
-      if (!file.includes('fill="#19202a"')) {
-        console.error(`missing opaque dark background: ${path}`);
-        failed = true;
+      if (isDark) {
+        if (!file.includes('fill="#19202a"')) {
+          console.error(`missing opaque dark background: ${path}`);
+          failed = true;
+        }
+        if (!/fill="#19202a" stroke="#2e3845" stroke-width="2"/.test(file)) {
+          console.error(`missing dark card border: ${path}`);
+          failed = true;
+        }
+        if (!file.includes('background=&quot;#19202a&quot;')) {
+          console.error(`missing 03 dark page background in mxGraphModel: ${path}`);
+          failed = true;
+        }
+      } else {
+        if (!file.includes('fill="#ffffff"')) {
+          console.error(`missing opaque light background: ${path}`);
+          failed = true;
+        }
+        if (!/fill="#ffffff" stroke="#ccd3dc" stroke-width="2"/.test(file)) {
+          console.error(`missing light card border: ${path}`);
+          failed = true;
+        }
+        if (!file.includes('background=&quot;#ffffff&quot;')) {
+          console.error(`missing 03 light page background in mxGraphModel: ${path}`);
+          failed = true;
+        }
       }
-      if (!/fill="#19202a" stroke="#2e3845" stroke-width="2"/.test(file)) {
-        console.error(`missing dark card border: ${path}`);
-        failed = true;
-      }
-      // The editable mxGraphModel carries the page background, so draw.io
-      // opens on the same #19202a surface without a white canvas margin.
-      if (!file.includes('background=&quot;#19202a&quot;')) {
-        console.error(`missing 03 page background in mxGraphModel: ${path}`);
-        failed = true;
-      }
-      // Exactly one file per diagram: no -light/-dark variants in 03.
-      if (file.includes('-light.drawio.svg') || file.includes('-dark.drawio.svg')) {
-        console.error(`unexpected light/dark variant reference in Markdown diagram: ${path}`);
+      // No -light suffix and no adaptive third file.
+      if (/-light\.drawio\.svg$/.test(normalized)) {
+        console.error(`unexpected -light variant in Markdown: ${path}`);
         failed = true;
       }
     }
   }
-  if (expected.length !== 9) {
-    console.error(`expected 9 drawio files (02: 6, 03: 3), got ${expected.length}`);
+  if (expected.length !== 12) {
+    console.error(`expected 12 drawio files (02: 6, 03: 6), got ${expected.length}`);
     failed = true;
   }
   if (failed) {

@@ -1,14 +1,14 @@
 # markdown-layout
 
-![Markdown Layout im dunklen VS-Code-Preview](extension/media/screenshot-dark.png)
+![Markdown Layout im Light-Preview mit weißer Diagrammkarte](extension/media/screenshot-light.png)
 
-*Echter VS-Code-Markdown-Preview mit One Dark Pro: IBM Plex, ruhige Tabellenkarte, grüne Inline-Code-Chips und Diagramm-Lightbox.*
+*Echter VS-Code-Markdown-Preview im Light-Theme: IBM Plex, ruhige Tabellenkarte, grüne Inline-Code-Chips, weiße Diagrammkarte und Diagramm-Lightbox.*
 
-Lokale VS-Code-Extension, die die Design-DNA der Referenz auf den Markdown-Preview überträgt: `bg` + `surface`, IBM Plex Sans für Fließtext und Headlines, IBM Plex Mono für Code, Blau als Akzent und grüne Inline-Code-Chips (`ext-soft`). Dazu kommen Tabellenkarten, eine Diagramm-Lightbox und **eine** dunkle, theme-unabhängige Diagrammkarte pro Diagramm. Ein Klick auf ein `.drawio.svg`-Bild öffnet den draw.io-Editor, der ⤢-Button öffnet die Lightbox; dort führt **✎ Bearbeiten** zurück in den Editor. Das Code-Highlighting in `pre`-Blöcken bleibt theme-eigen (z. B. One Dark Pro). Aufbau und Style-Strings der Diagramme stehen im [Draw.io-Stilführer](docs/drawio-style-guide.md).
+Lokale VS-Code-Extension, die die Design-DNA der Referenz auf den Markdown-Preview überträgt: `bg` + `surface`, IBM Plex Sans für Fließtext und Headlines, IBM Plex Mono für Code, Blau als Akzent und grüne Inline-Code-Chips (`ext-soft`). Dazu kommen Tabellenkarten, eine Diagramm-Lightbox und **zwei bewusste Diagrammkarten** pro Diagramm: die Light/White-Basis `<name>.drawio.svg` und die Dark-Variante `<name>-dark.drawio.svg`. Ein Klick auf ein Diagrammbild öffnet die **angezeigte** Datei im draw.io-Editor, der ⤢-Button öffnet die Lightbox; dort führt **✎ Bearbeiten** ebenfalls die angezeigte Datei. Das Code-Highlighting in `pre`-Blöcken bleibt theme-eigen (z. B. One Dark Pro). Aufbau und Style-Strings der Diagramme stehen im [Draw.io-Stilführer](docs/drawio-style-guide.md) und im [Diagramm-Skill](.agents/skills/drawio-diagrams/SKILL.md).
 
-| Dark (One Dark Pro) | Light |
+| Light/White | Dark (One Dark Pro) |
 |---|---|
-| ![Dark](extension/media/screenshot-dark.png) | ![Light](extension/media/screenshot-light.png) |
+| ![Light mit weißer Diagrammkarte](extension/media/screenshot-light.png) | ![Dark mit dunkler Diagrammkarte](extension/media/screenshot-dark.png) |
 
 ## Struktur
 
@@ -53,8 +53,8 @@ Alternativ als VSIX (lokales Build-Artefakt, nicht im Marketplace):
 
 ```bash
 cd extension
-npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.13.0.vsix
-code --install-extension ../markdown-layout-0.13.0.vsix --force
+npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.14.0.vsix
+code --install-extension ../markdown-layout-0.14.0.vsix --force
 ```
 
 ## Design
@@ -68,20 +68,21 @@ code --install-extension ../markdown-layout-0.13.0.vsix --force
 - **Tabellen:** zweischichtige Karte aus `.md-table-wrap` (Rahmen, Radius, Clip) und `.md-table-scroll` (horizontaler Scroll). Die Tabelle nutzt IBM Plex Sans 14px, der Header 13px/muted in Sentence Case auf `surface`, nur horizontale Trennlinien. Unter 720px wird jede Zeile zum Block mit `data-label` aus dem Spaltenkopf.
 - **Blockquote:** kein Vollrahmen, stattdessen 2px Accent links und ein `surface`-/Accent-Tint.
 - **Trennlinie:** `hr` als 1px `line` bei 80% Deckkraft.
-- **Diagramme:** Genau eine dunkle, deckende Karte pro Diagramm (`examples/03-markdown/assets/*.drawio.svg`): Canvas `#19202a`, Rahmen `#2e3845` 2px. Sie ist in Light und Dark identisch — das Light-Theme zeigt bewusst eine dunkle Medienkarte. Keine `-light`-/`-dark`-Varianten und kein Bild-Swap. Ein Klick auf das Bild folgt dem relativen `.drawio.svg`-Pfad und öffnet damit den draw.io-Editor. Canvas, Palette und Style-Strings: [Draw.io-Stilführer](docs/drawio-style-guide.md).
+- **Diagramme:** Zwei bewusste, deckende Karten pro Diagramm in `examples/03-markdown/assets/`: die **Light/White-Basis** `<name>.drawio.svg` (Canvas `#ffffff`, Rahmen `#ccd3dc` 2px) und die **Dark-Variante** `<name>-dark.drawio.svg` (Canvas `#19202a`, Rahmen `#2e3845` 2px). Im Light-Theme zeigt der Preview die weiße Basis, im Dark-Theme die dunkle Datei. Es gibt kein `-light`-File, keine dritte adaptive Variante und kein `prefers-color-scheme`. Ein Klick auf das Bild folgt dem relativen Pfad der **angezeigten** Datei und öffnet damit den draw.io-Editor; ⤢ öffnet die Lightbox, **✎ Bearbeiten** dieselbe Datei. Canvas, Palette und Style-Strings: [Draw.io-Stilführer](docs/drawio-style-guide.md).
 - **Lightbox:** Der ⤢-Button öffnet das Diagramm im Vollbild. Die Lightbox enthält zusätzlich den Link **✎ Bearbeiten**, der dieselbe relative Datei im draw.io-Editor öffnet. Schließen per Button, Escape oder Backdrop; Fokusfalle, inert Hintergrund und Fokus-Rückgabe inklusive.
 
 ## Design Description (Draw.io)
 
-Eine dunkle Medienkarte pro Diagramm, editierbar als `.drawio.svg`; dieselbe Datei erscheint in Light und Dark.
+Zwei bewusste Diagrammdateien pro Diagramm, editierbar als `.drawio.svg`; die Light/White-Basis ist der visuelle Maßstab, die Dark-Variante ergänzt sie.
 
-- **Canvas:** `#19202a`, Rahmen `#2e3845` 2 px, Seitenhintergrund `#19202a` im `mxGraphModel`, 20-px-Raster, 14-px-Innenabstand, 20-px-Lücken.
+- **Dateien:** `<name>.drawio.svg` = Light/White (Basis, Fallback), `<name>-dark.drawio.svg` = Dark. Kein `-light`-File, kein dritter adaptiver Satz.
+- **Canvas:** Light `#ffffff` / Rahmen `#ccd3dc` 2 px; Dark `#19202a` / Rahmen `#2e3845` 2 px. Der Seitenhintergrund steht jeweils passend im `mxGraphModel`; 20-px-Raster, 14-px-Innenabstand, 20-px-Lücken.
 - **Typografie:** IBM Plex Sans 13/600 für Titel, 11.5 für Body/Unterzeilen, IBM Plex Mono 10.5 für technische Labels.
 - **Knoten:** Standard `surface`/`line`/`ink`; Hub `accent-soft`/`accent`; extern `ext-soft`/`ext`; CMS `cms-soft`/`cms`; dormant `dormant-soft`/`dormant` gestrichelt; Frame `accent` gestrichelt.
-- **Kanten:** muted `#98a4b3` 1.4, accent `#72a9ea` 2.2, gestrichelt für externe Pfade.
-- **Export:** als `.drawio.svg`, Seitenhintergrund an, keine Light-/Dark-Varianten; eine dunkle Medienkarte bleibt in beiden Themes identisch.
+- **Kanten:** muted `#586474` (Light) bzw. `#98a4b3` (Dark) 1.4; accent `#1d5ea8` bzw. `#72a9ea` 2.2; gestrichelt für externe Pfade.
+- **Export:** Light als Basis, Dark als `-dark`; Seitenhintergrund an; im Markdown-Beispiel referenziert `index.md` nur die Basis, `preview.js` wählt die angezeigte Variante.
 
-Vollständige Style-Strings, Palette und Export: [Draw.io-Stilführer](docs/drawio-style-guide.md).
+Vollständige Style-Strings, beide Paletten und Export: [Draw.io-Stilführer](docs/drawio-style-guide.md).
 
 ## Beispiele ansehen
 
@@ -106,13 +107,13 @@ npm test
 
 # echte VS-Code-Preview in einer separaten Test-Instanz
 npm run verify:preview -- --theme=light
-npm run verify:preview -- --theme=dark
+npm run verify:preview -- --theme=dark --color-theme="One Dark Pro"
 
 # verpackte VSIX prüfen
-node ../tools/verify-preview.mjs --theme=light --vsix=../markdown-layout-0.13.0.vsix
+node ../tools/verify-preview.mjs --theme=dark --color-theme="One Dark Pro" --vsix=../markdown-layout-0.14.0.vsix
 ```
 
-Der Verifier öffnet **eine** Test-Instanz mit eigenem Wegwerf-Profil, liest die berechneten Styles aus der echten Webview, macht Screenshots und schließt das Fenster wieder. Er startet nie eine zweite Test-Instanz parallel. Aktueller Stand: **18/18 Unit-Tests**; die packaged QA und Installation für 0.13.0 sind noch offen (kein GUI-Lauf in dieser Runde). Screenshots unter `/tmp/ml-preview/real/`.
+Der Verifier öffnet **eine** Test-Instanz mit eigenem Wegwerf-Profil, liest die berechneten Styles aus der echten Webview, macht Screenshots und schließt das Fenster wieder. Er startet nie eine zweite Test-Instanz parallel. Aktueller Stand: **19/19 Unit-Tests**; Light- und Dark-QA laufen mit 0.14.0. Screenshots unter `/tmp/ml-preview/real/`.
 
 ## Anpassen
 
