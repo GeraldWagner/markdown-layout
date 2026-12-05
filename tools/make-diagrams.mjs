@@ -37,11 +37,6 @@ const dark = {
   cmsSoft: '#261f35',
 };
 
-const paper = {
-  ...light,
-  surface: '#ffffff',
-};
-
 function escapeXml(value) {
   return String(value)
     .replace(/&/g, '&amp;')
@@ -138,7 +133,11 @@ function renderEdge(edge, palette, prefix = '') {
   return parts.join('\n');
 }
 
-function renderSvgBody(diagram, palette, { background = false, backgroundOpacity = 1, prefix = '' } = {}) {
+function renderSvgBody(
+  diagram,
+  palette,
+  { background = false, backgroundOpacity = 1, backgroundStroke = false, prefix = '' } = {},
+) {
   const parts = [
     '<defs>',
     `<marker id="${prefix}arrowMuted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${palette.muted}"/></marker>`,
@@ -148,7 +147,14 @@ function renderSvgBody(diagram, palette, { background = false, backgroundOpacity
 
   if (background) {
     const opacity = backgroundOpacity < 1 ? ` fill-opacity="${backgroundOpacity}"` : '';
-    parts.push(`<rect width="100%" height="100%" fill="${palette.surface}"${opacity}/>`);
+    if (backgroundStroke) {
+      // Inset by 1px so the 2px border sits fully inside the canvas.
+      parts.push(
+        `<rect x="1" y="1" width="${diagram.width - 2}" height="${diagram.height - 2}" fill="${palette.surface}" stroke="${palette.line}" stroke-width="2"${opacity}/>`,
+      );
+    } else {
+      parts.push(`<rect width="100%" height="100%" fill="${palette.surface}"${opacity}/>`);
+    }
   }
 
   for (const edge of diagram.edges) {
@@ -164,22 +170,6 @@ function renderSvgBody(diagram, palette, { background = false, backgroundOpacity
 function renderSvg(diagram, palette, options = {}) {
   const body = renderSvgBody(diagram, palette, options);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${diagram.width} ${diagram.height}" width="${diagram.width}" height="${diagram.height}" role="img" aria-label="${escapeXml(diagram.title)}">${body}</svg>`;
-}
-
-function renderAdaptiveSvg(diagram, lightPalette, darkPalette, { backgroundOpacity = 1 } = {}) {
-  const lightBody = renderSvgBody(diagram, lightPalette, { background: true, backgroundOpacity, prefix: 'l-' });
-  const darkBody = renderSvgBody(diagram, darkPalette, { background: true, backgroundOpacity, prefix: 'd-' });
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${diagram.width} ${diagram.height}" width="${diagram.width}" height="${diagram.height}" role="img" aria-label="${escapeXml(diagram.title)}">
-<style>
-  .md-theme-dark { display: none; }
-  @media (prefers-color-scheme: dark) {
-    .md-theme-light { display: none; }
-    .md-theme-dark { display: inline; }
-  }
-</style>
-<g class="md-theme-light">${lightBody}</g>
-<g class="md-theme-dark">${darkBody}</g>
-</svg>`;
 }
 
 function renderMxfile(diagram, palette) {
@@ -241,15 +231,9 @@ function renderMxfile(diagram, palette) {
   return `<mxfile><diagram id="page-1" name="Page-1"><mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="${diagram.width}" pageHeight="${diagram.height}" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells.join('')}</root></mxGraphModel></diagram></mxfile>`;
 }
 
-function renderDrawioSvg(diagram, palette, { background = true, backgroundOpacity = 1 } = {}) {
+function renderDrawioSvg(diagram, palette, options = {}) {
   const content = escapeXml(renderMxfile(diagram, palette));
-  const svg = renderSvg(diagram, palette, { background, backgroundOpacity });
-  return svg.replace('<svg ', `<svg content="${content}" `);
-}
-
-function renderAdaptiveDrawioSvg(diagram, lightPalette, darkPalette, { backgroundOpacity = 1 } = {}) {
-  const content = escapeXml(renderMxfile(diagram, lightPalette));
-  const svg = renderAdaptiveSvg(diagram, lightPalette, darkPalette, { backgroundOpacity });
+  const svg = renderSvg(diagram, palette, { background: true, ...options });
   return svg.replace('<svg ', `<svg content="${content}" `);
 }
 
@@ -361,29 +345,24 @@ const check = process.argv.includes('--check');
 const expected = [];
 
 for (const [name, diagram] of Object.entries(diagrams)) {
+  // The HTML example uses <picture> and keeps an explicit light/dark pair.
   const lightSvg = renderDrawioSvg(diagram, light, { background: true });
   const darkSvg = renderDrawioSvg(diagram, dark, { background: true });
-  // Markdown diagrams sit on the page and should let the preview surface
-  // show through slightly; the HTML demo diagrams stay fully opaque.
-  const paperSvg = renderAdaptiveDrawioSvg(diagram, paper, dark, { backgroundOpacity: 0.65 });
-  const paperLightSvg = renderDrawioSvg(diagram, light, { background: true, backgroundOpacity: 0.65 });
-  const paperDarkSvg = renderDrawioSvg(diagram, dark, { background: true, backgroundOpacity: 0.65 });
+  // Markdown gets exactly one editable, opaque dark card that stays the same
+  // in both VS Code themes: surface #19202a with a 2px #2e3845 border.
+  const cardSvg = renderDrawioSvg(diagram, dark, { background: true, backgroundStroke: true });
 
   const lightPath = join(root, `examples/02-html-drawio-svg/assets/${name}-light.drawio.svg`);
   const darkPath = join(root, `examples/02-html-drawio-svg/assets/${name}-dark.drawio.svg`);
-  const paperPath = join(root, `examples/03-markdown/assets/${name}.drawio.svg`);
-  const paperLightPath = join(root, `examples/03-markdown/assets/${name}-light.drawio.svg`);
-  const paperDarkPath = join(root, `examples/03-markdown/assets/${name}-dark.drawio.svg`);
+  const cardPath = join(root, `examples/03-markdown/assets/${name}.drawio.svg`);
 
   if (!check) {
     writeFileSync(lightPath, `${lightSvg}\n`);
     writeFileSync(darkPath, `${darkSvg}\n`);
-    writeFileSync(paperPath, `${paperSvg}\n`);
-    writeFileSync(paperLightPath, `${paperLightSvg}\n`);
-    writeFileSync(paperDarkPath, `${paperDarkSvg}\n`);
+    writeFileSync(cardPath, `${cardSvg}\n`);
   }
 
-  expected.push(lightPath, darkPath, paperPath, paperLightPath, paperDarkPath);
+  expected.push(lightPath, darkPath, cardPath);
 }
 
 if (check) {
@@ -400,16 +379,19 @@ if (check) {
       failed = true;
     }
 
-    // The Markdown variants are translucent and static (the preview swaps
-    // them per theme), so they must not carry the adaptive media query.
+    // Markdown has one static dark card, not an adaptive Light/Dark SVG.
     const normalized = path.split('\\').join('/');
-    if (normalized.includes('03-markdown/assets') && /-(?:light|dark)\.drawio\.svg$/.test(normalized)) {
-      if (!file.includes('fill-opacity="0.65"')) {
-        console.error(`missing translucent background: ${path}`);
+    if (normalized.includes('03-markdown/assets')) {
+      if (file.includes('prefers-color-scheme')) {
+        console.error(`unexpected adaptive theme in Markdown diagram: ${path}`);
         failed = true;
       }
-      if (file.includes('prefers-color-scheme')) {
-        console.error(`unexpected adaptive theme in static variant: ${path}`);
+      if (!file.includes('fill="#19202a"')) {
+        console.error(`missing opaque dark background: ${path}`);
+        failed = true;
+      }
+      if (!/fill="#19202a" stroke="#2e3845" stroke-width="2"/.test(file)) {
+        console.error(`missing dark card border: ${path}`);
         failed = true;
       }
     }

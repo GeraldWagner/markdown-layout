@@ -308,3 +308,51 @@ ein grauer Kasten daneben. Jede Runde: ändern → `npm test` → echte Preview
 - **Nächster Schritt:** VS Code **vollständig beenden und neu öffnen**.
 - **GitHub:** Quellstand ist commit-fertig; das VSIX ist per `.gitignore`
   ausgeschlossen und für ein GitHub-Release gedacht.
+
+## Ergebnisse (2026-12-05, Polish Task S)
+
+- **Eine Diagrammvariante für Markdown:** `make-diagrams.mjs` erzeugt für
+  `examples/03-markdown/assets/` nur noch `<name>.drawio.svg` (3 Dateien) in
+  der Dark-Palette, deckend: `fill="#19202a"` plus
+  `stroke="#2e3845" stroke-width="2"`. Die Hintergrundfläche sitzt 1 px
+  eingerückt (`backgroundStroke`); im Preview rundet CSS sie mit 6 px.
+  Kein `prefers-color-scheme`, kein `fill-opacity`.
+- **Gelöscht:** die sechs `*-light.drawio.svg`/`*-dark.drawio.svg`-Varianten
+  unter `examples/03-markdown/assets/`. Die Light-/Dark-Paare unter
+  `examples/02-html-drawio-svg/assets/` bleiben, weil das HTML-Beispiel
+  `<picture>` nutzt. `make-diagrams --check` erwartet jetzt **9** Dateien
+  (02: 6, 03: 3).
+- **`preview.js` vereinfacht:** `isDark`, `DARK_CLASS`, Light-/Dark-Suffixe,
+  `swapImages`, Error-Fallback und der Theme-`MutationObserver` sind entfernt.
+  Das Bild nutzt direkt die eine `.drawio.svg`; Lightbox und **✎ Bearbeiten**
+  verwenden dieselbe Quelle. Tabellen-/Figuren-Wrapping, relativer
+  Bearbeiten-Link, Zoom-Button, Fokusfalle/inert und der
+  `childList`/`subtree`-Observer bleiben. `md-figure`/`md-zoomable` werden
+  weiterhin nur bei Bedarf geschrieben.
+- **Tests/Verifier:** `assets.test.js` prüft die eine Karte, fehlende
+  Variantendateien, fehlende Swap-Symbole und den reinen Content-Observer.
+  `verify-preview.mjs` prüft in Light und Dark, dass die erste Bildquelle auf
+  `.drawio.svg` endet und weder `-light.drawio.svg` noch `-dark.drawio.svg`
+  enthält; Lightbox-/Bearbeiten-Checks bleiben.
+- **Stilführer:** neu `docs/drawio-style-guide.md` — Canvas, Palette,
+  Typografie, Draw.io-Style-Strings, Layout, Export und Bearbeiten. Abgeleitet
+  aus der gemessenen Design-DNA (`design_system`/`design_style`), ohne
+  Verläufe/Glows auf Knoten.
+- **READMEs:** Beide beschreiben jetzt **eine** dunkle Diagrammkarte, die im
+  Light-Theme absichtlich dunkel bleibt, und verlinken den Stilführer.
+  Hero-Screenshots bleiben vorerst; der Orchestrator regeneriert sie.
+- **Version:** `package.json`/`package-lock.json` auf **0.12.0**.
+- **Checks:** `npm test` 18/18, `node --check` auf den geänderten
+  JS/MJS-Dateien, `make-diagrams --check` (9 Dateien), `xmllint` auf den drei
+  03-SVGs, `render-variants` ohne Spalten.
+- **Echte Preview-QA:** Light **82/82**, Dark mit One Dark Pro **83/83**.
+  Die Screenshots wurden aus diesen Läufen neu zugeschnitten.
+- **VSIX:** `markdown-layout-0.12.0.vsix`, **920,7 KB**, gebaut mit
+  `--no-rewrite-relative-links`; Icon und beide Screenshots enthalten.
+  Packaged QA Dark **83/83**.
+- **Installiert:** nur
+  `~/.vscode/extensions/local.markdown-layout-0.12.0`, in `extensions.json`
+  auf `0.12.0` gepinnt, `.obsolete` bereinigt, alte Versionen nach
+  `/tmp/ml-old-markdown-layout` verschoben.
+- **Nächster Schritt:** VS Code **vollständig beenden und neu öffnen**.
+- **Spalten-Feature:** bleibt entfernt/vertagt.

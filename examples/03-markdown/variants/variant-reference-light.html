@@ -1669,10 +1669,7 @@ body.vscode-body[data-vscode-theme-name][class] .md-figure .md-zoom-button {
 <script>(function () {
   'use strict';
 
-  const DARK_CLASS = 'vscode-dark';
   const SOURCE_SUFFIX = '.drawio.svg';
-  const LIGHT_SUFFIX = '-light.drawio.svg';
-  const DARK_SUFFIX = '-dark.drawio.svg';
   const CONTENT_IMAGE_SELECTOR = `.markdown-body img[src$="${SOURCE_SUFFIX}"]`;
   const ZOOM_LABEL = 'Diagramm im Vollbild öffnen';
   const EDIT_TITLE = 'In draw.io bearbeiten';
@@ -1681,22 +1678,12 @@ body.vscode-body[data-vscode-theme-name][class] .md-figure .md-zoom-button {
   // Bound once per element. The observer re-runs update() on every DOM change,
   // so listeners must never be stacked.
   const boundFigures = new WeakSet();
-  const boundSwaps = new WeakSet();
 
   let lightbox = null;
   let lastTrigger = null;
   let lastImage = null;
   let inertTarget = null;
   let priorAriaHidden = null;
-
-  function isDark() {
-    const classes = document.body.classList;
-    // Check the light high-contrast class first: it must never count as dark.
-    if (classes.contains('vscode-high-contrast-light')) {
-      return false;
-    }
-    return classes.contains(DARK_CLASS) || classes.contains('vscode-high-contrast');
-  }
 
   /**
    * The original relative Markdown path of a diagram. VS Code keeps it in
@@ -2033,90 +2020,17 @@ body.vscode-body[data-vscode-theme-name][class] .md-figure .md-zoom-button {
     }
   }
 
-  // Markdown references the adaptive base SVG. The explicit variants replace
-  // the plain .drawio.svg name (and any already applied variant suffix).
-  function baseSource(source) {
-    return source.replace(/(?:-light|-dark)?\.drawio\.svg$/, SOURCE_SUFFIX);
-  }
-
-  function bindImageFallback(image) {
-    if (boundSwaps.has(image)) {
-      return;
-    }
-    boundSwaps.add(image);
-
-    image.addEventListener('error', () => {
-      const attempted = image.dataset.mdAttempt;
-      if (!attempted) {
-        return;
-      }
-
-      // Remember which explicit variant is unavailable so the next update
-      // does not retry it in a loop.
-      if (attempted === 'dark') {
-        image.dataset.mdDarkMissing = '1';
-      } else {
-        image.dataset.mdLightMissing = '1';
-      }
-
-      image.src = baseSource(image.getAttribute('src') || image.src || '');
-      delete image.dataset.mdAttempt;
-    });
-
-    image.addEventListener('load', () => {
-      delete image.dataset.mdAttempt;
-    });
-  }
-
-  function swapImages() {
-    const dark = isDark();
-    const images = document.querySelectorAll(CONTENT_IMAGE_SELECTOR);
-
-    for (const image of images) {
-      const current = image.getAttribute('src');
-      if (!current) {
-        continue;
-      }
-
-      const base = baseSource(current);
-      const lightSource = base.replace(/\.drawio\.svg$/, LIGHT_SUFFIX);
-      const darkSource = base.replace(/\.drawio\.svg$/, DARK_SUFFIX);
-
-      image.dataset.mdLight = lightSource;
-      image.dataset.mdDark = darkSource;
-
-      const missing = dark
-        ? image.dataset.mdDarkMissing === '1'
-        : image.dataset.mdLightMissing === '1';
-      const target = missing ? base : dark ? darkSource : lightSource;
-
-      if (current === target) {
-        continue;
-      }
-
-      bindImageFallback(image);
-      if (target === base) {
-        delete image.dataset.mdAttempt;
-      } else {
-        image.dataset.mdAttempt = dark ? 'dark' : 'light';
-      }
-      image.src = target;
-    }
-  }
-
   function update() {
     wrapTables();
     wrapFigures();
-    swapImages();
     // Content updates replace the body children, so make sure the lightbox
     // still exists. Appending it once triggers one observer round; the next
     // call sees a connected node and stops.
     if (document.body) {
       createLightbox();
     }
-    // A theme swap while the dialog is open replaces the source of the
-    // (now hidden) thumbnail. Keep the enlarged image in sync, but never
-    // close the dialog.
+    // If content is replaced while the dialog is open, keep the enlarged
+    // image in sync, but never close the dialog.
     if (lightbox && lightbox.classList.contains('is-open')) {
       refreshLightboxImage();
     }
@@ -2142,16 +2056,12 @@ body.vscode-body[data-vscode-theme-name][class] .md-figure .md-zoom-button {
       document.addEventListener('keydown', onKeydown);
       window.addEventListener('vscode.markdown.updateContent', schedule);
 
-      // Content changes (new headings, tables, images) only need childList.
-      // Theme changes are a class change on <body>. Keeping them in separate
-      // observers stops update()'s own class writes from re-triggering it.
+      // Content changes (new headings, tables, images) are the only reason
+      // update() needs to run again. The diagram source is theme-independent,
+      // so there is no class observer.
       new MutationObserver(schedule).observe(document.body, {
         childList: true,
         subtree: true,
-      });
-      new MutationObserver(schedule).observe(document.body, {
-        attributes: true,
-        attributeFilter: ['class'],
       });
     }
 

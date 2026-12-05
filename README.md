@@ -4,7 +4,7 @@
 
 *Echter VS-Code-Markdown-Preview mit One Dark Pro: IBM Plex, ruhige Tabellenkarte, grüne Inline-Code-Chips und Diagramm-Lightbox.*
 
-Lokale VS-Code-Extension, die die Design-DNA der Referenz auf den Markdown-Preview überträgt: `bg` + `surface`, IBM Plex Sans für Fließtext und Headlines, IBM Plex Mono für Code, Blau als Akzent und grüne Inline-Code-Chips (`ext-soft`). Dazu kommen Tabellenkarten, eine Diagramm-Lightbox und explizite Light-/Dark-Diagramme. Ein Klick auf ein `.drawio.svg`-Bild öffnet den draw.io-Editor, der ⤢-Button öffnet die Lightbox; dort führt **✎ Bearbeiten** zurück in den Editor. Das Code-Highlighting in `pre`-Blöcken bleibt theme-eigen (z. B. One Dark Pro).
+Lokale VS-Code-Extension, die die Design-DNA der Referenz auf den Markdown-Preview überträgt: `bg` + `surface`, IBM Plex Sans für Fließtext und Headlines, IBM Plex Mono für Code, Blau als Akzent und grüne Inline-Code-Chips (`ext-soft`). Dazu kommen Tabellenkarten, eine Diagramm-Lightbox und **eine** dunkle, theme-unabhängige Diagrammkarte pro Diagramm. Ein Klick auf ein `.drawio.svg`-Bild öffnet den draw.io-Editor, der ⤢-Button öffnet die Lightbox; dort führt **✎ Bearbeiten** zurück in den Editor. Das Code-Highlighting in `pre`-Blöcken bleibt theme-eigen (z. B. One Dark Pro). Aufbau und Style-Strings der Diagramme stehen im [Draw.io-Stilführer](docs/drawio-style-guide.md).
 
 | Dark (One Dark Pro) | Light |
 |---|---|
@@ -32,7 +32,9 @@ tools/
   render-sections.mjs       Multi-Width-Screenshots pro Sektion
   verify-preview.mjs        Prüft die echte VS-Code-Preview per DevTools-Protokoll
   preview-harness/          Test-Extension, die den Preview automatisch öffnet
-docs/superpowers/           Spec, Handover und Implementierungsplan
+docs/
+  drawio-style-guide.md     Canvas, Palette und Style-Strings für die Diagramme
+  superpowers/              Spec, Handover und Implementierungsplan
 ```
 
 ## Extension installieren
@@ -51,8 +53,8 @@ Alternativ als VSIX (lokales Build-Artefakt, nicht im Marketplace):
 
 ```bash
 cd extension
-npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.11.0.vsix
-code --install-extension ../markdown-layout-0.11.0.vsix --force
+npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.12.0.vsix
+code --install-extension ../markdown-layout-0.12.0.vsix --force
 ```
 
 ## Design
@@ -66,7 +68,7 @@ code --install-extension ../markdown-layout-0.11.0.vsix --force
 - **Tabellen:** zweischichtige Karte aus `.md-table-wrap` (Rahmen, Radius, Clip) und `.md-table-scroll` (horizontaler Scroll). Die Tabelle nutzt IBM Plex Sans 14px, der Header 13px/muted in Sentence Case auf `surface`, nur horizontale Trennlinien. Unter 720px wird jede Zeile zum Block mit `data-label` aus dem Spaltenkopf.
 - **Blockquote:** kein Vollrahmen, stattdessen 2px Accent links und ein `surface`-/Accent-Tint.
 - **Trennlinie:** `hr` als 1px `line` bei 80% Deckkraft.
-- **Diagramme:** Neben der adaptiven Basis-SVG liegen explizite `*-light.drawio.svg` und `*-dark.drawio.svg`. `media/preview.js` wählt sie anhand des VS-Code-Themes; die Basis-SVG mit `prefers-color-scheme` bleibt Fallback. Ein Klick auf das Bild folgt dem relativen `.drawio.svg`-Pfad und öffnet damit den draw.io-Editor.
+- **Diagramme:** Genau eine dunkle, deckende Karte pro Diagramm (`examples/03-markdown/assets/*.drawio.svg`): Canvas `#19202a`, Rahmen `#2e3845` 2px. Sie ist in Light und Dark identisch — das Light-Theme zeigt bewusst eine dunkle Medienkarte. Keine `-light`-/`-dark`-Varianten und kein Bild-Swap. Ein Klick auf das Bild folgt dem relativen `.drawio.svg`-Pfad und öffnet damit den draw.io-Editor. Canvas, Palette und Style-Strings: [Draw.io-Stilführer](docs/drawio-style-guide.md).
 - **Lightbox:** Der ⤢-Button öffnet das Diagramm im Vollbild. Die Lightbox enthält zusätzlich den Link **✎ Bearbeiten**, der dieselbe relative Datei im draw.io-Editor öffnet. Schließen per Button, Escape oder Backdrop; Fokusfalle, inert Hintergrund und Fokus-Rückgabe inklusive.
 
 ## Beispiele ansehen
@@ -95,10 +97,10 @@ npm run verify:preview -- --theme=light
 npm run verify:preview -- --theme=dark
 
 # verpackte VSIX prüfen
-node ../tools/verify-preview.mjs --theme=light --vsix=../markdown-layout-0.11.0.vsix
+node ../tools/verify-preview.mjs --theme=light --vsix=../markdown-layout-0.12.0.vsix
 ```
 
-Der Verifier öffnet **eine** Test-Instanz mit eigenem Wegwerf-Profil, liest die berechneten Styles aus der echten Webview, macht Screenshots und schließt das Fenster wieder. Er startet nie eine zweite Test-Instanz parallel. Aktueller Stand: **18/18 Unit-Tests**; die packaged QA mit One Dark Pro ist für 0.11.0 noch offen (kein GUI-Lauf in dieser Runde). Screenshots unter `/tmp/ml-preview/real/`.
+Der Verifier öffnet **eine** Test-Instanz mit eigenem Wegwerf-Profil, liest die berechneten Styles aus der echten Webview, macht Screenshots und schließt das Fenster wieder. Er startet nie eine zweite Test-Instanz parallel. Aktueller Stand: **18/18 Unit-Tests**; die packaged QA und Installation für 0.12.0 sind noch offen (kein GUI-Lauf in dieser Runde). Screenshots unter `/tmp/ml-preview/real/`.
 
 ## Anpassen
 

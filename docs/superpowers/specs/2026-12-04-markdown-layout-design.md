@@ -1,7 +1,7 @@
 # Markdown Layout & Design — Design Spec
 
 **Datum:** 2026-12-04
-**Status:** Umgesetzt (v0.11.0, Bildklick öffnet draw.io, ⤢ öffnet die Lightbox, Lightbox **✎ Bearbeiten**, Screenshots in den READMEs)
+**Status:** Quellstand v0.12.0 (eine dunkle, theme-unabhängige Diagrammkarte, Bildklick öffnet draw.io, ⤢ öffnet die Lightbox, Lightbox **✎ Bearbeiten**); VSIX und Installation stehen noch aus.
 **Repo:** `/Users/g-rald/Development/playground/markdown-layout`
 
 > **Spalten-Feature am 2026-12-05 entfernt/vertagt.** Alle `:::`-Container,
@@ -119,7 +119,7 @@ extension/
   "name": "markdown-layout",
   "displayName": "Markdown Layout & Design",
   "description": "Referenz-Design für den VS-Code-Markdown-Preview: IBM Plex, ruhige Tabellen, grüne Inline-Codes, Diagramm-Lightbox und draw.io-Bearbeitung.",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "publisher": "local",
   "license": "MIT",
   "engines": { "vscode": "^1.85.0" },
@@ -143,7 +143,7 @@ extension/
 }
 ```
 
-`markdown.previewStyles` wird nach den eingebauten Styles und vor `markdown.styles` geladen. `markdown.previewScripts` wählt die explizite Light-/Dark-Diagrammdatei, legt die zweischichtige Tabellenkarte an und steuert die Lightbox (Öffnen, Schließen, Fokus). Seit 0.11.0 gibt es keinen `main`-Einstieg und keine `markdownItPlugins` mehr.
+`markdown.previewStyles` wird nach den eingebauten Styles und vor `markdown.styles` geladen. `markdown.previewScripts` legt die zweischichtige Tabellenkarte an, wickelt Diagramme in Bearbeiten-Links und steuert die Lightbox (Öffnen, Schließen, Fokus). Das Diagrammbild ist seit 0.12.0 theme-unabhängig; es gibt keinen Light-/Dark-Swap mehr. Seit 0.11.0 gibt es keinen `main`-Einstieg und keine `markdownItPlugins` mehr.
 
 ### 4.3 Einstiegspunkt (historisch)
 
@@ -357,7 +357,7 @@ Der Wrapper `.md-table-wrap` besitzt Rahmen, Radius und Clip; `.md-table-scroll`
 - **Bildklick = draw.io bearbeiten.** Liegt das Bild noch in keinem `<a>`, wird es in `<a class="md-diagram-link" href="<data-src>" data-href="<data-src>" title="In draw.io bearbeiten">` gewickelt. `data-src` ist der ursprüngliche relative Markdown-Pfad (z. B. `assets/landscape.drawio.svg`), nicht die aufgelöste Webview-Ressource. Nur relative Pfade, die auf `.drawio.svg` enden, werden gewickelt; absolute, Remote- und bereits verlinkte Bilder bleiben unangetastet. Der Klick läuft über den Link-Handler des eingebauten Previews (postMessage → Extension-Host). Ist die draw.io-Extension der Standard-Editor für `*.drawio.svg`, öffnet sich der Editor.
 - **⤢ = Lightbox.** Der Button bleibt der einzige Lightbox-Trigger. Er ruft `preventDefault()` und `stopPropagation()` auf, damit der umschließende Bearbeiten-Link nicht zusätzlich reagiert.
 
-Die Lightbox ist ein `<div role="dialog" aria-modal="true">` mit vergrößertem Bild, Close-Button und einem expliziten Link **✎ Bearbeiten** (`.md-lightbox-edit`). Dessen `href`/`data-href` wird beim Öffnen aus demselben relativen `data-src` gesetzt und bleibt verborgen, wenn kein relativer Diagrammpfad existiert. Ein Klick darauf läuft ebenfalls durch den eingebauten Link-Handler; ein `pointerdown` schließt die Lightbox nach 120 ms, damit sie nach dem Editor-Start nicht stehen bleibt. Schließen per Button, Escape oder Klick auf den Backdrop. Beim Öffnen wird `.markdown-body` `inert` und `aria-hidden`, der Fokus wandert auf den Close-Button; Tab bleibt in der Lightbox. Beim Schließen werden `inert` und `aria-hidden` zurückgesetzt und der Fokus kehrt zum auslösenden Element (⤢-Button) zurück. Ein Theme-Wechsel aktualisiert das vergrößerte Bild und den Bearbeiten-Link, ohne den Dialog zu schließen.
+Die Lightbox ist ein `<div role="dialog" aria-modal="true">` mit vergrößertem Bild, Close-Button und einem expliziten Link **✎ Bearbeiten** (`.md-lightbox-edit`). Dessen `href`/`data-href` wird beim Öffnen aus demselben relativen `data-src` gesetzt und bleibt verborgen, wenn kein relativer Diagrammpfad existiert. Ein Klick darauf läuft ebenfalls durch den eingebauten Link-Handler; ein `pointerdown` schließt die Lightbox nach 120 ms, damit sie nach dem Editor-Start nicht stehen bleibt. Schließen per Button, Escape oder Klick auf den Backdrop. Beim Öffnen wird `.markdown-body` `inert` und `aria-hidden`, der Fokus wandert auf den Close-Button; Tab bleibt in der Lightbox. Beim Schließen werden `inert` und `aria-hidden` zurückgesetzt und der Fokus kehrt zum auslösenden Element (⤢-Button) zurück. Wird der Inhalt bei geöffnetem Dialog ersetzt, aktualisiert sich das vergrößerte Bild und der Bearbeiten-Link, ohne den Dialog zu schließen. Einen Theme-Swap gibt es seit 0.12.0 nicht mehr.
 
 Das Bild selbst ist kein zweiter Button: `role`, `tabindex` und `aria-label` werden entfernt, sobald es im Bearbeiten-Link liegt. `md-zoomable` bleibt als Hook erhalten, der Cursor ist aber `pointer` (Bearbeiten); nur der ⤢-Button zeigt `zoom-in`.
 
@@ -408,28 +408,26 @@ Kein HTML, keine Inline-SVGs, keine `<picture>`-Elemente. Die Spezialkomponenten
 Zwei-Spalten-Blöcke werden seit dem 2026-12-05 als sequenzielle
 `###`-Abschnitte dargestellt (Spalten-Feature entfernt/vertagt).
 
-Weil `<img>`-SVGs die Theme-Variablen nicht erben, liegen neben jedem Diagramm explizite `*-light.drawio.svg` und `*-dark.drawio.svg`. Das Markdown referenziert die adaptive Basis `*.drawio.svg`; `media/preview.js` wählt anhand der VS-Code-Theme-Klasse die passende Variante und fällt bei fehlender Datei auf die Basis zurück. Ein Klick auf das Bild öffnet draw.io; nur der ⤢-Button (sowie Enter/Space)
-öffnet die Lightbox. Die Extension gibt Bildern abgerundete Ecken, keinen eigenen Rahmen.
+Weil `<img>`-SVGs die Theme-Variablen nicht erben, ist jedes Diagramm seit 0.12.0 **eine** deckende dunkle Karte `<name>.drawio.svg` (`fill="#19202a"`, Rahmen `#2e3845` 2px). Dieselbe Datei erscheint in Light und Dark; das Light-Theme zeigt bewusst eine dunkle Medienkarte. Es gibt keine `*-light`-/`*-dark`-Varianten mehr und `media/preview.js` tauscht nichts. Ein Klick auf das Bild öffnet draw.io; nur der ⤢-Button (sowie Enter/Space) öffnet die Lightbox. Die Extension gibt Bildern abgerundete Ecken (6px), keinen eigenen Rahmen. Der Aufbau ist im [Draw.io-Stilführer](../../drawio-style-guide.md) dokumentiert.
 
 ## 7. draw.io-SVG-Erzeugung
 
 `tools/make-diagrams.mjs` ist ein dependency-freies Node-ESM-Skript. Es definiert die drei Diagramme (Systemlandschaft, Harness-Schleife, Ingestion-Pipeline) als Datenstruktur aus Nodes und Edges und erzeugt daraus:
 
 - `examples/01-original-html/diagrams/*.svg` — eigenständige SVGs, die inline eingebettet werden
-- `examples/02-html-drawio-svg/assets/*-light.drawio.svg` und `*-dark.drawio.svg`
-- `examples/03-markdown/assets/*.drawio.svg` — adaptive Basis mit beiden Paletten
-- `examples/03-markdown/assets/*-light.drawio.svg` und `*-dark.drawio.svg` — explizite Varianten für den Preview-Swap
+- `examples/02-html-drawio-svg/assets/*-light.drawio.svg` und `*-dark.drawio.svg` (für `<picture>`)
+- `examples/03-markdown/assets/*.drawio.svg` — je eine deckende dunkle Karte, theme-unabhängig
 
 Jede `.drawio.svg` besteht aus:
 
 1. einem gerenderten SVG-Body mit den sichtbaren Knoten, Kanten und Labels,
 2. einem `content`-Attribut auf dem Root-`<svg>`, das das XML-escapte `<mxfile>` mit `<mxGraphModel>` enthält.
 
-Die adaptive Basis der Markdown-Varianten enthält zusätzlich zwei Gruppen (`md-theme-light`/`md-theme-dark`) und eine `@media (prefers-color-scheme: dark)`-Regel. Dadurch schaltet das Diagramm auch ohne Preview-Script korrekt. Die expliziten `*-light`-/`*-dark`-Dateien sind einfarbig gebacken und werden vom Preview-Script bevorzugt.
+Die Markdown-Karten sind einfarbig gebacken: `fill="#19202a"` plus `stroke="#2e3845" stroke-width="2"`, 1 px eingerückt (`backgroundStroke` in `renderSvgBody`). Es gibt weder `prefers-color-scheme` noch einen Preview-Swap. Die Light-/Dark-Paare bleiben ausschließlich im HTML-Beispiel 02.
 
 Das XML ist unkomprimiert, enthält die Pflichtzellen `<mxCell id="0"/>` und `<mxCell id="1" parent="0"/>`, eindeutige IDs, `vertex="1"` für Knoten und `edge="1"` für Kanten. Damit lässt sich jede Datei unter `app.diagrams.net` öffnen und weiterbearbeiten, ohne lokale draw.io-Installation.
 
-Das Skript ist deterministisch: gleiche Eingabe erzeugt byte-gleiche Ausgabe. Ein `--check`-Modus prüft, ob alle 15 erwarteten Dateien existieren und das `content`-Attribut wohlgeformtes XML enthält.
+Das Skript ist deterministisch: gleiche Eingabe erzeugt byte-gleiche Ausgabe. Ein `--check`-Modus prüft, ob alle **9** erwarteten Dateien existieren (02: 6, 03: 3), das `content`-Attribut wohlgeformtes XML enthält und die 03-Karten deckend dunkel mit Rahmen sind und kein `prefers-color-scheme` tragen.
 
 ## 8. Tests
 
@@ -438,7 +436,7 @@ Das Skript ist deterministisch: gleiche Eingabe erzeugt byte-gleiche Ausgabe. Ei
 - **CSS-/Preview-Smoke** (`assets.test.js`): Light-/Dark-Pflichtwerte, 920px/17px/1.7, 80ch, 6px/3px-Radien, Tabellenkarte, Inline-Code, Blockquote, `hr`, Lightbox-Markup inkl. Bearbeiten-Link, Diagramm-Wrapping, `preview.js`, Manifest.
 - Das frühere Spalten-Parser-Testfile (`columns.test.js`) und `extension.test.js` sind am 2026-12-05 mit dem Spalten-Feature entfallen.
 
-Der Verifier `tools/verify-preview.mjs` startet genau eine VS-Code-Testinstanz mit Wegwerf-Profil, öffnet den echten Preview, liest die berechneten Styles aus der Webview und prüft Light/Dark, Plex-Fonts, Kontraste, Tabellenkarte, Mobile-Layout (720px), Lightbox und Diagramm-Varianten. Spalten-Checks sind am 2026-12-05 entfallen. Seit 0.10.0 prüft er zusätzlich, dass das erste Diagramm in `a.md-diagram-link` mit relativem `.drawio.svg`-Href liegt, dass die Lightbox einen sichtbaren Bearbeiten-Link mit demselben Href zeigt und dass der ⤢-Button der Lightbox-Trigger bleibt; das Bild wird dabei nicht geklickt. Beim Inline-Code prüft er `padding: 0.5px 4px 1.5px`, den rechten 3px-Abstand, den zusätzlichen linken 3px-Abstand bei `:not(:first-child)` und `0px 3px 0px 0px` am Blockanfang. Screenshots und Report landen unter `/tmp/ml-preview/real/`. Der GUI-Lauf für 0.10.0 steht aus; der letzte verifizierte Stand war 76/76 Checks pro Theme in 0.9.0.
+Der Verifier `tools/verify-preview.mjs` startet genau eine VS-Code-Testinstanz mit Wegwerf-Profil, öffnet den echten Preview, liest die berechneten Styles aus der Webview und prüft Light/Dark, Plex-Fonts, Kontraste, Tabellenkarte, Mobile-Layout (720px), Lightbox und die eine theme-unabhängige Diagrammkarte. Spalten-Checks sind am 2026-12-05 entfallen. Seit 0.10.0 prüft er zusätzlich, dass das erste Diagramm in `a.md-diagram-link` mit relativem `.drawio.svg`-Href liegt, dass die Lightbox einen sichtbaren Bearbeiten-Link mit demselben Href zeigt und dass der ⤢-Button der Lightbox-Trigger bleibt; das Bild wird dabei nicht geklickt. Seit 0.12.0 prüft er in Light und Dark, dass die Bildquelle auf `.drawio.svg` endet und weder `-light.drawio.svg` noch `-dark.drawio.svg` enthält. Beim Inline-Code prüft er `padding: 0.5px 4px 1.5px`, den rechten 3px-Abstand, den zusätzlichen linken 3px-Abstand bei `:not(:first-child)` und `0px 3px 0px 0px` am Blockanfang. Screenshots und Report landen unter `/tmp/ml-preview/real/`. Der GUI-Lauf für 0.10.0 steht aus; der letzte verifizierte Stand war 76/76 Checks pro Theme in 0.9.0.
 
 ```bash
 cd extension
@@ -495,7 +493,7 @@ Das Repo wird in `markdown-layout/` initialisiert. `.gitignore` enthält `node_m
 ## 11. Annahmen
 
 - **Historisch:** `::: columns` galt als „Markdown" im Sinne der Vorgabe „nur Markdown und drawio.svg". Das Spalten-Feature ist am 2026-12-05 entfernt/vertagt.
-- Die Markdown-Diagramme referenzieren die adaptive Basis (Light/Dark-Gruppen, `prefers-color-scheme`). `media/preview.js` wählt bevorzugt `*-light.drawio.svg` bzw. `*-dark.drawio.svg` anhand der VS-Code-Theme-Klasse und fällt bei fehlender Datei auf die Basis zurück. Das Markdown selbst bleibt bei einer Referenz.
+- Die Markdown-Diagramme sind je eine deckende dunkle `.drawio.svg`-Karte (`#19202a`, Rahmen `#2e3845` 2px). Dieselbe Datei erscheint in Light und Dark; es gibt keine `*-light`-/`*-dark`-Varianten und keinen Preview-Swap mehr.
 - Die Extension fügt kein Sidebar-Panel hinzu. Sie erscheint in der Extensions-Liste und verändert den Markdown-Preview.
 - Die Extension übernimmt die Referenz-DNA (IBM Plex, `bg` + `surface`, 920px). Die HTML-Beispiele zeigen denselben Look mit den vollen Spezialkomponenten; das Markdown-Beispiel zeigt die realistische Reduktion auf Standard-Markdown.
 

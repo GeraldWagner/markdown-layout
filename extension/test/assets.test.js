@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
+const { existsSync, readFileSync } = require('node:fs');
 const { join } = require('node:path');
 
 const media = join(__dirname, '..', 'media');
@@ -407,7 +407,7 @@ test('package manifest loads the design styles and preview script only', () => {
   assert.deepEqual(pkg.contributes['markdown.previewScripts'], ['./media/preview.js']);
   assert.equal(pkg.contributes['markdown.markdownItPlugins'], undefined);
   assert.equal(pkg.main, undefined);
-  assert.equal(pkg.version, '0.11.0');
+  assert.equal(pkg.version, '0.12.0');
 });
 
 test('fonts.css defines the bundled Plex faces', () => {
@@ -419,26 +419,18 @@ test('fonts.css defines the bundled Plex faces', () => {
   assert.match(css, /font-family: 'IBM Plex Serif'/);
 });
 
-test('preview.js swaps drawio images for the VS Code theme variant', () => {
+test('preview.js uses one theme-independent drawio image', () => {
   const js = readFileSync(join(media, 'preview.js'), 'utf8');
 
   assert.match(js, /\.drawio\.svg/);
-  assert.match(js, /-light\.drawio\.svg/);
-  assert.match(js, /-dark\.drawio\.svg/);
-  assert.match(js, /vscode-dark/);
-
-  // Both variants derive from a shared base, even after one has been applied.
-  assert.ok(js.includes('(?:-light|-dark)?\\.drawio\\.svg$'));
-  assert.ok(js.includes('const lightSource = base.replace'));
-  assert.ok(js.includes('const darkSource = base.replace'));
-  assert.ok(js.includes('const target = missing ? base : dark ? darkSource : lightSource;'));
-
-  // A missing variant falls back to the adaptive base and is remembered per
-  // theme so the observer cannot retry it forever.
-  assert.match(js, /image\.dataset\.mdLightMissing = '1'/);
-  assert.match(js, /image\.dataset\.mdDarkMissing = '1'/);
-  assert.match(js, /image\.src = baseSource/);
-  assert.match(js, /addEventListener\('error'/);
+  // One base file in both themes; no light/dark swap machinery.
+  assert.doesNotMatch(js, /-light\.drawio\.svg/);
+  assert.doesNotMatch(js, /-dark\.drawio\.svg/);
+  assert.doesNotMatch(js, /LIGHT_SUFFIX|DARK_SUFFIX/);
+  assert.doesNotMatch(js, /function isDark|function swapImages|function baseSource/);
+  assert.doesNotMatch(js, /vscode-dark/);
+  assert.doesNotMatch(js, /mdLight|mdDark|mdAttempt/);
+  assert.ok(js.includes('const CONTENT_IMAGE_SELECTOR = `.markdown-body img[src$="${SOURCE_SUFFIX}"]`;'));
 });
 
 test('preview.js builds a two-layer scrollable table card', () => {
@@ -523,19 +515,12 @@ test('preview.js creates one diagram lightbox with a zoom control and edit link'
   assert.match(js, /trigger\.focus\(\)/);
 });
 
-test('preview.js handles high contrast, content updates and lightbox focus', () => {
+test('preview.js keeps content updates and lightbox focus behavior', () => {
   const js = readFileSync(join(media, 'preview.js'), 'utf8');
 
-  // High-contrast dark must count as dark, but the light high-contrast variant
-  // must not. The light class is checked first because the names overlap.
-  assert.match(js, /contains\('vscode-high-contrast-light'\)/);
-  assert.match(js, /contains\(DARK_CLASS\)/);
-  assert.match(js, /contains\('vscode-high-contrast'\)/);
-  assert.ok(
-    js.indexOf("contains('vscode-high-contrast-light')")
-      < js.indexOf('contains(DARK_CLASS)'),
-    'the light high-contrast class is checked before the dark class',
-  );
+  // The image is theme-independent, so no theme-class detection remains.
+  assert.doesNotMatch(js, /vscode-high-contrast/);
+  assert.doesNotMatch(js, /DARK_CLASS/);
 
   // VS Code can replace rendered markdown without reloading the webview.
   assert.match(js, /addEventListener\('vscode\.markdown\.updateContent', schedule\)/);
@@ -565,7 +550,8 @@ test('preview.js handles high contrast, content updates and lightbox focus', () 
     /button\.addEventListener\('click',\s*\(event\)\s*=>\s*\{[\s\S]*?event\.preventDefault\(\);[\s\S]*?event\.stopPropagation\(\);[\s\S]*?openLightbox\(image, button\);/,
   );
 
-  // A theme swap while open refreshes the enlarged image instead of closing it.
+  // A content replacement while open refreshes the enlarged image instead of
+  // closing the dialog.
   assert.match(js, /let lastImage = null/);
   assert.match(js, /lastImage = image/);
   assert.match(js, /refreshLightboxImage\(\)/);
@@ -577,7 +563,7 @@ test('preview.js scopes image hooks to the markdown body', () => {
   const js = readFileSync(join(media, 'preview.js'), 'utf8');
 
   // The lightbox image lives outside .markdown-body, so scoping the selector
-  // prevents it from ever being wrapped or swapped for a dark variant.
+  // prevents it from ever being wrapped or getting edit hooks.
   assert.ok(js.includes('.markdown-body img[src$="'));
   assert.ok(!js.includes('querySelectorAll(`img[src$='));
 
@@ -596,17 +582,28 @@ test('preview.js scopes image hooks to the markdown body', () => {
   assert.doesNotMatch(js, /setAttribute\('role', 'button'\)/);
 });
 
-test('markdown diagram variants have a translucent background', () => {
+test('markdown diagrams are one opaque dark card in both themes', () => {
   for (const name of ['landscape', 'harness', 'ingestion']) {
+    const file = readFileSync(join(markdownAssets, `${name}.drawio.svg`), 'utf8');
+    assert.ok(
+      file.includes('fill="#19202a"'),
+      `${name} should carry the opaque dark background`,
+    );
+    assert.match(
+      file,
+      /fill="#19202a" stroke="#2e3845" stroke-width="2"/,
+      `${name} should carry the dark card border`,
+    );
+    assert.ok(!file.includes('fill-opacity'), `${name} should be fully opaque`);
+    assert.ok(
+      !file.includes('prefers-color-scheme'),
+      `${name} should be one static card, not adaptive`,
+    );
     for (const variant of ['light', 'dark']) {
-      const file = readFileSync(join(markdownAssets, `${name}-${variant}.drawio.svg`), 'utf8');
-      assert.ok(
-        file.includes('fill-opacity="0.65"'),
-        `${name}-${variant} should carry a translucent background`,
-      );
-      assert.ok(
-        !file.includes('prefers-color-scheme'),
-        `${name}-${variant} should be a static variant, not the adaptive base`,
+      assert.equal(
+        existsSync(join(markdownAssets, `${name}-${variant}.drawio.svg`)),
+        false,
+        `03 should not ship ${name}-${variant}.drawio.svg`,
       );
     }
   }
@@ -622,11 +619,11 @@ test('preview.js cannot re-trigger its own mutation observer', () => {
   // The next update sees closest('a') and leaves the image alone.
   assert.match(js, /let link = image\.closest\('a'\)/);
   assert.match(js, /if \(!link\)/);
-  // Content and theme observers are separate; the content observer must not
-  // watch class attributes (that caused a frozen preview webview).
-  assert.doesNotMatch(js, /attributes:\s*true,\s*subtree:\s*true/);
+  // Only the content observer remains; no class observer can re-trigger
+  // update() or freeze the preview webview.
+  assert.doesNotMatch(js, /attributes:\s*true/);
+  assert.doesNotMatch(js, /attributeFilter/);
   assert.match(js, /childList:\s*true,\s*subtree:\s*true/);
-  assert.match(js, /attributeFilter:\s*\['class'\]/);
   assert.match(js, /requestAnimationFrame/);
 });
 

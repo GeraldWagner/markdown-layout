@@ -1,12 +1,16 @@
 # Markdown Layout & Design
 
-| Dark (One Dark Pro) | Light |
-|---|---|
-| ![Dark](media/screenshot-dark.png) | ![Light](media/screenshot-light.png) |
+![Markdown Layout & Design – Dark](media/screenshot-dark.png)
 
-*Echter VS-Code-Markdown-Preview: IBM Plex, ruhige Tabellenkarte, grüne Inline-Code-Chips und Diagramm-Lightbox.*
+*Dark mit One Dark Pro.*
 
-Eine lokale VS-Code-Extension, die den eingebauten Markdown-Preview gestaltet: Referenz-DNA mit `bg` + `surface`, IBM Plex Sans für Fließtext und Überschriften, IBM Plex Mono für Code, Blau als Akzent und grüne Inline-Code-Chips (`ext-soft`). Dazu kommen abgerundete Karten, eine Diagramm-Lightbox und draw.io-Bearbeitung. Ein Klick auf ein `.drawio.svg`-Bild öffnet den draw.io-Editor; der ⤢-Button öffnet die Lightbox, in der **✎ Bearbeiten** zurück in den Editor führt. Das Syntax-Highlighting in Code-Blöcken bleibt theme-eigen (z. B. One Dark Pro).
+![Markdown Layout & Design – Light](media/screenshot-light.png)
+
+*Light.*
+
+Echter VS-Code-Markdown-Preview: IBM Plex, ruhige Tabellenkarte, grüne Inline-Code-Chips und Diagramm-Lightbox.
+
+Eine lokale VS-Code-Extension, die den eingebauten Markdown-Preview gestaltet: Referenz-DNA mit `bg` + `surface`, IBM Plex Sans für Fließtext und Überschriften, IBM Plex Mono für Code, Blau als Akzent und grüne Inline-Code-Chips (`ext-soft`). Dazu kommen abgerundete Karten, eine Diagramm-Lightbox und draw.io-Bearbeitung. Jedes Diagramm ist **eine** dunkle, deckende `.drawio.svg`-Karte, die in Light und Dark identisch bleibt. Ein Klick auf das Bild öffnet den draw.io-Editor; der ⤢-Button öffnet die Lightbox, in der **✎ Bearbeiten** zurück in den Editor führt. Das Syntax-Highlighting in Code-Blöcken bleibt theme-eigen (z. B. One Dark Pro).
 
 ## Installation
 
@@ -24,8 +28,8 @@ VSIX (lokales Build-Artefakt):
 
 ```bash
 cd extension
-npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.11.0.vsix
-code --install-extension ../markdown-layout-0.11.0.vsix --force
+npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.12.0.vsix
+code --install-extension ../markdown-layout-0.12.0.vsix --force
 ```
 
 Entfernen:
@@ -45,7 +49,21 @@ rm ~/.vscode/extensions/local.markdown-layout
 - **Tabellen:** zweischichtige Karte: `.md-table-wrap` außen (Rahmen, Radius, Clip), `.md-table-scroll` innen (horizontaler Scroll). Tabelle in IBM Plex Sans 14px, Header 13px/muted in Sentence Case auf `surface`, nur horizontale Trennlinien. Unter 720px Block-Layout mit `data-label` aus dem Header.
 - **Blockquote:** kein Vollrahmen; 2px Accent links auf `surface`-/Accent-Tint.
 - **`hr`:** 1px `line` bei 80% Deckkraft.
-- **Diagramme:** explizite `*-light.drawio.svg` und `*-dark.drawio.svg` werden nach VS-Code-Theme gewählt; die adaptive Basis-SVG bleibt Fallback. Ein Klick auf das Diagrammbild folgt dem relativen `.drawio.svg`-Pfad und öffnet den draw.io-Editor. Der ⤢-Button öffnet die Lightbox; dort führt **✎ Bearbeiten** zurück in den Editor. Button, Escape und Backdrop schließen die Lightbox. Fokusfalle, inert Hintergrund und Fokus-Rückgabe sind eingebaut.
+- **Diagramme:** genau eine dunkle, deckende Karte pro Diagramm (`assets/*.drawio.svg`): Canvas `#19202a`, Rahmen `#2e3845` 2px. Dieselbe Datei erscheint in Light und Dark — das Light-Theme zeigt bewusst eine dunkle Medienkarte. Keine Light-/Dark-Varianten, kein Bild-Swap. Ein Klick auf das Diagrammbild folgt dem relativen `.drawio.svg`-Pfad und öffnet den draw.io-Editor. Der ⤢-Button öffnet die Lightbox; dort führt **✎ Bearbeiten** zurück in den Editor. Button, Escape und Backdrop schließen die Lightbox. Fokusfalle, inert Hintergrund und Fokus-Rückgabe sind eingebaut.
+
+### Draw.io-Stil
+
+Alle Diagramme folgen dem [Draw.io-Stilführer](https://github.com/g-rald/markdown-layout/blob/main/docs/drawio-style-guide.md): eine Karte, 20-px-Raster, 14 px Innenabstand, 20 px Lücken, IBM Plex Sans 13/600 für Titel, 11.5 für Unterzeilen, IBM Plex Mono 10.5 für Technik.
+
+| Rolle | Fläche | Rahmen | Text |
+|---|---|---|---|
+| Standard | `#19202a` | `#2e3845` | `#e3e8ef` / `#98a4b3` |
+| Hub | `#1b2a3d` | `#72a9ea` | `#e3e8ef` / `#98a4b3` |
+| External | `#182c22` | `#6fc499` | `#e3e8ef` / `#98a4b3` |
+| CMS | `#261f35` | `#b79be6` | `#e3e8ef` / `#98a4b3` |
+| Dormant | `#33281a` | `#e2a55c` | `#e3e8ef` / `#98a4b3` |
+
+Export: **File → Export as → SVG**, „Include a copy of my diagram" und Background an, als `<name>.drawio.svg` speichern. Keine `-light`-/`-dark`-Dateien. Der dunkle Kartenhintergrund ist im Light-Theme Absicht; keine Verläufe oder Glows auf Knoten.
 
 ### Typografie überschreiben
 
@@ -84,10 +102,10 @@ npm run verify:preview -- --theme=light
 npm run verify:preview -- --theme=dark
 
 # verpackte VSIX prüfen
-node ../tools/verify-preview.mjs --theme=light --vsix=../markdown-layout-0.11.0.vsix
+node ../tools/verify-preview.mjs --theme=light --vsix=../markdown-layout-0.12.0.vsix
 ```
 
-`verify:preview` startet VS Code mit einem Wegwerf-Profil, öffnet `examples/03-markdown/index.md`, liest die berechneten Styles aus der echten Webview und schreibt Screenshots nach `/tmp/ml-preview/real/`. Aktuell: **18/18 Unit-Tests**; die packaged QA mit One Dark Pro ist für 0.11.0 noch offen (kein GUI-Lauf in dieser Runde). Geprüft werden unter anderem Plex-Fonts, Kontraste, grüne Inline-Code-Chips, Tabellenkarte, Mobile-Layout, Lightbox und Diagramm-Varianten.
+`verify:preview` startet VS Code mit einem Wegwerf-Profil, öffnet `examples/03-markdown/index.md`, liest die berechneten Styles aus der echten Webview und schreibt Screenshots nach `/tmp/ml-preview/real/`. Aktuell: **18/18 Unit-Tests**; die packaged QA mit One Dark Pro und die Installation sind für 0.12.0 noch offen (kein GUI-Lauf in dieser Runde). Geprüft werden unter anderem Plex-Fonts, Kontraste, grüne Inline-Code-Chips, Tabellenkarte, Mobile-Layout, Lightbox und die eine theme-unabhängige Diagrammkarte.
 
 ## Grenzen
 

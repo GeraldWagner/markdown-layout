@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.1
+
+- Extension icon (`media/icon.png`) for the Extensions view and GitHub.
+- README screenshots stay as local relative paths in the VSIX (`--no-rewrite-relative-links`).
+- Large dark/light preview images at the top of the extension README.
+
 Alle nennenswerten Änderungen an diesem Projekt.
 
 ## 0.11.0 — 2026-12-05

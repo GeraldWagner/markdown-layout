@@ -903,20 +903,27 @@ async function collectAndCheck(client, sessionId) {
     'no role/tabindex (the edit link is focusable)');
   check('zoom button stays the lightbox trigger',
     styles.zoomButton?.text === '⤢' && styles.zoomButton?.cursor === 'zoom-in', styles.zoomButton, '⤢ with zoom-in cursor');
-  check('diagram matches theme variant', dark
-    ? Boolean(styles.image?.src.includes('-dark.drawio.svg'))
-    : Boolean(styles.image?.src.includes('-light.drawio.svg')),
-  styles.image?.src, dark ? '*-dark.drawio.svg' : '*-light.drawio.svg');
+  // One editable card in both themes: the source is the base .drawio.svg, never
+  // a -light/-dark swap. The same check runs in the light and dark passes.
+  const diagramSrc = (styles.image?.src || '').split('?')[0];
+  check('diagram uses the single editable .drawio.svg',
+    /\.drawio\.svg$/.test(diagramSrc)
+      && !/-light\.drawio\.svg$/.test(diagramSrc)
+      && !/-dark\.drawio\.svg$/.test(diagramSrc),
+    diagramSrc,
+    'one base *.drawio.svg without -light/-dark');
 
-  // The <img> hides the SVG internals, so inspect the generated variant file
-  // directly: the Markdown diagrams must be translucent.
-  const svgVariant = dark ? 'dark' : 'light';
+  // The <img> hides the SVG internals, so inspect the generated card directly:
+  // the Markdown diagrams are one opaque dark card in both themes.
   for (const name of ['landscape', 'harness', 'ingestion']) {
-    const svgFile = join(root, `examples/03-markdown/assets/${name}-${svgVariant}.drawio.svg`);
+    const svgFile = join(root, `examples/03-markdown/assets/${name}.drawio.svg`);
     const svgSource = existsSync(svgFile) ? readFileSync(svgFile, 'utf8') : '';
-    const translucent = svgSource.includes('fill-opacity="0.65"');
-    check(`diagram ${name} background is translucent`, translucent, svgSource ? translucent : 'missing file',
-      'fill-opacity="0.65"');
+    const darkCard = svgSource.includes('fill="#19202a"')
+      && /fill="#19202a" stroke="#2e3845" stroke-width="2"/.test(svgSource)
+      && !svgSource.includes('prefers-color-scheme')
+      && !svgSource.includes('fill-opacity');
+    check(`diagram ${name} is one opaque dark card`, darkCard, svgSource ? darkCard : 'missing file',
+      '#19202a card with #2e3845 border, no theme variants');
   }
 
   return {

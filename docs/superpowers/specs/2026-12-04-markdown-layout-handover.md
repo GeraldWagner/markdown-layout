@@ -2,11 +2,13 @@
 
 **Datum:** 2026-12-04
 **Repo:** `/Users/g-rald/Development/playground/markdown-layout`
-**Aktueller Quellstand:** `0.11.0` (Arbeitsbaum, nicht committed)
-**Installiert:** `local.markdown-layout@0.11.0` (nur diese Version in `~/.vscode/extensions/local.markdown-layout-0.11.0`, in `extensions.json` gepinnt, `.obsolete` bereinigt; nach dem Update einmal **vollständig neu starten**)
-**Build-Artefakt:** `markdown-layout-0.11.0.vsix`
+**Aktueller Quellstand:** `0.12.0` (committed, Tag `v0.12.0`)
+**Installiert:** `local.markdown-layout@0.12.0` (nur diese Version in `~/.vscode/extensions/local.markdown-layout-0.12.0`, in `extensions.json` gepinnt, `.obsolete` bereinigt; nach dem Update einmal **vollständig neu starten**)
+**Build-Artefakt:** `markdown-layout-0.12.0.vsix` (920,7 KB)
+**Diagramme:** **eine** dunkle, theme-unabhängige `.drawio.svg`-Karte pro Diagramm (03); Light-/Dark-Paare nur noch im HTML-`<picture>`-Beispiel (02)
+**Stilführer:** `docs/drawio-style-guide.md` (Canvas, Palette, Typografie, Draw.io-Style-Strings, Export)
 **Spalten-Feature:** am 2026-12-05 **entfernt/vertagt** (`:::`-Container, `lib/columns.js`, `media/columns.css` und die Spalten-Tests sind gelöscht)
-**Screenshots:** `extension/media/screenshot-dark.png` und `-light.png`, eingebunden in beide READMEs
+**Screenshots:** `extension/media/screenshot-dark.png` und `-light.png` sind für 0.12.0 neu aufgenommen, im VSIX enthalten und per relativen Pfaden in der README eingebunden.
 **Packaged QA:** **ausstehend** (kein GUI-Lauf in dieser Runde)
 **Letzter Commit:** `f81b0e6 feat: apply reference design DNA and fix preview image swap`
 
@@ -281,7 +283,7 @@ Die Eckzellen-Radien entfallen; der Wrapper besitzt die Rundung.
 
 - [ ] Extension-Seite zeigt die erwartete Version und README (0.5.0 installiert und gepinnt; nach Reload prüfen)
 - [x] Echte Preview im Testfenster zeigt H2 blau, H3 blaugrau (Verifier, 70/70 Quellstand)
-- [ ] Installierter Preview (kein Dev Host) zeigt denselben Stand (0.11.0 installiert; nach Neustart prüfen)
+- [ ] Installierter Preview (kein Dev Host) zeigt denselben Stand (0.12.0 installiert; nach Neustart prüfen)
 - [x] Tabelle ist eine runde Card ohne Ecken-Artefakte
 - [x] Tabellen/Code/Diagramme scrollen bei 900/640px innerhalb ihres Containers
 - [x] Columns stacken unter 860px
@@ -830,3 +832,72 @@ tragen. Die Nummern- und Aufzählungszeichen der Listen bekommen den warmen
 - **Nächster Schritt:** VS Code **vollständig beenden und neu öffnen**.
 - **GitHub:** Quellstand ist commit-fertig; VSIX ist per `.gitignore`
   ausgeschlossen und für ein GitHub-Release gedacht.
+
+## 22. Polish Task S — eine Diagrammkarte + Stilführer, 0.12.0 (2026-12-05)
+
+### 22.1 Diagramme
+
+- **Eine Variante für Markdown.** `tools/make-diagrams.mjs` erzeugt für
+  `examples/03-markdown/assets/` nur noch `<name>.drawio.svg`
+  (`landscape`, `harness`, `ingestion`). Jede Datei ist eine deckende dunkle
+  Karte: `fill="#19202a"` und `stroke="#2e3845" stroke-width="2"`, 1 px
+  eingerückt über die neue Option `backgroundStroke` in `renderSvgBody`.
+  Kein `prefers-color-scheme`, kein `fill-opacity`.
+- **Gelöscht:** `landscape-light/-dark`, `harness-light/-dark` und
+  `ingestion-light/-dark`. Das HTML-Beispiel 02 behält seine sechs
+  Light-/Dark-Dateien, weil es `<picture>` verwendet.
+- **`--check`:** erwartet **9** Dateien (02: 6, 03: 3) und prüft für 03
+  zusätzlich fehlendes `prefers-color-scheme` sowie Hintergrund und Rahmen.
+- **Preview:** Der dunkle Kartenhintergrund ist im Light-Theme gewollt. Im
+  Preview rundet CSS die Karte mit `--md-radius-card` (6 px).
+
+### 22.2 `preview.js`
+
+- Entfernt: `isDark`, `DARK_CLASS`, `LIGHT_SUFFIX`, `DARK_SUFFIX`,
+  `boundSwaps`, `baseSource`, `bindImageFallback`, `swapImages` und der
+  Theme-`MutationObserver` (`attributes`/`class`).
+- Geblieben: Tabellen-Wrapping, Figuren-Wrapping, relativer
+  `.drawio.svg`-Bearbeiten-Link, Zoom-Button, Lightbox, **✎ Bearbeiten**,
+  Fokusfalle/inert, Fokus-Rückgabe und der Content-Observer
+  (`childList`/`subtree`).
+- Das Bild nutzt direkt die eine `.drawio.svg`; die Lightbox dieselbe Quelle.
+  `md-figure`/`md-zoomable` werden weiterhin nur bei Bedarf geschrieben.
+
+### 22.3 Stilführer
+
+Neu: `docs/drawio-style-guide.md`. Inhalt: Canvas (1200 × 760, `#19202a`,
+2 px `#2e3845`, 6 px Radius im Preview), Palette, Typografie
+(IBM Plex Sans 13/600, 11.5, IBM Plex Mono 10.5), Draw.io-Style-Strings für
+Standard/Hub/External/CMS/Dormant/Frame/Accent-/Muted-/Dashed-Edge, Layout,
+Export und Bearbeiten. Abgeleitet aus der gemessenen Design-DNA
+(`design_system`/`design_style`); keine Verläufe/Glows auf Knoten. Beide
+READMEs verlinken den Führer; die Extension-README hat zusätzlich einen
+kurzen Abschnitt **Draw.io-Stil** mit Palettenübersicht.
+
+### 22.4 Tests und Checks
+
+- `assets.test.js`: Eine-Karten-/Datei-Checks, keine Light-/Dark-Swap-Symbole,
+  keine Variantendateien in 03, reiner Content-Observer. Manifest erwartet
+  `0.12.0`.
+- `verify-preview.mjs`: prüft in Light und Dark, dass die erste Bildquelle
+  auf `.drawio.svg` endet und weder `-light.drawio.svg` noch
+  `-dark.drawio.svg` enthält; Lightbox-/Edit-Link-Checks bleiben.
+- `npm test` (18/18), `node --check` auf `preview.js`,
+  `verify-preview.mjs`, `make-diagrams.mjs`, `make-diagrams --check`
+  (9 Dateien), `xmllint` auf den drei 03-SVGs, `render-variants` ohne
+  Spalten. Kein GUI-Lauf, kein Build, keine Installation.
+
+### 22.5 Release-Status
+
+- `package.json`/`package-lock.json`: **`0.12.0`**, Icon `media/icon.png`.
+- **VSIX gebaut:** `markdown-layout-0.12.0.vsix`, **920,7 KB**, inkl.
+  Icon, beiden Screenshots und relativen README-Bildpfaden
+  (`--no-rewrite-relative-links`).
+- **Packaged QA mit One Dark Pro:** **83/83 Checks grün**. Light-QA
+  **82/82**.
+- **Installiert:** nur
+  `~/.vscode/extensions/local.markdown-layout-0.12.0`, in
+  `extensions.json` gepinnt, `.obsolete` bereinigt, alte Versionen nach
+  `/tmp/ml-old-markdown-layout` verschoben.
+- **Nächster Schritt:** VS Code **vollständig beenden und neu öffnen**.
+- **Spalten-Feature:** bleibt entfernt/vertagt.
