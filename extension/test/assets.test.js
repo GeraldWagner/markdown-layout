@@ -26,12 +26,12 @@ test('design.css keeps the reference light and dark palettes', () => {
   const light = rule(css, 'body.vscode-light');
   const dark = rule(css, 'body.vscode-dark');
 
-  assert.match(light, /--md-bg:\s*#f3f5f8/);
+  assert.match(light, /--md-bg:\s*#f7f3e9/);
   assert.match(light, /--md-surface:\s*#ffffff/);
   assert.match(light, /--md-ink:\s*#16202c/);
   assert.match(light, /--md-muted:\s*#586474/);
-  assert.match(light, /--md-line:\s*#e3e7ec/);
-  assert.match(light, /--md-line-strong:\s*#cfd6de/);
+  assert.match(light, /--md-line:\s*#e4dccb/);
+  assert.match(light, /--md-line-strong:\s*#d2c8b5/);
   assert.match(light, /--md-accent:\s*#1d5ea8/);
   assert.match(light, /--md-accent-soft:\s*#e2ebf7/);
   // Inline code uses the green ext palette, not the blue accent.
@@ -403,11 +403,19 @@ test('package manifest loads the design styles and preview script only', () => {
   assert.deepEqual(pkg.contributes['markdown.previewStyles'], [
     './media/fonts.css',
     './media/design.css',
+    './media/preview-theme.css',
+    './media/preview-theme.runtime.css',
   ]);
   assert.deepEqual(pkg.contributes['markdown.previewScripts'], ['./media/preview.js']);
   assert.equal(pkg.contributes['markdown.markdownItPlugins'], undefined);
-  assert.equal(pkg.main, undefined);
-  assert.equal(pkg.version, '0.14.0');
+  assert.equal(pkg.main, './src/extension.js');
+  assert.deepEqual(pkg.activationEvents, ['onStartupFinished']);
+  assert.equal(pkg.version, '0.15.0');
+
+  const previewTheme = pkg.contributes.configuration.properties['markdownLayout.previewTheme'];
+  assert.deepEqual(previewTheme.enum, ['auto', 'light', 'dark']);
+  assert.equal(previewTheme.default, 'auto');
+  assert.match(previewTheme.markdownDescription, /Preview-only theme/);
 });
 
 test('fonts.css defines the bundled Plex faces', () => {
@@ -445,6 +453,80 @@ test('preview.js swaps drawio images for the light base and dark variant', () =>
   assert.match(js, /image\.src = variantSource\(image\.getAttribute\('src'\) \|\| image\.src \|\| '', false\)/);
   assert.match(js, /addEventListener\('error'/);
   assert.ok(js.includes('const CONTENT_IMAGE_SELECTOR = `.markdown-body img[src$="${SOURCE_SUFFIX}"]`;'));
+});
+
+test('preview.js supports a preview-only forced theme', () => {
+  const js = readFileSync(join(media, 'preview.js'), 'utf8');
+
+  assert.match(js, /const FORCE_LIGHT_CLASS = 'md-force-light'/);
+  assert.match(js, /const FORCE_DARK_CLASS = 'md-force-dark'/);
+  assert.match(js, /getPropertyValue\('--md-preview-theme'\)/);
+  assert.match(js, /function forcedTheme\(\)/);
+  assert.match(js, /function effectiveDark\(\)/);
+  assert.match(js, /function applyForcedTheme\(\)/);
+  assert.match(js, /document\.body\.classList\.toggle\(FORCE_LIGHT_CLASS, wantLight\)/);
+  assert.match(js, /document\.body\.classList\.toggle\(FORCE_DARK_CLASS, wantDark\)/);
+  // auto follows the workbench; forced modes override only the image swap.
+  assert.match(js, /return isDark\(\);/);
+  assert.match(js, /const dark = effectiveDark\(\);/);
+  assert.match(js, /applyForcedTheme\(\);/);
+});
+
+test('preview theme helper validates modes and renders the runtime CSS', () => {
+  const { normalizeMode, renderCss, MODES } = require('../src/preview-theme');
+
+  assert.deepEqual(MODES, ['auto', 'light', 'dark']);
+  assert.equal(normalizeMode('light'), 'light');
+  assert.equal(normalizeMode('dark'), 'dark');
+  assert.equal(normalizeMode('auto'), 'auto');
+  assert.equal(normalizeMode('nope'), 'auto');
+  assert.equal(normalizeMode(undefined), 'auto');
+  assert.match(renderCss('light'), /--md-preview-theme: light/);
+  assert.match(renderCss('nope'), /--md-preview-theme: auto/);
+});
+
+test('extension host writes the selected preview theme and refreshes the preview', () => {
+  const host = readFileSync(join(__dirname, '..', 'src', 'extension.js'), 'utf8');
+
+  assert.match(host, /markdownLayout/);
+  assert.match(host, /previewTheme/);
+  assert.match(host, /preview-theme\.runtime\.css/);
+  assert.match(host, /writeFileSync/);
+  assert.match(host, /onDidChangeConfiguration/);
+  assert.match(host, /markdown\.preview\.refresh/);
+  assert.match(host, /normalizeMode/);
+});
+
+test('design.css forces the preview palette without touching code-card colors', () => {
+  const css = readCss('design.css');
+  const light = rule(css, 'body.vscode-body.md-force-light');
+  const dark = rule(css, 'body.vscode-body.md-force-dark');
+
+  assert.match(light, /--md-bg:\s*#f7f3e9/);
+  assert.match(light, /--md-surface:\s*#ffffff/);
+  assert.match(light, /--md-line:\s*#e4dccb/);
+  assert.match(light, /--md-accent:\s*#1d5ea8/);
+  assert.match(dark, /--md-bg:\s*#11151b/);
+  assert.match(dark, /--md-surface:\s*#19202a/);
+  assert.match(dark, /--md-line:\s*#2e3845/);
+  assert.match(dark, /--md-accent:\s*#72a9ea/);
+
+  // Code cards follow the forced preview too; the scoped token palettes keep
+  // One Dark Pro readable in a forced light preview.
+  assert.match(light, /--md-code-bg:\s*#ffffff/);
+  assert.match(light, /--md-code-border:\s*#e4dccb/);
+  assert.match(dark, /--md-code-bg:\s*#19202a/);
+  assert.match(dark, /--md-code-border:\s*#2e3845/);
+  assert.match(css, /body\.vscode-body\.md-force-light pre code \.hljs-keyword[\s\S]*?color:\s*#a626a4\s*!important/);
+  assert.match(css, /body\.vscode-body\.md-force-dark pre code \.hljs-keyword[\s\S]*?color:\s*#c678dd\s*!important/);
+  // Auto mode still leaves token colors to the installed theme.
+  assert.doesNotMatch(css, /body\.vscode-light[^{]*\.hljs-/);
+});
+
+test('preview-theme.css is the auto fallback for the runtime file', () => {
+  const css = readCss('preview-theme.css');
+
+  assert.match(css, /:root\s*\{[^}]*--md-preview-theme:\s*auto/s);
 });
 
 test('preview.js updates image, link and lightbox edit in that order', () => {
@@ -774,9 +856,12 @@ test('design.css ends with a theme override layer for theme-provided preview sty
     /\[data-vscode-theme-name\]\[class\] \.md-table-wrap td code\s*\{[^}]*margin:\s*0 3px 0 0\s*!important/s,
   );
   // The override layer only styles inline chips; code-block token colours
-  // stay with the installed theme (One Dark Pro).
+  // stay with the installed theme (One Dark Pro) in auto mode.
   assert.doesNotMatch(css, /\[data-vscode-theme-name\][^{]*pre code[^{]*\{[^}]*color:/s);
-  assert.doesNotMatch(css, /\.hljs-/);
+  // Forced preview modes may own token colours; no other selector may.
+  for (const match of css.matchAll(/([^{}]*\.hljs-[^{}]*)\{/g)) {
+    assert.match(match[1], /md-force-(?:light|dark)/, `unscoped .hljs override: ${match[1].trim()}`);
+  }
 
   // Table rules beat One Dark Pro's !important cell border.
   assert.match(
@@ -819,6 +904,9 @@ test('verify-preview.mjs can exercise the real One Dark Pro preview styles', () 
 
   assert.match(script, /--color-theme=<name>/);
   assert.match(script, /arg\.startsWith\('--color-theme='\)/);
+  assert.match(script, /--preview-theme=auto\|light\|dark/);
+  assert.match(script, /arg\.startsWith\('--preview-theme='\)/);
+  assert.match(script, /function previewIsDark\(\)/);
   assert.match(script, /const themeName = options\.colorTheme\s*\|\|/);
   assert.match(script, /zhuangtongfa\.material-theme-3\.20\.7/);
   assert.match(script, /cpSync\(source, target, \{ recursive: true \}\)/);

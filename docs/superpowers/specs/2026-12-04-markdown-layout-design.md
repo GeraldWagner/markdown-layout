@@ -1,7 +1,7 @@
 # Markdown Layout & Design — Design Spec
 
 **Datum:** 2026-12-04
-**Status:** Quellstand v0.14.0 (Light/White-Basis + Dark-Variante je Diagramm, Bildklick öffnet die angezeigte Datei in draw.io, ⤢ öffnet die Lightbox, Lightbox **✎ Bearbeiten**); VSIX, Installation und packaged QA folgen dem Handoff.
+**Status:** Quellstand v0.15.0 (Light/White-Basis + Dark-Variante je Diagramm, Preview-Theme `markdownLayout.previewTheme`, Bildklick öffnet die angezeigte Datei in draw.io, ⤢ öffnet die Lightbox, Lightbox **✎ Bearbeiten**); VSIX, Installation und packaged QA folgen dem Handoff.
 **Repo:** `/Users/g-rald/Development/playground/markdown-layout`
 
 > **Spalten-Feature am 2026-12-05 entfernt/vertagt.** Alle `:::`-Container,
@@ -45,19 +45,20 @@ Aus der Vorlage übernehmen wir nur die Farb-DNA, nicht das komplette Layout. Di
 
 | Token | Light | Dark | Verwendung im Preview |
 |---|---|---|---|
-| `bg` | `#f3f5f8` | `#11151b` | Seitenhintergrund, Tabellenkopf |
+| `bg` | `#f7f3e9` (warmes Papier) | `#11151b` | Seitenhintergrund |
 | `surface` | `#ffffff` | `#19202a` | Karten, Tabellenbody, Code, Blockquote, Bilder |
 | `ink` | `#16202c` | `#e3e8ef` | H1 |
 | `body` | `#16202c` | `#d8e0ea` | Fließtext |
 | `muted` | `#586474` | `#98a4b3` | Sekundärtext, Tabellenkopf |
-| `line` | `#ccd3dc` | `#2e3845` | Rahmen und Trennlinien |
+| `line` | `#e4dccb` | `#2e3845` | Rahmen und Trennlinien |
+| `line-strong` | `#d2c8b5` | `#3a4757` | Tabellen-Trennlinien |
 | `accent` | `#1d5ea8` | `#72a9ea` | Links, H2, Akzentkanten |
 | `accent-soft` | `#e2ebf7` | `#1b2a3d` | H2-Unterstrich |
 | `inline-code-bg` | `#f2f8f5` | `color-mix(in srgb, #6fc499 5%, var(--md-surface))` | Inline-Code-Chip (subtile grüne `ext`-Palette) |
 | `inline-code-border` | `color-mix(in srgb, #2f7552 15%, transparent)` | `color-mix(in srgb, #9fd6b9 30%, transparent)` | Leichter grüner Chip-Rahmen |
 | `inline-code-ink` | `#2f7552` | `#9fd6b9` | Inline-Code-Text (grüne `ext`-Palette) |
 | `list-marker` | `#9a5b12` | `#e2a55c` | `ol`-/`ul`-Marker in warmem Orange (`dormant`) |
-| `table-head-bg` | `#f3f5f8` | `#11151b` | Tabellenkopf |
+| `table-head-bg` | `#ffffff` | `#19202a` | Tabellenkopf |
 
 Zusätzlich nutzen die HTML-Beispiele `ext`, `dormant` und `cms`. Im Preview
 werden `ext` als grüne Inline-Code-Palette (`ext-soft`-Chip, `ext`-Text und
@@ -223,7 +224,7 @@ Die Extension definiert nur Tokens, die sie tatsächlich braucht, auf den Theme-
 
 ```css
 body.vscode-light {
-  --md-bg: #f3f5f8;
+  --md-bg: #f7f3e9;
   --md-surface: #ffffff;
   --md-ink: #16202c;
   --md-body: #16202c;
@@ -241,7 +242,7 @@ body.vscode-light {
   --md-inline-code-border: color-mix(in srgb, #2f7552 15%, transparent);
   --md-inline-code-ink: #2f7552;
   --md-list-marker: #9a5b12;
-  --md-table-head-bg: #f3f5f8;
+  --md-table-head-bg: #ffffff;
 }
 
 body.vscode-dark {
@@ -278,9 +279,14 @@ Zusätzlich setzt `.vscode-body` `--md-radius-card: 6px`, `--md-radius-small: 3p
 
 **Anfassen:** Seitenhintergrund (`bg`), Kartenflächen (`surface`), `font-family` (IBM Plex Sans mit VS-Code-Fallback), Überschriftenfarben und -größen, `border-radius`, `border-color`, Tabellenkopf, Akzentfarbe von Links und Zitatkanten, Hintergrund/Text/Rahmen der Inline-Code-Chips, Markerfarbe der Listen.
 
-Die Syntaxfarben in Code-Blöcken bleiben bewusst theme-eigen. Mit One Dark
-Pro im Editor liefert das Theme auch die Tokenfarben im Preview; die
-Extension setzt dort nur Fläche, Rahmen und Typografie, keine Tokenfarben.
+Die Syntaxfarben in Code-Blöcken bleiben im Modus `auto` bewusst theme-eigen.
+Mit One Dark Pro im Editor liefert das Theme auch die Tokenfarben im Preview;
+die Extension setzt dort nur Fläche, Rahmen und Typografie, keine Tokenfarben.
+Seit 0.15.0 gilt eine bewusste Ausnahme für `markdownLayout.previewTheme:
+light|dark`: Dann folgen auch Code-Fläche und eine kompakte preview-eigene
+Token-Palette dem erzwungenen Preview-Theme. Sonst wären z. B. One-Dark-Pro-
+Token auf einer weißen Code-Karte unlesbar. `.hljs-*`-Overrides sind
+ausschließlich unter `body.md-force-light`/`md-force-dark` erlaubt.
 Die grünen Inline-Code-Tokens gelten ausschließlich für Backtick-Chips
 (`:not(pre) > code`), nicht für `pre code`. Der Chip hat rechts 3px Abstand;
 links kommt derselbe Abstand nur über `:not(:first-child)` hinzu. CSS kann
@@ -408,7 +414,7 @@ Kein HTML, keine Inline-SVGs, keine `<picture>`-Elemente. Die Spezialkomponenten
 Zwei-Spalten-Blöcke werden seit dem 2026-12-05 als sequenzielle
 `###`-Abschnitte dargestellt (Spalten-Feature entfernt/vertagt).
 
-Weil `<img>`-SVGs die Theme-Variablen nicht erben, hat jedes Diagramm seit 0.14.0 **zwei bewusste Dateien**: die Light/White-Basis `<name>.drawio.svg` (`fill="#ffffff"`, Rahmen `#ccd3dc` 2px) und die Dark-Variante `<name>-dark.drawio.svg` (`fill="#19202a"`, Rahmen `#2e3845` 2px). `index.md` referenziert nur die Basis; `media/preview.js` tauscht im Dark-Theme Bild, `a.md-diagram-link` und `.md-lightbox-edit` auf die angezeigte Datei. Es gibt kein `-light`-File, keine dritte adaptive Variante und kein `prefers-color-scheme`. Ein Klick auf das Bild öffnet draw.io; nur der ⤢-Button öffnet die Lightbox. Die Extension gibt Bildern abgerundete Ecken (6px), keinen eigenen Rahmen. Der Aufbau ist im [Draw.io-Stilführer](../../drawio-style-guide.md) dokumentiert. **Historie:** Bis 0.13.0 war jedes Diagramm eine einzige dunkle, theme-unabhängige Karte ohne Swap.
+Weil `<img>`-SVGs die Theme-Variablen nicht erben, hat jedes Diagramm seit 0.14.0 **zwei bewusste Dateien**: die Light/White-Basis `<name>.drawio.svg` (`fill="#ffffff"`, Rahmen `#ccd3dc` 2px) und die Dark-Variante `<name>-dark.drawio.svg` (`fill="#19202a"`, Rahmen `#2e3845` 2px). `index.md` referenziert nur die Basis; `media/preview.js` tauscht im Dark-Theme (oder bei `previewTheme: dark`) Bild, `a.md-diagram-link` und `.md-lightbox-edit` auf die angezeigte Datei. Es gibt kein `-light`-File, keine dritte adaptive Variante und kein `prefers-color-scheme`. Ein Klick auf das Bild öffnet draw.io; nur der ⤢-Button öffnet die Lightbox. Die Extension gibt Bildern abgerundete Ecken (6px), keinen eigenen Rahmen. Der Aufbau ist im [Draw.io-Stilführer](../../drawio-style-guide.md) dokumentiert. **Historie:** Bis 0.13.0 war jedes Diagramm eine einzige dunkle, theme-unabhängige Karte ohne Swap.
 
 ## 7. draw.io-SVG-Erzeugung
 
@@ -431,12 +437,12 @@ Das Skript ist deterministisch: gleiche Eingabe erzeugt byte-gleiche Ausgabe. Ei
 
 ## 8. Tests
 
-`extension/test/` nutzt `node:test` und `node:assert`. Die Suite umfasst 19 Tests:
+`extension/test/` nutzt `node:test` und `node:assert`. Die Suite umfasst 24 Tests:
 
 - **CSS-/Preview-Smoke** (`assets.test.js`): Light-/Dark-Pflichtwerte, 920px/17px/1.7, 80ch, 6px/3px-Radien, Tabellenkarte, Inline-Code, Blockquote, `hr`, Lightbox-Markup inkl. Bearbeiten-Link, Diagramm-Wrapping, `preview.js`, Manifest.
 - Das frühere Spalten-Parser-Testfile (`columns.test.js`) und `extension.test.js` sind am 2026-12-05 mit dem Spalten-Feature entfallen.
 
-Der Verifier `tools/verify-preview.mjs` startet genau eine VS-Code-Testinstanz mit Wegwerf-Profil, öffnet den echten Preview, liest die berechneten Styles aus der Webview und prüft Light/Dark, Plex-Fonts, Kontraste, Tabellenkarte, Mobile-Layout (720px), Lightbox sowie Light-Basis und Dark-Variante der Diagramme. Spalten-Checks sind am 2026-12-05 entfallen. Seit 0.10.0 prüft er zusätzlich, dass das erste Diagramm in `a.md-diagram-link` mit relativem `.drawio.svg`-Href liegt, dass die Lightbox einen sichtbaren Bearbeiten-Link mit demselben Href zeigt und dass der ⤢-Button der Lightbox-Trigger bleibt; das Bild wird dabei nicht geklickt. Seit 0.14.0 prüft er in Light die Basis `.drawio.svg` und in Dark `-dark.drawio.svg`, dazu `a.md-diagram-link` und `.md-lightbox-edit` auf der angezeigten Datei sowie beide SVG-Hintergründe (`#ffffff` / `#19202a`). Beim Inline-Code prüft er `padding: 0.5px 4px 1.5px`, den rechten 3px-Abstand, den zusätzlichen linken 3px-Abstand bei `:not(:first-child)` und `0px 3px 0px 0px` am Blockanfang. Screenshots und Report landen unter `/tmp/ml-preview/real/`. Die 0.14.0-QA läuft mit Light und Dark + One Dark Pro sowie packaged gegen das VSIX.
+Der Verifier `tools/verify-preview.mjs` startet genau eine VS-Code-Testinstanz mit Wegwerf-Profil, öffnet den echten Preview, liest die berechneten Styles aus der Webview und prüft Light/Dark, Plex-Fonts, Kontraste, Tabellenkarte, Mobile-Layout (720px), Lightbox sowie Light-Basis und Dark-Variante der Diagramme. Spalten-Checks sind am 2026-12-05 entfallen. Seit 0.10.0 prüft er zusätzlich, dass das erste Diagramm in `a.md-diagram-link` mit relativem `.drawio.svg`-Href liegt, dass die Lightbox einen sichtbaren Bearbeiten-Link mit demselben Href zeigt und dass der ⤢-Button der Lightbox-Trigger bleibt; das Bild wird dabei nicht geklickt. Seit 0.14.0 prüft er in Light die Basis `.drawio.svg` und in Dark `-dark.drawio.svg`, dazu `a.md-diagram-link` und `.md-lightbox-edit` auf der angezeigten Datei sowie beide SVG-Hintergründe (`#ffffff` / `#19202a`). Beim Inline-Code prüft er `padding: 0.5px 4px 1.5px`, den rechten 3px-Abstand, den zusätzlichen linken 3px-Abstand bei `:not(:first-child)` und `0px 3px 0px 0px` am Blockanfang. Seit 0.15.0 prüft er zusätzlich `markdownLayout.previewTheme`: `--preview-theme=light|dark` muss Palette, Diagramm-Href und Code-Karte passend umschalten, ohne die Workbench zu ändern. Screenshots und Report landen unter `/tmp/ml-preview/real/`. Die 0.15.0-QA läuft mit Light, Dark + One Dark Pro, Forced-Light, Forced-Dark sowie packaged gegen das VSIX.
 
 ```bash
 cd extension
@@ -479,7 +485,7 @@ Das Repo wird in `markdown-layout/` initialisiert. `.gitignore` enthält `node_m
 
 1. `npm test` in `extension/` läuft mit 18/18 grün.
 2. F5 startet den Extension Development Host ohne Fehler.
-3. `examples/03-markdown/index.md` zeigt im Preview den Referenz-Look: `bg` + `surface`, IBM Plex, blaue H2, Tabellenkarte, Blockquote und Code-Blöcke; das Code-Highlighting bleibt unverändert.
+3. `examples/03-markdown/index.md` zeigt im Preview den Referenz-Look: `bg` + `surface`, IBM Plex, blaue H2, Tabellenkarte, Blockquote und Code-Blöcke; in `auto` bleibt das Code-Highlighting theme-eigen, in `light`/`dark` folgt es der Preview-Palette.
 4. Ein Wechsel des VS-Code-Themes wechselt die Akzent- und Rahmenfarben korrekt.
 5. Tabellen wechseln unter 720px ins Block-Layout mit `data-label`. Das Spalten-Feature ist am 2026-12-05 entfernt/vertagt und wird nicht mehr geprüft.
 6. Der Copy-Button auf Code-Blöcken funktioniert weiter.

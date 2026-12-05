@@ -16,6 +16,9 @@
  *
  * Options:
  *   --theme=light|dark   VS Code theme kind to test (default: light)
+ *   --preview-theme=auto|light|dark
+ *                        Preview-only override written to
+ *                        markdownLayout.previewTheme (default: auto)
  *   --color-theme=<name> Workbench colour theme to select (default: the
  *                        matching Default Dark/Light Modern). When the name
  *                        contains "One Dark Pro", the installed theme
@@ -57,6 +60,14 @@ const themeName = options.colorTheme
   || (options.theme === 'dark' ? 'Default Dark Modern' : 'Default Light Modern');
 const themeClass = options.theme === 'dark' ? 'vscode-dark' : 'vscode-light';
 const usesOneDarkPro = /\bOne Dark Pro\b/i.test(themeName);
+
+/** The effective preview theme: forced setting first, workbench otherwise. */
+function previewIsDark() {
+  if (options.previewTheme === 'light') return false;
+  if (options.previewTheme === 'dark') return true;
+  return options.theme === 'dark';
+}
+
 const outDir = resolve(options.out || '/tmp/ml-preview/real');
 const code = findCode();
 
@@ -145,6 +156,7 @@ function parseArgs(argv) {
     else if (arg === '--verbose') parsed.verbose = true;
     else if (arg === '--no-responsive') parsed.noResponsive = true;
     else if (arg.startsWith('--theme=')) parsed.theme = arg.slice(8);
+    else if (arg.startsWith('--preview-theme=')) parsed.previewTheme = arg.slice(16);
     else if (arg.startsWith('--color-theme=')) parsed.colorTheme = arg.slice(14);
     else if (arg.startsWith('--file=')) parsed.file = arg.slice(7);
     else if (arg.startsWith('--out=')) parsed.out = arg.slice(6);
@@ -154,6 +166,9 @@ function parseArgs(argv) {
   }
   if (!['light', 'dark'].includes(parsed.theme)) {
     throw new Error(`--theme must be "light" or "dark", got "${parsed.theme}"`);
+  }
+  if (parsed.previewTheme && !['auto', 'light', 'dark'].includes(parsed.previewTheme)) {
+    throw new Error(`--preview-theme must be "auto", "light" or "dark", got "${parsed.previewTheme}"`);
   }
   return parsed;
 }
@@ -288,6 +303,7 @@ function writeSettings() {
     `${JSON.stringify(
       {
         'workbench.colorTheme': themeName,
+        'markdownLayout.previewTheme': options.previewTheme || 'auto',
         'workbench.startupEditor': 'none',
         'workbench.tips.enabled': false,
         'workbench.secondarySideBar.defaultVisibility': 'hidden',
@@ -587,6 +603,7 @@ async function collectAndCheck(client, sessionId) {
       .map((font) => font.family);
     return {
       bodyClass: d.body.className,
+      previewTheme: d.body.dataset.mdPreviewTheme || null,
       themeName: d.body.getAttribute('data-vscode-theme-name'),
       bodyFont: css(d.body).fontFamily,
       bodySize: css(d.body).fontSize,
@@ -705,11 +722,17 @@ async function collectAndCheck(client, sessionId) {
     8000,
   );
 
-  const dark = options.theme === 'dark';
+  const workbenchDark = options.theme === 'dark';
+  const forcedTheme = options.previewTheme === 'light' || options.previewTheme === 'dark'
+    ? options.previewTheme
+    : 'auto';
+  const dark = previewIsDark();
   const expected = {
-    bg: dark ? 'rgb(17, 21, 27)' : 'rgb(243, 245, 248)',
+    bg: dark ? 'rgb(17, 21, 27)' : 'rgb(247, 243, 233)',
     surface: dark ? 'rgb(25, 32, 42)' : 'rgb(255, 255, 255)',
-    line: dark ? 'rgb(46, 56, 69)' : 'rgb(227, 231, 236)',
+    // Forced preview modes own the code-card surface and token palette too.
+    codeBg: dark ? 'rgb(25, 32, 42)' : 'rgb(255, 255, 255)',
+    line: dark ? 'rgb(46, 56, 69)' : 'rgb(228, 220, 203)',
     accent: dark ? 'rgb(114, 169, 234)' : 'rgb(29, 94, 168)',
     accentSoft: dark ? 'rgb(27, 42, 61)' : 'rgb(226, 235, 247)',
     muted: dark ? 'rgb(152, 164, 179)' : 'rgb(88, 100, 116)',
@@ -728,6 +751,16 @@ async function collectAndCheck(client, sessionId) {
   const check = (name, ok, actual, expectedValue) => checks.push({ name, ok, actual, expected: expectedValue });
 
   check('theme class', styles.bodyClass.includes(themeClass), styles.bodyClass, themeClass);
+  check('preview theme mode', styles.previewTheme === forcedTheme,
+    styles.previewTheme, forcedTheme);
+  const forcedClass = forcedTheme === 'light' ? 'md-force-light'
+    : forcedTheme === 'dark' ? 'md-force-dark' : null;
+  check(
+    forcedClass ? `preview carries the ${forcedClass} class` : 'preview stays in auto theme mode',
+    forcedClass ? styles.bodyClass.includes(forcedClass) : !/md-force-/.test(styles.bodyClass),
+    styles.bodyClass,
+    forcedClass || 'no md-force-* class',
+  );
   if (usesOneDarkPro) {
     check(
       'preview body reports One Dark Pro',
@@ -797,8 +830,9 @@ async function collectAndCheck(client, sessionId) {
     markerRendered ? styles.listMarkerColor : styles.listMarkerToken,
     markerRendered ? expected.listMarker : expected.listMarkerToken);
 
-  check('code block uses surface background', styles.pre?.background === expected.surface,
-    styles.pre?.background, expected.surface);
+  check('code block follows the preview theme surface',
+    styles.pre?.background === expected.codeBg,
+    styles.pre?.background, expected.codeBg);
   check('code block has a line border',
     styles.pre?.borderTopWidth === '1px'
       && styles.pre?.borderTopStyle === 'solid'
@@ -961,6 +995,7 @@ async function collectAndCheck(client, sessionId) {
   return {
     generatedAt: new Date().toISOString(),
     theme: options.theme,
+    previewTheme: options.previewTheme || 'auto',
     colorTheme: themeName,
     file,
     mode: options.vsix ? 'vsix' : 'dev',
@@ -1136,11 +1171,11 @@ async function checkLightbox(client, sessionId, report) {
     });
     report.checks.push({
       name: 'lightbox image follows the displayed variant',
-      ok: options.theme === 'dark'
+      ok: previewIsDark()
         ? /-dark\.drawio\.svg/.test(opened.src || '')
         : /(?<!-dark)\.drawio\.svg/.test(opened.src || ''),
       actual: opened.src,
-      expected: options.theme === 'dark' ? '*-dark.drawio.svg' : '*.drawio.svg without -dark',
+      expected: previewIsDark() ? '*-dark.drawio.svg' : '*.drawio.svg without -dark',
     });
     report.checks.push({
       name: 'lightbox has a visible Bearbeiten edit link',
@@ -1158,11 +1193,11 @@ async function checkLightbox(client, sessionId, report) {
     });
     report.checks.push({
       name: 'lightbox edit link follows the displayed variant',
-      ok: Boolean(opened.edit) && (options.theme === 'dark'
+      ok: Boolean(opened.edit) && (previewIsDark()
         ? /-dark\.drawio\.svg$/.test(opened.edit.href || '')
         : /(?<!-dark)\.drawio\.svg$/.test(opened.edit.href || '')),
       actual: opened.edit?.href,
-      expected: options.theme === 'dark' ? '*-dark.drawio.svg' : '*.drawio.svg without -dark',
+      expected: previewIsDark() ? '*-dark.drawio.svg' : '*.drawio.svg without -dark',
     });
 
     await client.send('Page.bringToFront');
@@ -1338,7 +1373,7 @@ async function capturePage(client, path) {
 
 function printReport(report, reportPath) {
   const pass = report.checks.filter((check) => check.ok).length;
-  console.log(`\nReal VS Code preview (${report.theme}, ${report.colorTheme || 'default'}, ${report.mode})`);
+  console.log(`\nReal VS Code preview (${report.theme}, ${report.previewTheme && report.previewTheme !== 'auto' ? `preview ${report.previewTheme}, ` : ''}${report.colorTheme || 'default'}, ${report.mode})`);
   for (const check of report.checks) {
     const mark = check.ok ? 'PASS' : 'FAIL';
     console.log(`  ${mark}  ${check.name} — actual ${JSON.stringify(check.actual)}, expected ${JSON.stringify(check.expected)}`);

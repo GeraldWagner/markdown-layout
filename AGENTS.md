@@ -1,9 +1,11 @@
 # AGENTS.md — markdown-layout
 
-Aktueller Stand: **0.14.0** installiert
-(`local.markdown-layout@0.14.0`; Tag `v0.14.0`). Light/White-Basis und
-Dark-Variante der Diagramme sind umgesetzt; packaged QA 90/90 grün. Offen:
-VS Code vollständig neu starten, öffentlicher GitHub-Push/Release.
+Aktueller Stand: **0.15.0** installiert
+(`local.markdown-layout@0.15.0`; Tag `v0.15.0`). Light/White-Basis,
+Dark-Variante und die Preview-Theme-Einstellung
+`markdownLayout.previewTheme` (`auto`/`light`/`dark`) sind umgesetzt; packaged
+QA grün. Offen: VS Code vollständig neu starten, öffentlicher
+GitHub-Push/Release.
 
 ## Zuerst lesen
 
@@ -25,6 +27,8 @@ cd extension && npm test && cd ..
 node tools/make-diagrams.mjs --check
 node tools/verify-preview.mjs --theme=light
 node tools/verify-preview.mjs --theme=dark --color-theme="One Dark Pro"
+node tools/verify-preview.mjs --theme=dark --preview-theme=light --color-theme="One Dark Pro"
+node tools/verify-preview.mjs --theme=light --preview-theme=dark
 ```
 
 Ein Testfenster gleichzeitig. Vor dem Lauf prüfen:
@@ -34,13 +38,16 @@ Ein Testfenster gleichzeitig. Vor dem Lauf prüfen:
 
 - Nur die **Markdown-Preview** gestalten; VS Code, Chat und JetBrains bleiben
   unangetastet.
-- Code-Syntaxfarben gehören dem Theme (One Dark Pro); keine `.hljs-*`-
-  Overrides.
+- Code-Syntaxfarben gehören in `auto` dem Theme (One Dark Pro); `.hljs-*`-
+  Overrides nur in den Forced-Modi `light`/`dark`.
 - Kein Spalten-Feature.
 - Keine relativen README-Bilder im VSIX: Der Extensions-Manager braucht
   absolute GitHub-Raw-URLs; das Repo muss **public** und gepusht sein.
 - Diagramme: Light-Basis + `-dark`, Seitenhintergrund im `mxGraphModel`,
   Klick = draw.io, ⤢ = Lightbox, ✎ = Bearbeiten.
+- `markdownLayout.previewTheme` steuert **nur** die Preview; in `light`/`dark`
+  folgen auch Code-Karte und Token-Palette, in `auto` bleibt das Theme
+  zuständig.
 - Keine installierten Altversionen; `.obsolete` bereinigen; nach dem Update
   VS Code **vollständig neu starten**.
 - Release erst nach `npm test` + Light-/Dark-Preview + packaged QA.

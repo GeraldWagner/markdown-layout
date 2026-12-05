@@ -56,12 +56,12 @@ draw.io-Editor.
 
 | Rolle | Wert |
 |---|---|
-| bg | `#f3f5f8` |
+| bg | `#f7f3e9` (warmes Papier) |
 | surface | `#ffffff` |
 | ink | `#16202c` |
 | body | `#16202c` |
 | muted | `#586474` |
-| line | `#ccd3dc` |
+| line | `#ccd3dc` (Diagramm) / `#e4dccb` (Preview) |
 | accent | `#1d5ea8` |
 | accent-soft | `#e2ebf7` |
 | ext | `#2f7552` |
@@ -98,8 +98,8 @@ draw.io-Editor.
   10.5 technische Labels.
 - Keine Gradienten, Glows oder Schatten auf Knoten.
 - Klickfläche: Bild → draw.io; ⤢ → Lightbox; ✎ Bearbeiten → draw.io.
-- Code-Syntaxfarben bleiben Theme-eigen (One Dark Pro); keine `.hljs-*`-
-  Overrides.
+- Code-Syntaxfarben bleiben in `auto` Theme-eigen (One Dark Pro); `.hljs-*`-
+  Overrides nur in den 0.15.0-Forced-Modi `light`/`dark`.
 
 ## 4. Dateien und Änderungen
 
@@ -238,7 +238,7 @@ Danach **VS Code vollständig beenden und neu öffnen**.
 | Dark | Klick aufs Bild | öffnet `<name>-dark.drawio.svg` |
 | Beide | ⤢ → Lightbox → ✎ | öffnet die angezeigte Datei |
 | Beide | draw.io-Editor | Seitenhintergrund = Kartenhintergrund, kein weißer Rand |
-| Beide | Code-Block | Syntaxfarben von One Dark Pro |
+| Beide | Code-Block | `auto`: Syntaxfarben von One Dark Pro; `light`/`dark`: passende Preview-Palette |
 | Light/Dark | 900/640 px | Tabelle mobil, Datenlabels, Diagramm scrollt |
 | Beide | README | Bilder absolute GitHub-URLs; im Repo relativ |
 
@@ -281,7 +281,7 @@ Danach **VS Code vollständig beenden und neu öffnen**.
 
 - Exakte Abstände (0,5px/1px/3px), exakte Farben, echte Kontraste.
 - Nur die Markdown-Preview gestalten; VS Code/Chat/JetBrains unangetastet.
-- Code-Highlighting bleibt Theme-eigen.
+- Code-Highlighting bleibt in `auto` Theme-eigen; `light`/`dark` färben es passend.
 - Light/White ist der bevorzugte Look; weiße Diagramme sind der Punkt.
 - Ein Diagramm-Stil, kein Varianten-Zoo; zwei bewusste Dateien sind okay.
 - Draw.io muss editierbar bleiben; kein Override des Plugin-Klicks.

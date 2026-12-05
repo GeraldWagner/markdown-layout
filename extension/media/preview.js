@@ -4,6 +4,8 @@
   const DARK_CLASS = 'vscode-dark';
   const SOURCE_SUFFIX = '.drawio.svg';
   const DARK_SUFFIX = '-dark.drawio.svg';
+  const FORCE_LIGHT_CLASS = 'md-force-light';
+  const FORCE_DARK_CLASS = 'md-force-dark';
   const CONTENT_IMAGE_SELECTOR = `.markdown-body img[src$="${SOURCE_SUFFIX}"]`;
   const ZOOM_LABEL = 'Diagramm im Vollbild öffnen';
   const EDIT_TITLE = 'In draw.io bearbeiten';
@@ -27,6 +29,46 @@
       return false;
     }
     return classes.contains(DARK_CLASS) || classes.contains('vscode-high-contrast');
+  }
+
+  /**
+   * The extension host writes markdownLayout.previewTheme into a runtime CSS
+   * custom property. auto follows the workbench; light/dark force only the
+   * Markdown preview, never the VS Code UI or chat.
+   */
+  function forcedTheme() {
+    const value = window.getComputedStyle(document.documentElement)
+      .getPropertyValue('--md-preview-theme')
+      .trim()
+      .toLowerCase();
+    return value === 'light' || value === 'dark' ? value : 'auto';
+  }
+
+  function applyForcedTheme() {
+    const mode = forcedTheme();
+    const wantLight = mode === 'light';
+    const wantDark = mode === 'dark';
+
+    if (document.body.dataset.mdPreviewTheme !== mode) {
+      document.body.dataset.mdPreviewTheme = mode;
+    }
+    if (document.body.classList.contains(FORCE_LIGHT_CLASS) !== wantLight) {
+      document.body.classList.toggle(FORCE_LIGHT_CLASS, wantLight);
+    }
+    if (document.body.classList.contains(FORCE_DARK_CLASS) !== wantDark) {
+      document.body.classList.toggle(FORCE_DARK_CLASS, wantDark);
+    }
+  }
+
+  function effectiveDark() {
+    const mode = forcedTheme();
+    if (mode === 'light') {
+      return false;
+    }
+    if (mode === 'dark') {
+      return true;
+    }
+    return isDark();
   }
 
   /**
@@ -430,7 +472,7 @@
   }
 
   function swapImages() {
-    const dark = isDark();
+    const dark = effectiveDark();
 
     for (const image of document.querySelectorAll(CONTENT_IMAGE_SELECTOR)) {
       const link = image.closest('a.md-diagram-link');
@@ -473,6 +515,7 @@
   }
 
   function update() {
+    applyForcedTheme();
     wrapTables();
     wrapFigures();
     swapImages();

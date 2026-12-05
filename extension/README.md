@@ -8,9 +8,13 @@
 
 *Dark mit One Dark Pro und dunkler Diagrammvariante.*
 
+![Dunkle Workbench mit heller Markdown-Preview](media/screenshot-preview-light.png)
+
+*`previewTheme: "light"` bei dunkler Workbench: Nur die Preview wird hell.*
+
 Echter VS-Code-Markdown-Preview: IBM Plex, ruhige Tabellenkarte, grüne Inline-Code-Chips und Diagramm-Lightbox.
 
-Eine lokale VS-Code-Extension, die den eingebauten Markdown-Preview gestaltet: Referenz-DNA mit `bg` + `surface`, IBM Plex Sans für Fließtext und Überschriften, IBM Plex Mono für Code, Blau als Akzent und grüne Inline-Code-Chips (`ext-soft`). Dazu kommen abgerundete Karten, eine Diagramm-Lightbox und draw.io-Bearbeitung. Jedes Diagramm hat **zwei bewusste Dateien**: die Light/White-Basis `<name>.drawio.svg` und die Dark-Variante `<name>-dark.drawio.svg`. Ein Klick auf das Bild öffnet die **angezeigte** Datei im draw.io-Editor; der ⤢-Button öffnet die Lightbox, in der **✎ Bearbeiten** dieselbe Datei öffnet. Das Syntax-Highlighting in Code-Blöcken bleibt theme-eigen (z. B. One Dark Pro).
+Eine lokale VS-Code-Extension, die den eingebauten Markdown-Preview gestaltet: Referenz-DNA mit `bg` + `surface`, IBM Plex Sans für Fließtext und Überschriften, IBM Plex Mono für Code, Blau als Akzent und grüne Inline-Code-Chips (`ext-soft`). Dazu kommen abgerundete Karten, eine Diagramm-Lightbox und draw.io-Bearbeitung. Jedes Diagramm hat **zwei bewusste Dateien**: die Light/White-Basis `<name>.drawio.svg` und die Dark-Variante `<name>-dark.drawio.svg`. Ein Klick auf das Bild öffnet die **angezeigte** Datei im draw.io-Editor; der ⤢-Button öffnet die Lightbox, in der **✎ Bearbeiten** dieselbe Datei öffnet. Im Modus `auto` bleibt das Syntax-Highlighting in Code-Blöcken theme-eigen (z. B. One Dark Pro); die Modi `light`/`dark` färben auch die Code-Karte passend zur Preview.
 
 ## Installation
 
@@ -28,8 +32,8 @@ VSIX (lokales Build-Artefakt):
 
 ```bash
 cd extension
-npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.14.0.vsix
-code --install-extension ../markdown-layout-0.14.0.vsix --force
+npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.15.0.vsix
+code --install-extension ../markdown-layout-0.15.0.vsix --force
 ```
 
 Entfernen:
@@ -40,16 +44,16 @@ rm ~/.vscode/extensions/local.markdown-layout
 
 ## Design
 
-- **Flächen:** Light: `bg #f3f5f8`, `surface #ffffff`, `line #e3e7ec`, `line-strong #cfd6de`, `accent #1d5ea8`, `accent-soft #e2ebf7`. Dark: `bg #11151b`, `surface #19202a`, `line #2e3845`, `line-strong #3a4757`, `ink #e3e8ef`, `body #d8e0ea`, `muted #98a4b3`, `accent #72a9ea`, `accent-soft #1b2a3d`. Dark entspricht exakt der Palette der Diagramm-SVGs.
+- **Flächen:** Light: `bg #f7f3e9` (warmes Papier), `surface #ffffff`, `line #e4dccb`, `line-strong #d2c8b5`, `accent #1d5ea8`, `accent-soft #e2ebf7`. Dark: `bg #11151b`, `surface #19202a`, `line #2e3845`, `line-strong #3a4757`, `ink #e3e8ef`, `body #d8e0ea`, `muted #98a4b3`, `accent #72a9ea`, `accent-soft #1b2a3d`. Dark entspricht exakt der Palette der Diagramm-SVGs.
 - **Radius:** 6px Karten / 3px klein.
 - **Schrift:** IBM Plex Sans 17px/1.7 für Fließtext, H1–H6 und Tabellen, Lesebreite 920px, Absätze max. 80ch. IBM Plex Mono 0.86em für Inline-Code. H1 `clamp(30px, 4vw, 42px)`, H2 24px, H3 18px, H4–H6 muted.
 - **Inline-Code:** sehr subtiler grüner `ext-soft`-Chip (Light `#f2f8f5`, Dark `color-mix(#6fc499 5%, surface)`), grüner `ext`-Text (Light `#2f7552`, Dark `#9fd6b9`), 1px leicht grün getönter Rahmen (Light 15%, Dark 30%), `padding: 0.5px 4px 1.5px`. Rechts 3px Abstand (`margin: 0 3px 0 0`), links 3px nur über `:not(:first-child)`; am Absatzanfang kein linker Versatz.
 - **Listen:** Marker von `ol` und `ul` (auch verschachtelt) in warmem Orange: Light `#9a5b12`, Dark `#e2a55c`, High Contrast `var(--vscode-textLink-foreground)`, `font-weight: 600`. Einrückung bleibt `padding-left: 1.5em`.
-- **Code-Blöcke:** Navy-`surface`, `line`-Rahmen, 6px Radius. Die Syntaxfarben gehören dem Theme (z. B. One Dark Pro); die Extension setzt dort keine Tokenfarben.
+- **Code-Blöcke:** `surface`, `line`-Rahmen, 6px Radius. Im Modus `auto` gehören die Syntaxfarben dem Theme (z. B. One Dark Pro); in `light`/`dark` nutzt die Preview eine passende eigene Code-Karte und Token-Palette.
 - **Tabellen:** zweischichtige Karte: `.md-table-wrap` außen (Rahmen, Radius, Clip), `.md-table-scroll` innen (horizontaler Scroll). Tabelle in IBM Plex Sans 14px, Header 13px/muted in Sentence Case auf `surface`, nur horizontale Trennlinien. Unter 720px Block-Layout mit `data-label` aus dem Header.
 - **Blockquote:** kein Vollrahmen; 2px Accent links auf `surface`-/Accent-Tint.
 - **`hr`:** 1px `line` bei 80% Deckkraft.
-- **Diagramme:** zwei bewusste, deckende Karten pro Diagramm (`assets/*.drawio.svg`): die Light/White-Basis mit Canvas `#ffffff` und Rahmen `#ccd3dc` 2px, die Dark-Variante `-dark.drawio.svg` mit `#19202a` und `#2e3845`. Der Preview zeigt im Light-Theme die weiße Basis, im Dark-Theme die dunkle Datei. Kein `-light`-File, keine dritte adaptive Variante, kein `prefers-color-scheme`. Ein Klick auf das Diagrammbild folgt dem relativen Pfad der **angezeigten** Datei; ⤢ öffnet die Lightbox, **✎ Bearbeiten** dieselbe Datei. Button, Escape und Backdrop schließen die Lightbox. Fokusfalle, inert Hintergrund und Fokus-Rückgabe sind eingebaut.
+- **Diagramme:** zwei bewusste, deckende Karten pro Diagramm (`assets/*.drawio.svg`): die Light/White-Basis mit Canvas `#ffffff` und Rahmen `#ccd3dc` 2px, die Dark-Variante `-dark.drawio.svg` mit `#19202a` und `#2e3845`. Der Preview zeigt im Light-Theme die weiße Basis, im Dark-Theme die dunkle Datei. `markdownLayout.previewTheme` (`auto`/`light`/`dark`) überschreibt das **nur für die Preview**. Kein `-light`-File, keine dritte adaptive Variante, kein `prefers-color-scheme`. Ein Klick auf das Diagrammbild folgt dem relativen Pfad der **angezeigten** Datei; ⤢ öffnet die Lightbox, **✎ Bearbeiten** dieselbe Datei. Button, Escape und Backdrop schließen die Lightbox. Fokusfalle, inert Hintergrund und Fokus-Rückgabe sind eingebaut.
 
 ## Design Description (Draw.io)
 
@@ -77,6 +81,26 @@ body.vscode-light {
 
 Die VS-Code-Einstellungen `markdown.preview.fontFamily` und `markdown.preview.fontSize` werden von diesem Design bewusst überschrieben. Für eigene Schriften die Tokens in `markdown.styles` setzen.
 
+## Preview-Theme (nur Markdown)
+
+Die Einstellung **Markdown Layout: Preview Theme** (`markdownLayout.previewTheme`)
+liegt unter **Extensions → Markdown Layout**:
+
+- `auto` (Default): Preview folgt dem Workbench-Theme.
+- `light`: Preview immer Light/White, weiße Diagrammkarte, Basis-Href.
+- `dark`: Preview immer Dark, `-dark`-Diagrammkarte, Dark-Href.
+
+Workbench, Chat und Editor bleiben unverändert. In `auto` gehören die
+Syntaxfarben weiter dem installierten Theme. In `light`/`dark` folgen auch
+Code-Karte und Token-Palette der Preview: `light` nutzt eine helle Code-Karte
+mit dunklen Tokenfarben, `dark` eine dunkle Code-Karte mit hellen Tokenfarben.
+Bei dunkler Workbench mit `previewTheme: "light"` ist damit auch der Code-Block
+hell und lesbar.
+
+```json
+"markdownLayout.previewTheme": "light"
+```
+
 ## Anpassen
 
 Alle Farben und Radien sind CSS-Variablen. Eigenes `markdown.styles` kann sie überschreiben:
@@ -100,11 +124,15 @@ npm test
 npm run verify:preview -- --theme=light
 npm run verify:preview -- --theme=dark --color-theme="One Dark Pro"
 
+# Preview-Theme-Override prüfen
+npm run verify:preview -- --theme=dark --preview-theme=light --color-theme="One Dark Pro"
+npm run verify:preview -- --theme=light --preview-theme=dark
+
 # verpackte VSIX prüfen
-node ../tools/verify-preview.mjs --theme=dark --color-theme="One Dark Pro" --vsix=../markdown-layout-0.14.0.vsix
+node ../tools/verify-preview.mjs --theme=dark --color-theme="One Dark Pro" --vsix=../markdown-layout-0.15.0.vsix
 ```
 
-`verify:preview` startet VS Code mit einem Wegwerf-Profil, öffnet `examples/03-markdown/index.md`, liest die berechneten Styles aus der echten Webview und schreibt Screenshots nach `/tmp/ml-preview/real/`. Aktuell: **19/19 Unit-Tests**; die packaged QA mit One Dark Pro und die Installation laufen mit 0.14.0. Geprüft werden unter anderem Plex-Fonts, Kontraste, grüne Inline-Code-Chips, Tabellenkarte, Mobile-Layout, Lightbox sowie die Light-Basis und Dark-Variante der Diagramme samt mitziehenden Edit-Links.
+`verify:preview` startet VS Code mit einem Wegwerf-Profil, öffnet `examples/03-markdown/index.md`, liest die berechneten Styles aus der echten Webview und schreibt Screenshots nach `/tmp/ml-preview/real/`. Aktuell: **24/24 Unit-Tests**; die packaged QA mit One Dark Pro und die Installation laufen mit 0.15.0. Geprüft werden unter anderem Plex-Fonts, Kontraste, grüne Inline-Code-Chips, Tabellenkarte, Mobile-Layout, Lightbox, die Light-Basis und Dark-Variante der Diagramme samt mitziehenden Edit-Links sowie die Preview-Theme-Modi `auto`, `light` und `dark`.
 
 ## Grenzen
 

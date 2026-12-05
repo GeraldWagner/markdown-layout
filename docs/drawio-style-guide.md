@@ -22,6 +22,28 @@ angezeigte Datei auf `-dark`. Ein Klick auf das Bild, der ⤢-Button und
 `02-html-drawio-svg` behält seine sechs `<picture>`-Dateien
 (`*-light.drawio.svg`, `*-dark.drawio.svg`).
 
+### Preview-Theme-Modus
+
+`markdownLayout.previewTheme` (`auto` | `light` | `dark`, Default `auto`)
+steuert **nur** die Markdown-Preview:
+
+- `auto` folgt dem Workbench-Theme.
+- `light` erzwingt die Light/White-Palette und die Basisdatei, auch bei
+  dunkler Workbench.
+- `dark` erzwingt die Dark-Palette und die `-dark`-Datei, auch bei heller
+  Workbench.
+
+Der Extension-Host schreibt den Modus nach
+`media/preview-theme.runtime.css` (`--md-preview-theme`). `preview.js` liest
+den Wert, setzt `md-force-light` bzw. `md-force-dark` auf den Preview-Body und
+wählt danach auch den Diagramm-Href. Die Workbench, der Chat und der Editor
+bleiben unverändert.
+
+Auch Code-Karten folgen dem Preview-Modus: `light` nutzt `--md-code-bg:
+#ffffff` mit einer kompakten hellen Token-Palette, `dark` `#19202a` mit einer
+dunklen Token-Palette. Im Modus `auto` bleiben Hintergrund und Syntaxfarben
+dagegen vollständig beim installierten Workbench-Theme (z. B. One Dark Pro).
+
 ## 2. Canvas
 
 | Eigenschaft | Light-Basis | Dark-Variante |
@@ -45,11 +67,11 @@ zweite Datei, keine adaptive Fortsetzung der Seitenfläche.
 
 ## 3. Palette
 
-### Light (Diagramm und Preview)
+### Light (Diagramm)
 
 | Token | Hex | Verwendung |
 |---|---|---|
-| `bg` | `#f3f5f8` | Seiten-/Bühnenhintergrund außerhalb der Karte |
+| `bg` | `#f3f5f8` | Notizflächen im Diagramm; nicht die Preview-Seitenfläche |
 | `surface` | `#ffffff` | Kartenhintergrund, Standardknoten |
 | `line` | `#ccd3dc` | Rahmen, Trennlinien, Standardknoten |
 | `ink` | `#16202c` | Titel, H1 |
@@ -63,6 +85,10 @@ zweite Datei, keine adaptive Fortsetzung der Seitenfläche.
 | `dormant-soft` | `#f7ecda` | Fläche pausierter Systeme |
 | `cms` | `#6b4aa0` | CMS/Quelle |
 | `cms-soft` | `#eee8f7` | CMS-Fläche |
+
+Die Markdown-Preview legt die Diagrammkarte auf eine **warme Papierfläche**
+`#f7f3e9` (mit `line #e4dccb` für die UI-Karten). Die Diagrammkarte selbst
+bleibt `#ffffff`; `#f3f5f8` ist nur noch die Notizfläche im SVG.
 
 ### Dark
 
@@ -207,5 +233,7 @@ Kantenlabels: IBM Plex Mono, 10.5 px, `muted` (`#586474` Light /
    Datei.
 
 Im Light-Theme ist das `<name>.drawio.svg`, im Dark-Theme
-`<name>-dark.drawio.svg`. Der Preview tauscht Bild, umgebenden
-`a.md-diagram-link` und den Lightbox-Edit-Link gemeinsam.
+`<name>-dark.drawio.svg`. Mit `markdownLayout.previewTheme` gilt die erzwungene
+Variante auch dann, wenn die Workbench anders eingestellt ist. Der Preview
+tauscht Bild, umgebenden `a.md-diagram-link` und den Lightbox-Edit-Link
+gemeinsam.

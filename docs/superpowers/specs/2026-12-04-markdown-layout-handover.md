@@ -2,15 +2,15 @@
 
 **Datum:** 2026-12-04
 **Repo:** `/Users/g-rald/Development/playground/markdown-layout`
-**Aktueller Quellstand:** `0.14.0` (committed, Tag `v0.14.0`; Light/White-Basis + Dark-Variante)
-**Installiert:** `local.markdown-layout@0.14.0` (nur `~/.vscode/extensions/local.markdown-layout-0.14.0`, in `extensions.json` gepinnt, `.obsolete` bereinigt); nach dem Update VS Code einmal **vollständig beenden und neu öffnen**
-**Build-Artefakt:** `markdown-layout-0.14.0.vsix` mit default vsce link rewriting
-**Diagramme:** zwei bewusste `.drawio.svg`-Dateien pro Diagramm (03): Light/White-Basis `<name>.drawio.svg` und Dark `<name>-dark.drawio.svg`; das HTML-`<picture>`-Beispiel (02) behält sein Sechser-Paar
+**Aktueller Quellstand:** `0.15.0` (committed, Tag `v0.15.0`; Light/White-Basis, Dark-Variante und `markdownLayout.previewTheme`)
+**Installiert:** `local.markdown-layout@0.15.0` (nur `~/.vscode/extensions/local.markdown-layout-0.15.0`, in `extensions.json` gepinnt, `.obsolete` bereinigt); nach dem Update VS Code einmal **vollständig beenden und neu öffnen**
+**Build-Artefakt:** `markdown-layout-0.15.0.vsix` mit default vsce link rewriting
+**Diagramme:** zwei bewusste `.drawio.svg`-Dateien pro Diagramm (03): Light/White-Basis `<name>.drawio.svg` und Dark `<name>-dark.drawio.svg`; das HTML-`<picture>`-Beispiel (02) behält sein Sechser-Paar. `markdownLayout.previewTheme` (`auto`/`light`/`dark`) wählt die Preview-Variante unabhängig von der Workbench.
 **Stilführer:** `docs/drawio-style-guide.md` (Canvas, Palette, Typografie, Draw.io-Style-Strings, Export)
 **Spalten-Feature:** am 2026-12-05 **entfernt/vertagt** (`:::`-Container, `lib/columns.js`, `media/columns.css` und die Spalten-Tests sind gelöscht)
 **Screenshots:** `extension/media/screenshot-dark.png` und `-light.png` sind im VSIX enthalten; der VSIX-README nutzt absolute GitHub-raw-URLs (siehe §23.2).
-**Packaged QA:** 0.14.0 grün (90/90 mit One Dark Pro gegen `markdown-layout-0.14.0.vsix`)
-**Letzter Commit:** Tag `v0.14.0` (Stand 0.14.0)
+**Packaged QA:** 0.15.0 grün (92/92 forced light mit One Dark Pro, 91/91 forced dark gegen `markdown-layout-0.15.0.vsix`)
+**Letzter Commit:** Tag `v0.15.0` (Stand 0.15.0)
 
 ## 1. Worum es geht
 
@@ -1023,3 +1023,67 @@ kurzen Abschnitt **Draw.io-Stil** mit Palettenübersicht.
   erfolgt. Die README-Bilder im VSIX zeigen bereits absolute
   `https://github.com/GeraldWagner/markdown-layout/raw/HEAD/media/...`-URLs;
   sie werden erst nach dem öffentlichen Push sichtbar.
+
+
+## 25. Preview-Theme-Einstellung — 0.15.0 (2026-12-05)
+
+### 25.1 Ergebnis
+
+- **Neue Einstellung:** `markdownLayout.previewTheme` mit `auto`, `light`,
+  `dark`. Sie erscheint in der VS-Code-Settings-UI unter **Extensions →
+  Markdown Layout** und steuert ausschließlich die Markdown-Preview.
+- **Mechanik:** Der Extension-Host (`src/extension.js`) schreibt den Modus nach
+  `media/preview-theme.runtime.css` (`--md-preview-theme`) und ruft bei
+  Änderungen `markdown.preview.refresh` auf. `preview.js` liest den Wert,
+  setzt `md-force-light`/`md-force-dark` auf den Preview-Body und wählt den
+  passenden Diagramm-Href. `design.css` definiert die erzwungenen Paletten.
+- **Code-Karten:** In `light`/`dark` folgen auch `--md-code-bg`,
+  `--md-code-border` und eine kompakte `md-force-*`-Token-Palette dem Preview.
+  `light` ist hell mit dunklen Tokens, `dark` dunkel mit hellen Tokens. In
+  `auto` bleiben Code-Fläche und Syntaxfarben vollständig beim Workbench-Theme.
+- **Warmes Papier:** Die Light-Seitenfläche ist `#f7f3e9` (statt `#f3f5f8`),
+  die UI-Linien sind `#e4dccb`/`#d2c8b5`. Karten und Diagramme bleiben weiß.
+- **Live-Umschaltung verifiziert:** In einer geöffneten Test-Instanz wurde
+  `markdownLayout.previewTheme` von `auto` auf `light` geändert; der Preview
+  wechselte ohne Fenster-Reload auf `md-force-light`, warmen Papierhintergrund
+  und `assets/landscape.drawio.svg`.
+- **Skill:** `.agents/skills/drawio-diagrams/SKILL.md` beschreibt den Modus,
+  die mitziehenden Code-Karten, die QA-Befehle und die häufigen Fehler.
+
+### 25.2 Checks
+
+- `cd extension && npm test` → **24/24** grün.
+- `node tools/make-diagrams.mjs --check` → `checked 12 drawio files`.
+- `xmllint` auf den 02-/03-SVGs → OK.
+- Dev-QA: Light **91/91**, Dark + One Dark Pro **92/92**.
+- Forced QA: Dark + One Dark Pro + `--preview-theme=light` **92/92**;
+  Light + `--preview-theme=dark` **91/91**.
+- Packaged QA: `--theme=dark --preview-theme=light --color-theme="One Dark Pro"
+  --vsix=markdown-layout-0.15.0.vsix` → **92/92**; `--theme=light
+  --preview-theme=dark --vsix=...` → **91/91**.
+
+### 25.3 Release
+
+- `package.json`/`package-lock.json`: **`0.15.0`**.
+- **Artefakt:** `markdown-layout-0.15.0.vsix`, **1185782 Bytes (1157,99 KB)**,
+  24 VSIX-Einträge, SHA-256
+  `602666227f85ad37a21653c5d531d60e567dd976bc29e197caf9b81eebe176b7`.
+- Inhalts-Hashes (Quelle = VSIX): `package.json`
+  `c76056e87da37d87644ad8996759bfcb33fe3536bed5cf93d0805e88e95875b4`,
+  `design.css`
+  `965c8c3d76de75df6d4ae0b7297404809e8af89a9d15b535e8779d525f446047`,
+  `preview.js`
+  `77f3ed1f5febc4e22d34d0ed0ce9de2767a34cfcecea51bd003f74f70754a864`,
+  `src/extension.js`
+  `3929f69346fabd53fa8fa159d9e344049a15e01f4922b1a08bd156cc5a7d315b`,
+  `src/preview-theme.js`
+  `09ca24a15f7c49d8fc5e77310e42495f6b3b2542c48bdf56df57e41837978a9e`.
+- **Installiert:** nur
+  `~/.vscode/extensions/local.markdown-layout-0.15.0`, in `extensions.json`
+  auf `0.15.0` gepinnt, `.obsolete` bereinigt, die alte `0.14.0` nach
+  `/tmp/ml-old-markdown-layout` verschoben. `code --list-extensions
+  --show-versions` zeigt `local.markdown-layout@0.15.0`.
+- **Offen:** VS Code **vollständig beenden und neu öffnen**; das laufende
+  Fenster hält noch den Extension-Host der Vorgängerversion.
+- **GitHub:** weiterhin kein Remote und kein öffentliches Repo; Push/Tag/
+  Release-Asset stehen aus.

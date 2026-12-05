@@ -1,8 +1,8 @@
 {
   "name": "markdown-layout",
   "displayName": "Markdown Layout & Design",
-  "description": "Referenz-Design für den VS-Code-Markdown-Preview: IBM Plex, ruhige Tabellen, grüne Inline-Codes, Diagramm-Lightbox und draw.io-Bearbeitung.",
-  "version": "0.14.0",
+  "description": "Referenz-Design f\u00fcr den VS-Code-Markdown-Preview: IBM Plex, ruhige Tabellen, gr\u00fcne Inline-Codes, Diagramm-Lightbox und draw.io-Bearbeitung.",
+  "version": "0.15.0",
   "publisher": "local",
   "private": true,
   "license": "MIT",
@@ -20,24 +20,51 @@
   "engines": {
     "vscode": "^1.85.0"
   },
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "categories": [
     "Other"
   ],
   "contributes": {
     "markdown.previewStyles": [
       "./media/fonts.css",
-      "./media/design.css"
+      "./media/design.css",
+      "./media/preview-theme.css",
+      "./media/preview-theme.runtime.css"
     ],
     "markdown.previewScripts": [
       "./media/preview.js"
-    ]
+    ],
+    "configuration": {
+      "title": "Markdown Layout",
+      "properties": {
+        "markdownLayout.previewTheme": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "light",
+            "dark"
+          ],
+          "enumDescriptions": [
+            "Follow the VS Code workbench theme.",
+            "Always render the Markdown preview in Light/White, with white diagram cards.",
+            "Always render the Markdown preview in Dark, with dark diagram cards."
+          ],
+          "default": "auto",
+          "markdownDescription": "Preview-only theme. Changes the Markdown preview and its draw.io diagram variant, but never the VS Code workbench, chat, or editor. Code-block syntax colors stay tied to the workbench theme."
+        }
+      }
+    }
   },
   "devDependencies": {
     "markdown-it": "^14.0.0"
   },
   "scripts": {
     "test": "node --test test/*.test.js",
-    "verify:preview": "node ../tools/verify-preview.mjs"
+    "verify:preview": "node ../tools/verify-preview.mjs",
+    "vscode:prepublish": "node scripts/write-preview-theme.cjs auto"
   },
   "icon": "media/icon.png"
 }

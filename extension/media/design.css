@@ -9,13 +9,14 @@
    IBM Plex Sans, Code IBM Plex Mono. */
 
 body.vscode-light {
-  --md-bg: #f3f5f8;
+  /* Warmes Papier statt kühlem Grau; die Karten bleiben bewusst weiß. */
+  --md-bg: #f7f3e9;
   --md-surface: #ffffff;
   --md-ink: #16202c;
   --md-body: #16202c;
   --md-muted: #586474;
-  --md-line: #e3e7ec;
-  --md-line-strong: #cfd6de;
+  --md-line: #e4dccb;
+  --md-line-strong: #d2c8b5;
   --md-accent: #1d5ea8;
   --md-accent-soft: #e2ebf7;
   --md-h1: #16202c;
@@ -77,6 +78,159 @@ body.vscode-high-contrast-light {
   --md-inline-code-ink: var(--vscode-editor-foreground);
   --md-list-marker: var(--vscode-textLink-foreground);
   --md-table-head-bg: var(--vscode-editor-background);
+}
+
+/* Preview-only forced themes (markdownLayout.previewTheme). These blocks set
+   the page/card palette and the code-card surface. The compact .hljs palettes
+   below keep token colors readable when the workbench theme points the other
+   way; auto mode leaves token colors entirely to the installed theme. */
+body.vscode-body.md-force-light {
+  --md-bg: #f7f3e9;
+  --md-surface: #ffffff;
+  --md-ink: #16202c;
+  --md-body: #16202c;
+  --md-muted: #586474;
+  --md-line: #e4dccb;
+  --md-line-strong: #d2c8b5;
+  --md-accent: #1d5ea8;
+  --md-accent-soft: #e2ebf7;
+  --md-h1: #16202c;
+  --md-h2: #1d5ea8;
+  --md-h3: #3d5a78;
+  --md-h4: #586474;
+  --md-inline-code-bg: #f2f8f5;
+  --md-inline-code-border: color-mix(in srgb, #2f7552 15%, transparent);
+  --md-inline-code-ink: #2f7552;
+  --md-list-marker: #9a5b12;
+  --md-table-head-bg: #ffffff;
+  --md-code-bg: #ffffff;
+  --md-code-border: #e4dccb;
+}
+
+body.vscode-body.md-force-dark {
+  --md-bg: #11151b;
+  --md-surface: #19202a;
+  --md-ink: #e3e8ef;
+  --md-body: #d8e0ea;
+  --md-muted: #98a4b3;
+  --md-line: #2e3845;
+  --md-line-strong: #3a4757;
+  --md-accent: #72a9ea;
+  --md-accent-soft: #1b2a3d;
+  --md-h1: #e3e8ef;
+  --md-h2: #72a9ea;
+  --md-h3: #a9c3e0;
+  --md-h4: #98a4b3;
+  --md-inline-code-bg: color-mix(in srgb, #6fc499 5%, var(--md-surface));
+  --md-inline-code-border: color-mix(in srgb, #9fd6b9 30%, transparent);
+  --md-inline-code-ink: #9fd6b9;
+  --md-list-marker: #e2a55c;
+  --md-table-head-bg: #19202a;
+  --md-code-bg: #19202a;
+  --md-code-border: #2e3845;
+}
+
+/* Forced preview modes also own the code-card surface. When the workbench
+   theme points the other way (One Dark Pro + forced light, or a light theme +
+   forced dark), the theme's token colours would be unreadable on that surface.
+   These compact palettes apply only in md-force-* modes; auto keeps the
+   syntax colours of the installed theme untouched. */
+body.vscode-body.md-force-light pre code .hljs-comment,
+body.vscode-body.md-force-light pre code .hljs-quote {
+  color: #8c8f96 !important;
+}
+body.vscode-body.md-force-light pre code .hljs-keyword,
+body.vscode-body.md-force-light pre code .hljs-selector-tag,
+body.vscode-body.md-force-light pre code .hljs-literal,
+body.vscode-body.md-force-light pre code .hljs-section,
+body.vscode-body.md-force-light pre code .hljs-link {
+  color: #a626a4 !important;
+}
+body.vscode-body.md-force-light pre code .hljs-string,
+body.vscode-body.md-force-light pre code .hljs-regexp,
+body.vscode-body.md-force-light pre code .hljs-addition,
+body.vscode-body.md-force-light pre code .hljs-attribute,
+body.vscode-body.md-force-light pre code .hljs-meta .hljs-string {
+  color: #50a14f !important;
+}
+body.vscode-body.md-force-light pre code .hljs-number,
+body.vscode-body.md-force-light pre code .hljs-symbol,
+body.vscode-body.md-force-light pre code .hljs-bullet,
+body.vscode-body.md-force-light pre code .hljs-built_in,
+body.vscode-body.md-force-light pre code .hljs-type {
+  color: #c18401 !important;
+}
+body.vscode-body.md-force-light pre code .hljs-title,
+body.vscode-body.md-force-light pre code .hljs-function,
+body.vscode-body.md-force-light pre code .hljs-name,
+body.vscode-body.md-force-light pre code .hljs-selector-id,
+body.vscode-body.md-force-light pre code .hljs-selector-class {
+  color: #4078f2 !important;
+}
+body.vscode-body.md-force-light pre code .hljs-variable,
+body.vscode-body.md-force-light pre code .hljs-template-variable,
+body.vscode-body.md-force-light pre code .hljs-property,
+body.vscode-body.md-force-light pre code .hljs-attr,
+body.vscode-body.md-force-light pre code .hljs-tag {
+  color: #e45649 !important;
+}
+body.vscode-body.md-force-light pre code .hljs-punctuation,
+body.vscode-body.md-force-light pre code .hljs-operator,
+body.vscode-body.md-force-light pre code .hljs-params {
+  color: #383a42 !important;
+}
+body.vscode-body.md-force-light pre code .hljs-meta,
+body.vscode-body.md-force-light pre code .hljs-deletion {
+  color: #4078f2 !important;
+}
+
+body.vscode-body.md-force-dark pre code .hljs-comment,
+body.vscode-body.md-force-dark pre code .hljs-quote {
+  color: #5c6370 !important;
+}
+body.vscode-body.md-force-dark pre code .hljs-keyword,
+body.vscode-body.md-force-dark pre code .hljs-selector-tag,
+body.vscode-body.md-force-dark pre code .hljs-literal,
+body.vscode-body.md-force-dark pre code .hljs-section,
+body.vscode-body.md-force-dark pre code .hljs-link {
+  color: #c678dd !important;
+}
+body.vscode-body.md-force-dark pre code .hljs-string,
+body.vscode-body.md-force-dark pre code .hljs-regexp,
+body.vscode-body.md-force-dark pre code .hljs-addition,
+body.vscode-body.md-force-dark pre code .hljs-attribute,
+body.vscode-body.md-force-dark pre code .hljs-meta .hljs-string {
+  color: #98c379 !important;
+}
+body.vscode-body.md-force-dark pre code .hljs-number,
+body.vscode-body.md-force-dark pre code .hljs-symbol,
+body.vscode-body.md-force-dark pre code .hljs-bullet,
+body.vscode-body.md-force-dark pre code .hljs-built_in,
+body.vscode-body.md-force-dark pre code .hljs-type {
+  color: #d19a66 !important;
+}
+body.vscode-body.md-force-dark pre code .hljs-title,
+body.vscode-body.md-force-dark pre code .hljs-function,
+body.vscode-body.md-force-dark pre code .hljs-name,
+body.vscode-body.md-force-dark pre code .hljs-selector-id,
+body.vscode-body.md-force-dark pre code .hljs-selector-class {
+  color: #61afef !important;
+}
+body.vscode-body.md-force-dark pre code .hljs-variable,
+body.vscode-body.md-force-dark pre code .hljs-template-variable,
+body.vscode-body.md-force-dark pre code .hljs-property,
+body.vscode-body.md-force-dark pre code .hljs-attr,
+body.vscode-body.md-force-dark pre code .hljs-tag {
+  color: #e06c75 !important;
+}
+body.vscode-body.md-force-dark pre code .hljs-punctuation,
+body.vscode-body.md-force-dark pre code .hljs-operator,
+body.vscode-body.md-force-dark pre code .hljs-params {
+  color: #abb2bf !important;
+}
+body.vscode-body.md-force-dark pre code .hljs-meta,
+body.vscode-body.md-force-dark pre code .hljs-deletion {
+  color: #61afef !important;
 }
 
 html,

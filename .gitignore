@@ -4,3 +4,6 @@ node_modules/
 
 # Build artifacts
 *.vsix
+
+# Generated preview theme runtime file
+extension/media/preview-theme.runtime.css

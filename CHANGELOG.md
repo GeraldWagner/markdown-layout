@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.15.0 — 2026-12-05
+
+- **Preview-Theme nur für Markdown:** Neue Einstellung
+  `markdownLayout.previewTheme` mit `auto` (Workbench folgen), `light`
+  (Light/White-Preview + weiße Diagramme) und `dark` (Dark-Preview +
+  `-dark`-Diagramme). Workbench, Chat und Editor bleiben unverändert.
+- **Warmes Papier im Light-Modus:** Die Light-Seitenfläche ist jetzt
+  `#f7f3e9` statt kühlem Grau; Karten bleiben weiß, Linien werden warm
+  (`#e4dccb`/`#d2c8b5`). Das gilt auch für `previewTheme: "light"`.
+- **Runtime-CSS:** Der Extension-Host schreibt den Modus nach
+  `media/preview-theme.runtime.css`; `preview.js` setzt
+  `md-force-light`/`md-force-dark` und wählt den passenden Diagramm-Href.
+- **Code-Karten folgen dem Preview:** `light` nutzt eine helle Code-Karte mit
+  dunklen Tokenfarben, `dark` eine dunkle Karte mit hellen Tokenfarben. Im
+  Modus `auto` bleiben Syntaxfarben und Code-Fläche beim Workbench-Theme.
+- **QA:** Verifier kennt `--preview-theme=auto|light|dark`; Light, Dark,
+  Forced-Light und Forced-Dark sind abgedeckt.
+- **Doku:** READMEs, Draw.io-Stilführer und Diagramm-Skill beschreiben den
+  Preview-Modus und die mitziehenden Code-Karten.
+
 ## 0.14.0 — 2026-12-05
 
 - **Light/White-Variante:** Jedes 03-Diagramm hat jetzt zwei bewusste Dateien:
