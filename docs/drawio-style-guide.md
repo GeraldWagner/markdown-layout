@@ -14,10 +14,17 @@ identisch aussieht und direkt in draw.io editierbar bleibt.
 |---|---|
 | Fläche | **1200 × 760** (Referenz-Canvas; die drei bestehenden Diagramme behalten ihre inhaltsgetriebene Höhe, z. B. 1100 × 600) |
 | Hintergrund | `#19202a` (`surface`), **deckend** |
+| Seitenhintergrund (draw.io) | `#19202a` als `background` am `<mxGraphModel>`; **kein weißer Canvas-Rand** |
 | Rahmen | `#2e3845` (`line`), **2 px**, 1 px nach innen gesetzt |
 | Ecken | in draw.io eckig; im Preview **6 px** Radius über CSS (`--md-radius-card`) |
 | Raster | 20 px; Abstände und Knoten am Raster ausrichten |
 | Innenabstand | 14 px; Lücken zwischen Knoten 20 px |
+
+Der Seitenhintergrund ist Teil des editierbaren `mxGraphModel`
+(`background="#19202a"`). Dadurch öffnet draw.io die Datei direkt auf der
+Kartenfläche; um die Karte bleibt kein weißer Seitenrand. Die SVG-Vorschau
+selbst bleibt unverändert — nur der editierbare `content`-Anteil trägt den
+Seitenhintergrund.
 
 Die Karte bleibt auch im Light-Theme dunkel. Das ist Absicht: Das Diagramm ist
 ein Medienobjekt, keine Fortsetzung der Seitenfläche.
@@ -94,7 +101,7 @@ rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#72a9ea;fontColor=#7
 
 **Accent edge**
 ```text
-edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#72a9ea;strokeWidth=1.4;endArrow=block;endFill=1;
+edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#72a9ea;strokeWidth=2.2;endArrow=block;endFill=1;
 ```
 
 **Muted edge**
@@ -104,7 +111,7 @@ edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#98a4b3;strokeWidth=1
 
 **Dashed edge** (gestrichelt, z. B. Rückkopplung)
 ```text
-edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#72a9ea;strokeWidth=1.4;endArrow=block;endFill=1;dashed=1;
+edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#72a9ea;strokeWidth=2.2;endArrow=block;endFill=1;dashed=1;
 ```
 
 Kantenlabels: IBM Plex Mono, 10.5 px, `#98a4b3` (`muted`), mittig oder am
@@ -127,6 +134,8 @@ Kantenanfang.
 2. **Include a copy of my diagram** aktivieren (bleibt als `content`-Attribut
    in der Datei und macht sie in draw.io wieder editierbar).
 3. **Background** einschalten, damit die dunkle Karte deckend bleibt.
+   Zusätzlich steht der Seitenhintergrund als `background="#19202a"` im
+   `mxGraphModel`, damit der draw.io-Editor ohne weißen Rand öffnet.
 4. Als `<name>.drawio.svg` speichern — **eine** Datei pro Diagramm.
 5. Keine `-light`-/`-dark`-Dateien anlegen. Dieselbe Datei wird im Light- und
    Dark-Theme verwendet.

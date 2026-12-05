@@ -228,7 +228,9 @@ function renderMxfile(diagram, palette) {
     );
   }
 
-  return `<mxfile><diagram id="page-1" name="Page-1"><mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="${diagram.width}" pageHeight="${diagram.height}" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells.join('')}</root></mxGraphModel></diagram></mxfile>`;
+  // The page background belongs to the editable mxGraphModel so draw.io's
+  // canvas matches the card surface instead of showing a white page margin.
+  return `<mxfile><diagram id="page-1" name="Page-1"><mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="${diagram.width}" pageHeight="${diagram.height}" background="${palette.surface}" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells.join('')}</root></mxGraphModel></diagram></mxfile>`;
 }
 
 function renderDrawioSvg(diagram, palette, options = {}) {
@@ -394,7 +396,22 @@ if (check) {
         console.error(`missing dark card border: ${path}`);
         failed = true;
       }
+      // The editable mxGraphModel carries the page background, so draw.io
+      // opens on the same #19202a surface without a white canvas margin.
+      if (!file.includes('background=&quot;#19202a&quot;')) {
+        console.error(`missing 03 page background in mxGraphModel: ${path}`);
+        failed = true;
+      }
+      // Exactly one file per diagram: no -light/-dark variants in 03.
+      if (file.includes('-light.drawio.svg') || file.includes('-dark.drawio.svg')) {
+        console.error(`unexpected light/dark variant reference in Markdown diagram: ${path}`);
+        failed = true;
+      }
     }
+  }
+  if (expected.length !== 9) {
+    console.error(`expected 9 drawio files (02: 6, 03: 3), got ${expected.length}`);
+    failed = true;
   }
   if (failed) {
     process.exit(1);

@@ -2,13 +2,13 @@
   "name": "markdown-layout",
   "displayName": "Markdown Layout & Design",
   "description": "Referenz-Design für den VS-Code-Markdown-Preview: IBM Plex, ruhige Tabellen, grüne Inline-Codes, Diagramm-Lightbox und draw.io-Bearbeitung.",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "publisher": "local",
   "private": true,
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/g-rald/markdown-layout.git"
+    "url": "https://github.com/GeraldWagner/markdown-layout.git"
   },
   "keywords": [
     "markdown",

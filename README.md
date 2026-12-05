@@ -53,8 +53,8 @@ Alternativ als VSIX (lokales Build-Artefakt, nicht im Marketplace):
 
 ```bash
 cd extension
-npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.12.0.vsix
-code --install-extension ../markdown-layout-0.12.0.vsix --force
+npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.13.0.vsix
+code --install-extension ../markdown-layout-0.13.0.vsix --force
 ```
 
 ## Design
@@ -70,6 +70,18 @@ code --install-extension ../markdown-layout-0.12.0.vsix --force
 - **Trennlinie:** `hr` als 1px `line` bei 80% Deckkraft.
 - **Diagramme:** Genau eine dunkle, deckende Karte pro Diagramm (`examples/03-markdown/assets/*.drawio.svg`): Canvas `#19202a`, Rahmen `#2e3845` 2px. Sie ist in Light und Dark identisch — das Light-Theme zeigt bewusst eine dunkle Medienkarte. Keine `-light`-/`-dark`-Varianten und kein Bild-Swap. Ein Klick auf das Bild folgt dem relativen `.drawio.svg`-Pfad und öffnet damit den draw.io-Editor. Canvas, Palette und Style-Strings: [Draw.io-Stilführer](docs/drawio-style-guide.md).
 - **Lightbox:** Der ⤢-Button öffnet das Diagramm im Vollbild. Die Lightbox enthält zusätzlich den Link **✎ Bearbeiten**, der dieselbe relative Datei im draw.io-Editor öffnet. Schließen per Button, Escape oder Backdrop; Fokusfalle, inert Hintergrund und Fokus-Rückgabe inklusive.
+
+## Design Description (Draw.io)
+
+Eine dunkle Medienkarte pro Diagramm, editierbar als `.drawio.svg`; dieselbe Datei erscheint in Light und Dark.
+
+- **Canvas:** `#19202a`, Rahmen `#2e3845` 2 px, Seitenhintergrund `#19202a` im `mxGraphModel`, 20-px-Raster, 14-px-Innenabstand, 20-px-Lücken.
+- **Typografie:** IBM Plex Sans 13/600 für Titel, 11.5 für Body/Unterzeilen, IBM Plex Mono 10.5 für technische Labels.
+- **Knoten:** Standard `surface`/`line`/`ink`; Hub `accent-soft`/`accent`; extern `ext-soft`/`ext`; CMS `cms-soft`/`cms`; dormant `dormant-soft`/`dormant` gestrichelt; Frame `accent` gestrichelt.
+- **Kanten:** muted `#98a4b3` 1.4, accent `#72a9ea` 2.2, gestrichelt für externe Pfade.
+- **Export:** als `.drawio.svg`, Seitenhintergrund an, keine Light-/Dark-Varianten; eine dunkle Medienkarte bleibt in beiden Themes identisch.
+
+Vollständige Style-Strings, Palette und Export: [Draw.io-Stilführer](docs/drawio-style-guide.md).
 
 ## Beispiele ansehen
 
@@ -97,10 +109,10 @@ npm run verify:preview -- --theme=light
 npm run verify:preview -- --theme=dark
 
 # verpackte VSIX prüfen
-node ../tools/verify-preview.mjs --theme=light --vsix=../markdown-layout-0.12.0.vsix
+node ../tools/verify-preview.mjs --theme=light --vsix=../markdown-layout-0.13.0.vsix
 ```
 
-Der Verifier öffnet **eine** Test-Instanz mit eigenem Wegwerf-Profil, liest die berechneten Styles aus der echten Webview, macht Screenshots und schließt das Fenster wieder. Er startet nie eine zweite Test-Instanz parallel. Aktueller Stand: **18/18 Unit-Tests**; die packaged QA und Installation für 0.12.0 sind noch offen (kein GUI-Lauf in dieser Runde). Screenshots unter `/tmp/ml-preview/real/`.
+Der Verifier öffnet **eine** Test-Instanz mit eigenem Wegwerf-Profil, liest die berechneten Styles aus der echten Webview, macht Screenshots und schließt das Fenster wieder. Er startet nie eine zweite Test-Instanz parallel. Aktueller Stand: **18/18 Unit-Tests**; die packaged QA und Installation für 0.13.0 sind noch offen (kein GUI-Lauf in dieser Runde). Screenshots unter `/tmp/ml-preview/real/`.
 
 ## Anpassen
 

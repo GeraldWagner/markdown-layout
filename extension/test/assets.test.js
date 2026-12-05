@@ -407,7 +407,7 @@ test('package manifest loads the design styles and preview script only', () => {
   assert.deepEqual(pkg.contributes['markdown.previewScripts'], ['./media/preview.js']);
   assert.equal(pkg.contributes['markdown.markdownItPlugins'], undefined);
   assert.equal(pkg.main, undefined);
-  assert.equal(pkg.version, '0.12.0');
+  assert.equal(pkg.version, '0.13.0');
 });
 
 test('fonts.css defines the bundled Plex faces', () => {

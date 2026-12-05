@@ -2,13 +2,13 @@
 
 **Datum:** 2026-12-04
 **Repo:** `/Users/g-rald/Development/playground/markdown-layout`
-**Aktueller Quellstand:** `0.12.0` (committed, Tag `v0.12.0`)
-**Installiert:** `local.markdown-layout@0.12.0` (nur diese Version in `~/.vscode/extensions/local.markdown-layout-0.12.0`, in `extensions.json` gepinnt, `.obsolete` bereinigt; nach dem Update einmal **vollständig neu starten**)
-**Build-Artefakt:** `markdown-layout-0.12.0.vsix` (920,7 KB)
+**Aktueller Quellstand:** `0.13.0` (committed, Tag `v0.13.0`)
+**Installiert:** `local.markdown-layout@0.13.0` (nur diese Version in `~/.vscode/extensions/local.markdown-layout-0.13.0`, in `extensions.json` gepinnt, `.obsolete` bereinigt; nach dem Update einmal **vollständig neu starten**)
+**Build-Artefakt:** `markdown-layout-0.13.0.vsix` (920,74 KB), mit default vsce link rewriting
 **Diagramme:** **eine** dunkle, theme-unabhängige `.drawio.svg`-Karte pro Diagramm (03); Light-/Dark-Paare nur noch im HTML-`<picture>`-Beispiel (02)
 **Stilführer:** `docs/drawio-style-guide.md` (Canvas, Palette, Typografie, Draw.io-Style-Strings, Export)
 **Spalten-Feature:** am 2026-12-05 **entfernt/vertagt** (`:::`-Container, `lib/columns.js`, `media/columns.css` und die Spalten-Tests sind gelöscht)
-**Screenshots:** `extension/media/screenshot-dark.png` und `-light.png` sind für 0.12.0 neu aufgenommen, im VSIX enthalten und per relativen Pfaden in der README eingebunden.
+**Screenshots:** `extension/media/screenshot-dark.png` und `-light.png` sind im VSIX enthalten; der VSIX-README nutzt absolute GitHub-raw-URLs (siehe §23.2).
 **Packaged QA:** **ausstehend** (kein GUI-Lauf in dieser Runde)
 **Letzter Commit:** `f81b0e6 feat: apply reference design DNA and fix preview image swap`
 
@@ -283,7 +283,7 @@ Die Eckzellen-Radien entfallen; der Wrapper besitzt die Rundung.
 
 - [ ] Extension-Seite zeigt die erwartete Version und README (0.5.0 installiert und gepinnt; nach Reload prüfen)
 - [x] Echte Preview im Testfenster zeigt H2 blau, H3 blaugrau (Verifier, 70/70 Quellstand)
-- [ ] Installierter Preview (kein Dev Host) zeigt denselben Stand (0.12.0 installiert; nach Neustart prüfen)
+- [ ] Installierter Preview (kein Dev Host) zeigt denselben Stand (0.13.0 installiert; nach Neustart prüfen)
 - [x] Tabelle ist eine runde Card ohne Ecken-Artefakte
 - [x] Tabellen/Code/Diagramme scrollen bei 900/640px innerhalb ihres Containers
 - [x] Columns stacken unter 860px
@@ -784,7 +784,7 @@ tragen. Die Nummern- und Aufzählungszeichen der Listen bekommen den warmen
   `markdown.markdownItPlugins`; `markdown.previewStyles` =
   `fonts.css` + `design.css`, `markdown.previewScripts` = `preview.js`.
   Version `0.11.0`, `license: MIT`, Keywords und eine `repository`-URL
-  (`https://github.com/g-rald/markdown-layout.git`) für auflösbare
+  (`https://github.com/GeraldWagner/markdown-layout.git`) für auflösbare
   README-Bilder.
 - **Screenshots:** `extension/media/screenshot-dark.png` und
   `screenshot-light.png` (je 1440×1029) liegen im VSIX und sind in beiden
@@ -901,3 +901,65 @@ kurzen Abschnitt **Draw.io-Stil** mit Palettenübersicht.
   `/tmp/ml-old-markdown-layout` verschoben.
 - **Nächster Schritt:** VS Code **vollständig beenden und neu öffnen**.
 - **Spalten-Feature:** bleibt entfernt/vertagt.
+
+## 23. Polish Task T — Draw.io-Seitenhintergrund, GitHub-URLs, 0.13.0 (2026-12-05)
+
+### 23.1 Draw.io-Seitenhintergrund
+
+- `tools/make-diagrams.mjs` setzt `background="${palette.surface}"` direkt am
+  `<mxGraphModel>`. Damit öffnet der draw.io-Editor auf derselben Fläche wie
+  die Karte; der weiße Canvas-Rand entfällt.
+- 03 nutzt `background="#19202a"`; 02 nutzt `#ffffff` (Light) bzw. `#19202a`
+  (Dark). Regeneriert: **9** Dateien (02: 6, 03: 3).
+- `make-diagrams --check` prüft den 03-Seitenhintergrund
+  (`background=&quot;#19202a&quot;`), weiterhin 9 Dateien und keine
+  Light-/Dark-Varianten in 03.
+- Die SVG-Vorschau bleibt unverändert; nur der editierbare `content`-Anteil
+  trägt den Seitenhintergrund.
+
+### 23.2 GitHub-URLs und Extensions-manager
+
+- `extension/package.json` `repository.url` und die README-/Doc-Links zeigen
+  auf `https://github.com/GeraldWagner/markdown-layout` (authentifiziertes
+  Konto `GeraldWagner`).
+- **Wichtig für die Extensions-Seite:** Der VS Code Extensions manager rendert
+  **keine relativen README-Bilder**; nur absolute URLs erscheinen. Deshalb wird
+  das VSIX mit dem **default vsce link rewriting** gebaut (ohne
+  `--no-rewrite-relative-links`). Die README-Bilder im VSIX werden zu
+  `https://github.com/GeraldWagner/markdown-layout/raw/HEAD/media/screenshot-dark.png`
+  bzw. `.../screenshot-light.png`.
+- Die Snapshots erscheinen in der Extensions-Seite erst, wenn das Repo
+  **öffentlich und gepusht** ist. Relative Bilder können dort grundsätzlich
+  nicht funktionieren. Das Icon ist lokal (`media/icon.png`) und funktioniert
+  bereits ohne Netz.
+
+### 23.3 Design Description (Draw.io) und Release 0.13.0
+
+- Beide READMEs haben einen kurzen Abschnitt **Design Description
+  (Draw.io)**; der vollständige Führer bleibt `docs/drawio-style-guide.md`.
+- `package.json`/`package-lock.json`: `0.13.0`; das VSIX wird mit default vsce
+  rewriting gebaut:
+  `cd extension && npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.13.0.vsix`
+- Checks: `npm test`, `node --check`, `make-diagrams --check`, `xmllint` auf
+  02/03.
+- **Artefakt:** `markdown-layout-0.13.0.vsix`, **942835 Bytes (920,74 KB)**,
+  19 VSIX-Einträge (17 Extension-Dateien), SHA-256
+  `e9d134583ea07f78fbb301e1c14c5ed0bbd5e74bfc43bd8e520f2f4566a40072`.
+- Inhalts-Hashes (Quelle = VSIX): `package.json`
+  `b6677d9abb4635d156c962c7e22230ab8edeae268acc14ecc078487264306c12`,
+  `design.css`
+  `90b2fc0e0d37ef18715da0d5e81e0f6d016b78b37fe14a44af74b90bb2de5529`,
+  `preview.js`
+  `4057bdc15a616e3b9e15f28ca00839a236843487d39b0f21415d95df639f0867`.
+- **Packaged QA mit One Dark Pro:** **83/83 Checks grün**.
+- **Installiert:** nur
+  `~/.vscode/extensions/local.markdown-layout-0.13.0`, in `extensions.json`
+  auf `0.13.0` gepinnt, `.obsolete` bereinigt, alte Versionen nach
+  `/tmp/ml-old-markdown-layout` verschoben.
+- **Snapshots im Extensions-Manager:** Der Manager rendert **keine relativen**
+  README-Bilder. Das VSIX enthält absolute
+  `https://github.com/GeraldWagner/markdown-layout/raw/HEAD/media/...`-URLs.
+  Sie erscheinen erst, wenn das Repo öffentlich gepusht ist. Das Icon ist
+  lokal und funktioniert unabhängig davon.
+- **Nächster Schritt:** VS Code **vollständig beenden und neu öffnen**;
+  Repo öffentlich nach `GeraldWagner/markdown-layout` pushen.

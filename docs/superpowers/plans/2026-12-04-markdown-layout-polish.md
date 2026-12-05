@@ -275,7 +275,7 @@ ein grauer Kasten daneben. Jede Runde: ändern → `npm test` → echte Preview
 - **Manifest:** Version `0.11.0`, polierte Beschreibung, Keywords
   `markdown`/`preview`/`design`/`theme`/`drawio`, `license: MIT`, private
   `publisher: local`. Eine `repository`-URL
-  (`https://github.com/g-rald/markdown-layout.git`) macht die README-Bilder
+  (`https://github.com/GeraldWagner/markdown-layout.git`) macht die README-Bilder
   im VSIX/Marketplace auflösbar.
 - **Tests/Verifikation:** `npm test` **18/18** (18 Tests in
   `assets.test.js`; das neue Manifest-Testfile ersetzt die alten Spalten-
@@ -356,3 +356,22 @@ ein grauer Kasten daneben. Jede Runde: ändern → `npm test` → echte Preview
   `/tmp/ml-old-markdown-layout` verschoben.
 - **Nächster Schritt:** VS Code **vollständig beenden und neu öffnen**.
 - **Spalten-Feature:** bleibt entfernt/vertagt.
+
+## Ergebnisse (2026-12-05, Polish Task T)
+
+- **Draw.io-Seitenhintergrund:** Das `mxGraphModel` trägt jetzt
+  `background` passend zur Palette. Die 03-Karten haben `#19202a`, die
+  02-Light/Dark-Seiten passen jeweils dazu. Im draw.io-Editor gibt es keinen
+  weißen Rand mehr um die dunkle Karte.
+- **Design Description (Draw.io):** Kurzer Abschnitt in beiden READMEs;
+  vollständiger Führer in `docs/drawio-style-guide.md` (Canvas, Palette,
+  Typografie, Raster, Node-/Edge-Styles, Export).
+- **GitHub-URLs:** `package.json` und Links zeigen auf
+  `https://github.com/GeraldWagner/markdown-layout`. Das VSIX-README enthält
+  absolute Raw-URLs für die Screenshots. Der Extensions-Manager rendert keine
+  relativen README-Bilder; die Snapshots erscheinen daher erst, wenn das Repo
+  öffentlich gepusht ist. Das Icon ist lokal und funktioniert sofort.
+- **QA:** 18/18 Unit-Tests, Light **82/82**, Dark mit One Dark Pro **83/83**,
+  packaged QA Dark **83/83**.
+- **Release:** `markdown-layout-0.13.0.vsix` (920,74 KB), installiert als
+  `local.markdown-layout@0.13.0`; Tag `v0.13.0`.

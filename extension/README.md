@@ -28,8 +28,8 @@ VSIX (lokales Build-Artefakt):
 
 ```bash
 cd extension
-npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.12.0.vsix
-code --install-extension ../markdown-layout-0.12.0.vsix --force
+npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.13.0.vsix
+code --install-extension ../markdown-layout-0.13.0.vsix --force
 ```
 
 Entfernen:
@@ -51,19 +51,17 @@ rm ~/.vscode/extensions/local.markdown-layout
 - **`hr`:** 1px `line` bei 80% Deckkraft.
 - **Diagramme:** genau eine dunkle, deckende Karte pro Diagramm (`assets/*.drawio.svg`): Canvas `#19202a`, Rahmen `#2e3845` 2px. Dieselbe Datei erscheint in Light und Dark — das Light-Theme zeigt bewusst eine dunkle Medienkarte. Keine Light-/Dark-Varianten, kein Bild-Swap. Ein Klick auf das Diagrammbild folgt dem relativen `.drawio.svg`-Pfad und öffnet den draw.io-Editor. Der ⤢-Button öffnet die Lightbox; dort führt **✎ Bearbeiten** zurück in den Editor. Button, Escape und Backdrop schließen die Lightbox. Fokusfalle, inert Hintergrund und Fokus-Rückgabe sind eingebaut.
 
-### Draw.io-Stil
+## Design Description (Draw.io)
 
-Alle Diagramme folgen dem [Draw.io-Stilführer](https://github.com/g-rald/markdown-layout/blob/main/docs/drawio-style-guide.md): eine Karte, 20-px-Raster, 14 px Innenabstand, 20 px Lücken, IBM Plex Sans 13/600 für Titel, 11.5 für Unterzeilen, IBM Plex Mono 10.5 für Technik.
+Eine dunkle Medienkarte pro Diagramm, editierbar als `.drawio.svg`; dieselbe Datei erscheint in Light und Dark.
 
-| Rolle | Fläche | Rahmen | Text |
-|---|---|---|---|
-| Standard | `#19202a` | `#2e3845` | `#e3e8ef` / `#98a4b3` |
-| Hub | `#1b2a3d` | `#72a9ea` | `#e3e8ef` / `#98a4b3` |
-| External | `#182c22` | `#6fc499` | `#e3e8ef` / `#98a4b3` |
-| CMS | `#261f35` | `#b79be6` | `#e3e8ef` / `#98a4b3` |
-| Dormant | `#33281a` | `#e2a55c` | `#e3e8ef` / `#98a4b3` |
+- **Canvas:** `#19202a`, Rahmen `#2e3845` 2 px, Seitenhintergrund `#19202a` im `mxGraphModel`, 20-px-Raster, 14-px-Innenabstand, 20-px-Lücken.
+- **Typografie:** IBM Plex Sans 13/600 für Titel, 11.5 für Body/Unterzeilen, IBM Plex Mono 10.5 für technische Labels.
+- **Knoten:** Standard `surface`/`line`/`ink`; Hub `accent-soft`/`accent`; extern `ext-soft`/`ext`; CMS `cms-soft`/`cms`; dormant `dormant-soft`/`dormant` gestrichelt; Frame `accent` gestrichelt.
+- **Kanten:** muted `#98a4b3` 1.4, accent `#72a9ea` 2.2, gestrichelt für externe Pfade.
+- **Export:** als `.drawio.svg`, Seitenhintergrund an, keine Light-/Dark-Varianten; eine dunkle Medienkarte bleibt in beiden Themes identisch.
 
-Export: **File → Export as → SVG**, „Include a copy of my diagram" und Background an, als `<name>.drawio.svg` speichern. Keine `-light`-/`-dark`-Dateien. Der dunkle Kartenhintergrund ist im Light-Theme Absicht; keine Verläufe oder Glows auf Knoten.
+Vollständige Style-Strings, Palette und Export: [Draw.io-Stilführer](https://github.com/GeraldWagner/markdown-layout/blob/main/docs/drawio-style-guide.md).
 
 ### Typografie überschreiben
 
@@ -102,10 +100,10 @@ npm run verify:preview -- --theme=light
 npm run verify:preview -- --theme=dark
 
 # verpackte VSIX prüfen
-node ../tools/verify-preview.mjs --theme=light --vsix=../markdown-layout-0.12.0.vsix
+node ../tools/verify-preview.mjs --theme=light --vsix=../markdown-layout-0.13.0.vsix
 ```
 
-`verify:preview` startet VS Code mit einem Wegwerf-Profil, öffnet `examples/03-markdown/index.md`, liest die berechneten Styles aus der echten Webview und schreibt Screenshots nach `/tmp/ml-preview/real/`. Aktuell: **18/18 Unit-Tests**; die packaged QA mit One Dark Pro und die Installation sind für 0.12.0 noch offen (kein GUI-Lauf in dieser Runde). Geprüft werden unter anderem Plex-Fonts, Kontraste, grüne Inline-Code-Chips, Tabellenkarte, Mobile-Layout, Lightbox und die eine theme-unabhängige Diagrammkarte.
+`verify:preview` startet VS Code mit einem Wegwerf-Profil, öffnet `examples/03-markdown/index.md`, liest die berechneten Styles aus der echten Webview und schreibt Screenshots nach `/tmp/ml-preview/real/`. Aktuell: **18/18 Unit-Tests**; die packaged QA mit One Dark Pro und die Installation sind für 0.13.0 noch offen (kein GUI-Lauf in dieser Runde). Geprüft werden unter anderem Plex-Fonts, Kontraste, grüne Inline-Code-Chips, Tabellenkarte, Mobile-Layout, Lightbox und die eine theme-unabhängige Diagrammkarte.
 
 ## Grenzen
 
