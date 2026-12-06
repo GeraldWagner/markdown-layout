@@ -61,6 +61,45 @@ npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.15.0
 code --install-extension ../markdown-layout-0.15.0.vsix --force
 ```
 
+### Andere VS-Code-Installation oder anderes Profil
+
+Es reicht **nicht**, die Extension oder die `.vsix` nur irgendwo auf dem Rechner
+zu haben. Jede VS-Code-Installation und jedes Profil hat eine eigene
+Extension-Liste. VS Code durchsucht nicht die Festplatte.
+
+Die VSIX liegt nach dem Build im Repo-Root:
+`markdown-layout-0.15.0.vsix`.
+
+**Andere Installation (CLI der Ziel-Installation verwenden):**
+
+```bash
+# Stable
+code --install-extension /pfad/zu/markdown-layout-0.15.0.vsix --force
+
+# Insiders
+code-insiders --install-extension /pfad/zu/markdown-layout-0.15.0.vsix --force
+
+# VSCodium
+codium --install-extension /pfad/zu/markdown-layout-0.15.0.vsix --force
+```
+
+**Oder in der GUI:** In der Ziel-Installation **Extensions** öffnen → `…` →
+**Install from VSIX…** → Datei wählen.
+
+**Anderes Profil:** In VS Code oben im Profil-Menü das Zielprofil wählen und
+die VSIX dort installieren. Ein anderes Profil derselben Installation sieht
+die Extension sonst nicht.
+
+Danach die Ziel-Installation **vollständig neu starten** und prüfen:
+
+```bash
+code --list-extensions --show-versions | grep markdown-layout
+# erwartet: local.markdown-layout@0.15.0
+```
+
+Die Extension ist lokal/privat und nicht im Marketplace; Settings Sync ist
+deshalb kein zuverlässiger Ersatz für die Installation pro Installation/Profil.
+
 ## Design
 
 - **Flächen:** Light: `bg #f7f3e9` (warmes Papier), `surface #ffffff`, `line #e4dccb`, `line-strong #d2c8b5`, `accent #1d5ea8`, `accent-soft #e2ebf7`. Dark: `bg #11151b`, `surface #19202a`, `line #2e3845`, `line-strong #3a4757`, `ink #e3e8ef`, `body #d8e0ea`, `muted #98a4b3`, `accent #72a9ea`, `accent-soft #1b2a3d`. Die Dark-Palette ist identisch mit den Diagramm-SVGs.
