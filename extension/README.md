@@ -1,14 +1,14 @@
 # Markdown Layout & Design
 
-![Markdown Layout & Design – Light](media/screenshot-light.png)
+![Markdown Layout & Design – Light](https://github.com/GeraldWagner/markdown-layout/raw/HEAD/extension/media/screenshot-light.png)
 
 *Light mit weißer Diagrammkarte und Diagramm-Lightbox.*
 
-![Markdown Layout & Design – Dark](media/screenshot-dark.png)
+![Markdown Layout & Design – Dark](https://github.com/GeraldWagner/markdown-layout/raw/HEAD/extension/media/screenshot-dark.png)
 
 *Dark mit One Dark Pro und dunkler Diagrammvariante.*
 
-![Dunkle Workbench mit heller Markdown-Preview](media/screenshot-preview-light.png)
+![Dunkle Workbench mit heller Markdown-Preview](https://github.com/GeraldWagner/markdown-layout/raw/HEAD/extension/media/screenshot-preview-light.png)
 
 *`previewTheme: "light"` bei dunkler Workbench: Nur die Preview wird hell.*
 
@@ -144,4 +144,4 @@ node ../tools/verify-preview.mjs --theme=dark --color-theme="One Dark Pro" --vsi
 
 ## Lizenz
 
-MIT, siehe [`LICENSE`](LICENSE). Die gebündelten IBM-Plex-Schriften stehen unter der SIL Open Font License 1.1, siehe [`media/fonts/LICENSE.txt`](media/fonts/LICENSE.txt).
+MIT, siehe [`LICENSE`](LICENSE). Die gebündelten IBM-Plex-Schriften stehen unter der SIL Open Font License 1.1, siehe [`media/fonts/LICENSE.txt`](https://github.com/GeraldWagner/markdown-layout/blob/main/extension/media/fonts/LICENSE.txt).

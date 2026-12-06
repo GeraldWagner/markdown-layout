@@ -1066,9 +1066,9 @@ kurzen Abschnitt **Draw.io-Stil** mit Palettenübersicht.
 ### 25.3 Release
 
 - `package.json`/`package-lock.json`: **`0.15.0`**.
-- **Artefakt:** `markdown-layout-0.15.0.vsix`, **1185782 Bytes (1157,99 KB)**,
+- **Artefakt:** `markdown-layout-0.15.0.vsix`, **1110917 Bytes (1084,88 KB)**,
   24 VSIX-Einträge, SHA-256
-  `602666227f85ad37a21653c5d531d60e567dd976bc29e197caf9b81eebe176b7`.
+  `bf3bc1adbc7ec598e44537d1b2fb39fffd8fc1f1b436fb3f59d80ef475b18cf0`.
 - Inhalts-Hashes (Quelle = VSIX): `package.json`
   `c76056e87da37d87644ad8996759bfcb33fe3536bed5cf93d0805e88e95875b4`,
   `design.css`
