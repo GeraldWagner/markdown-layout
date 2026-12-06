@@ -141,8 +141,52 @@ Code-Karte mit dunklen Tokenfarben, `dark` eine dunkle Code-Karte mit hellen
 Tokenfarben. So bleibt der Code bei einer dunklen Workbench mit
 `previewTheme: "light"` hell und lesbar.
 
+### So stellst du es in VS Code per Hand ein
+
+1. **VS Code vollständig neu starten**, damit die installierte 0.15.0 geladen
+   ist. Ein normales Reload Window reicht nach einem Update nicht immer.
+2. Einstellungen öffnen:
+   - macOS: `Cmd+,`
+   - Windows/Linux: `Ctrl+,`
+   - oder Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`) →
+     **Preferences: Open Settings (UI)**.
+3. Oben in der Suche `markdownLayout.previewTheme` eingeben (alternativ
+   `@ext:local.markdown-layout previewTheme`).
+4. Unter **Markdown Layout → Preview Theme** den Dropdown-Wert wählen:
+   - `auto` — wie bisher dem Workbench-Theme folgen
+   - `light` — nur die Preview wird hell, auch bei dunkler Workbench
+   - `dark` — nur die Preview wird dunkel, auch bei heller Workbench
+5. Die Einstellung wirkt normalerweise sofort; die Extension ruft
+   `markdown.preview.refresh` selbst auf. Falls nicht: Command Palette →
+   **Markdown: Refresh Preview** oder die Preview schließen und mit
+   `Cmd+Shift+V` / `Ctrl+Shift+V` neu öffnen.
+6. **Kontrolle bei `light` + dunkler Workbench:** Workbench, Explorer und Chat
+   bleiben dunkel. Die Preview zeigt warmes Papier (`#f7f3e9`), weiße Karten
+   und eine weiße Diagrammkarte. Ein Klick auf das Diagramm öffnet
+   `assets/<name>.drawio.svg` (nicht `-dark`).
+
+Die Einstellung liegt standardmäßig im **User**-Scope und gilt damit für alle
+Fenster. Wenn sie nur für ein Projekt gelten soll, im Settings-UI den
+**Workspace**-Tab wählen und dort setzen.
+
+### Alternativ direkt in `settings.json`
+
+Command Palette → **Preferences: Open User Settings (JSON)** und diese Zeile
+ergänzen:
+
 ```json
 "markdownLayout.previewTheme": "light"
+```
+
+Speichern genügt; ein Neustart ist dafür nicht nötig. Zum Zurückschalten den
+Wert auf `"auto"` setzen oder den Dropdown wieder auf **auto** stellen.
+
+Falls der Eintrag in den Einstellungen fehlt: prüfen, ob die richtige Version
+installiert ist:
+
+```bash
+code --list-extensions --show-versions | grep markdown-layout
+# erwartet: local.markdown-layout@0.15.0
 ```
 
 ## Anpassen
