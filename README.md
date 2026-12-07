@@ -27,6 +27,7 @@ examples/
   02-html-drawio-svg/       Derselbe Nachbau, Diagramme als .drawio.svg
   03-markdown/              Markdown + .drawio.svg, gerendert mit der Extension
     variants/               Drei Design-Richtungen zum Vergleichen
+  04-markdown-features/     Kitchen Sink: Standard-Markdown, GFM und HTML
   fonts/                    IBM Plex für die HTML-Beispiele
 tools/
   make-diagrams.mjs         Erzeugt die .drawio.svg aus Node-/Edge-Modellen
@@ -57,8 +58,8 @@ Alternativ als VSIX (lokales Build-Artefakt, nicht im Marketplace):
 
 ```bash
 cd extension
-npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.15.0.vsix
-code --install-extension ../markdown-layout-0.15.0.vsix --force
+npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.16.0.vsix
+code --install-extension ../markdown-layout-0.16.0.vsix --force
 ```
 
 ### Andere VS-Code-Installation oder anderes Profil
@@ -68,19 +69,19 @@ zu haben. Jede VS-Code-Installation und jedes Profil hat eine eigene
 Extension-Liste. VS Code durchsucht nicht die Festplatte.
 
 Die VSIX liegt nach dem Build im Repo-Root:
-`markdown-layout-0.15.0.vsix`.
+`markdown-layout-0.16.0.vsix`.
 
 **Andere Installation (CLI der Ziel-Installation verwenden):**
 
 ```bash
 # Stable
-code --install-extension /pfad/zu/markdown-layout-0.15.0.vsix --force
+code --install-extension /pfad/zu/markdown-layout-0.16.0.vsix --force
 
 # Insiders
-code-insiders --install-extension /pfad/zu/markdown-layout-0.15.0.vsix --force
+code-insiders --install-extension /pfad/zu/markdown-layout-0.16.0.vsix --force
 
 # VSCodium
-codium --install-extension /pfad/zu/markdown-layout-0.15.0.vsix --force
+codium --install-extension /pfad/zu/markdown-layout-0.16.0.vsix --force
 ```
 
 **Oder in der GUI:** In der Ziel-Installation **Extensions** öffnen → `…` →
@@ -94,7 +95,7 @@ Danach die Ziel-Installation **vollständig neu starten** und prüfen:
 
 ```bash
 code --list-extensions --show-versions | grep markdown-layout
-# erwartet: local.markdown-layout@0.15.0
+# erwartet: local.markdown-layout@0.16.0
 ```
 
 Die Extension ist lokal/privat und nicht im Marketplace; Settings Sync ist
@@ -104,11 +105,12 @@ deshalb kein zuverlässiger Ersatz für die Installation pro Installation/Profil
 
 - **Flächen:** Light: `bg #f7f3e9` (warmes Papier), `surface #ffffff`, `line #e4dccb`, `line-strong #d2c8b5`, `accent #1d5ea8`, `accent-soft #e2ebf7`. Dark: `bg #11151b`, `surface #19202a`, `line #2e3845`, `line-strong #3a4757`, `ink #e3e8ef`, `body #d8e0ea`, `muted #98a4b3`, `accent #72a9ea`, `accent-soft #1b2a3d`. Die Dark-Palette ist identisch mit den Diagramm-SVGs.
 - **Radius:** 6px für Karten, Code-Blöcke, Tabellen und Bilder; 3px für kleine Elemente wie Inline-Code, `kbd` und Blockquote.
-- **Typografie:** IBM Plex Sans 17px/1.7 für Fließtext, H1–H6 und Tabellen, Lesebreite 920px, Absätze auf 80ch begrenzt. IBM Plex Mono für Inline-Code (0.86em). H1 `clamp(30px, 4vw, 42px)`, H2 24px, H3 18px; H4–H6 muted.
+- **Typografie:** IBM Plex Sans 17px/1.7 für Fließtext, H1–H6 und Tabellen, Lesebreite 920px, Absätze auf 80ch begrenzt. IBM Plex Mono für Inline-Code (0.86em). H1 `clamp(30px, 4vw, 42px)` und H2 in Akzentblau, H3 18px; H4–H6 muted.
 - **Inline-Code:** IBM Plex Mono 0.86em, sehr subtiler grüner `ext-soft`-Chip (Light `#f2f8f5`, Dark `color-mix(#6fc499 5%, surface)`), grüner `ext`-Text (Light `#2f7552`, Dark `#9fd6b9`), 1px leicht grün getönter Rahmen (Light 15%, Dark 30%) und `padding: 0.5px 4px 1.5px`. Der Chip hat rechts 3px Abstand (`margin: 0 3px 0 0`); links kommen 3px nur über `:not(:first-child)` hinzu, also wenn etwas davor steht. Am Absatzanfang gibt es keinen linken Versatz.
-- **Listen:** Marker von `ol` und `ul` (auch verschachtelt) in warmem Orange: Light `#9a5b12`, Dark `#e2a55c`, High Contrast `var(--vscode-textLink-foreground)`, `font-weight: 600`. Einrückung bleibt `padding-left: 1.5em`.
+- **Listen:** Marker von `ol` und `ul` (auch verschachtelt) in warmem Rot-Orange: Light `#d98b6d`, Dark `#e2a55c`, High Contrast `var(--vscode-textLink-foreground)`, `font-weight: 600`. Einrückung bleibt `padding-left: 1.5em`.
 - **Code-Blöcke:** `surface` mit `line`-Rahmen und 6px Radius. Im Modus `auto` bleiben die Syntaxfarben theme-eigen (One Dark Pro im Editor). In `light`/`dark` folgt auch die Code-Karte der Preview-Palette; eine kompakte preview-eigene Token-Palette hält sie lesbar.
 - **Tabellen:** zweischichtige Karte aus `.md-table-wrap` (Rahmen, Radius, Clip) und `.md-table-scroll` (horizontaler Scroll). Die Tabelle nutzt IBM Plex Sans 14px, der Header 13px/muted in Sentence Case auf `surface`, nur horizontale Trennlinien. Unter 720px wird jede Zeile zum Block mit `data-label` aus dem Spaltenkopf.
+- **HTML im Markdown:** `details/summary`, `kbd`, `mark`, `figure/figcaption`, `picture`, `dl/dt/dd`, `aside`, `ruby`, `abbr`, `caption` und die Frontmatter-Tabelle folgen der Preview-Palette. Die Frontmatter-Tabelle nutzt lila Trennlinien (`#cbb7df`); Headlines bleiben blau.
 - **Blockquote:** kein Vollrahmen, stattdessen 2px Accent links und ein `surface`-/Accent-Tint.
 - **Trennlinie:** `hr` als 1px `line` bei 80% Deckkraft.
 - **Diagramme:** Zwei bewusste, deckende Karten pro Diagramm in `examples/03-markdown/assets/`: die **Light/White-Basis** `<name>.drawio.svg` (Canvas `#ffffff`, Rahmen `#ccd3dc` 2px) und die **Dark-Variante** `<name>-dark.drawio.svg` (Canvas `#19202a`, Rahmen `#2e3845` 2px). Im Light-Theme zeigt der Preview die weiße Basis, im Dark-Theme die dunkle Datei. Mit `markdownLayout.previewTheme` lässt sich das **nur für die Preview** überschreiben: `light` zeigt auch bei dunkler Workbench die weiße Karte, `dark` auch bei heller Workbench die dunkle. Es gibt kein `-light`-File, keine dritte adaptive Variante und kein `prefers-color-scheme`. Ein Klick auf das Bild folgt dem relativen Pfad der **angezeigten** Datei und öffnet damit den draw.io-Editor; ⤢ öffnet die Lightbox, **✎ Bearbeiten** dieselbe Datei. Canvas, Palette und Style-Strings: [Draw.io-Stilführer](docs/drawio-style-guide.md).
@@ -131,6 +133,8 @@ Vollständige Style-Strings, beide Paletten und Export: [Draw.io-Stilführer](do
 
 - `examples/01-original-html/index.html` und `examples/02-html-drawio-svg/index.html` direkt im Browser öffnen.
 - `examples/03-markdown/index.md` in VS Code öffnen und `Cmd+Shift+V` drücken.
+- `examples/04-markdown-features/index.md` ist das Kitchen Sink für Standard-
+  Markdown, GFM und HTML-Elemente.
 - `examples/03-markdown/variants/compare.html` für die Design-Varianten.
 
 ## Neu erzeugen
@@ -157,10 +161,10 @@ npm run verify:preview -- --theme=dark --preview-theme=light --color-theme="One 
 npm run verify:preview -- --theme=light --preview-theme=dark
 
 # verpackte VSIX prüfen
-node ../tools/verify-preview.mjs --theme=dark --color-theme="One Dark Pro" --vsix=../markdown-layout-0.15.0.vsix
+node ../tools/verify-preview.mjs --theme=dark --color-theme="One Dark Pro" --vsix=../markdown-layout-0.16.0.vsix
 ```
 
-Der Verifier öffnet **eine** Test-Instanz mit eigenem Wegwerf-Profil, liest die berechneten Styles aus der echten Webview, macht Screenshots und schließt das Fenster wieder. Er startet nie eine zweite Test-Instanz parallel. Aktueller Stand: **24/24 Unit-Tests**; Light-, Dark- und Forced-Theme-QA laufen mit 0.15.0. Screenshots unter `/tmp/ml-preview/real/`.
+Der Verifier öffnet **eine** Test-Instanz mit eigenem Wegwerf-Profil, liest die berechneten Styles aus der echten Webview, macht Screenshots und schließt das Fenster wieder. Er startet nie eine zweite Test-Instanz parallel. Aktueller Stand: **25/25 Unit-Tests**; Light-, Dark- und Forced-Theme-QA laufen mit 0.16.0. Screenshots unter `/tmp/ml-preview/real/`.
 
 ## Preview-Theme (nur Markdown)
 
@@ -182,7 +186,7 @@ Tokenfarben. So bleibt der Code bei einer dunklen Workbench mit
 
 ### So stellst du es in VS Code per Hand ein
 
-1. **VS Code vollständig neu starten**, damit die installierte 0.15.0 geladen
+1. **VS Code vollständig neu starten**, damit die installierte 0.16.0 geladen
    ist. Ein normales Reload Window reicht nach einem Update nicht immer.
 2. Einstellungen öffnen:
    - macOS: `Cmd+,`
@@ -225,7 +229,7 @@ installiert ist:
 
 ```bash
 code --list-extensions --show-versions | grep markdown-layout
-# erwartet: local.markdown-layout@0.15.0
+# erwartet: local.markdown-layout@0.16.0
 ```
 
 ## Anpassen

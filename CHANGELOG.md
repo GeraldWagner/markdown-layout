@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.16.0 — 2026-12-06
+
+- **Kitchen-Sink-Beispiel:** `examples/04-markdown-features/index.md` zeigt
+  Standard-Markdown, GFM und HTML-Elemente, inklusive Frontmatter.
+- **HTML-Styling:** `details/summary`, `kbd`, `mark`, `figure/figcaption`,
+  `picture`, `dl/dt/dd`, `aside`, `ruby`, `abbr`, `caption` und die
+  Frontmatter-Tabelle folgen jetzt der Preview-Palette.
+- **Lila Frontmatter-Linien:** Die Frontmatter-Tabelle nutzt lilafarbene
+  Trennlinien (`#cbb7df`); H1 und H2 sind jetzt beide im Akzentblau.
+  Listenmarker nutzen ein pastelliges Terrakotta (`#d98b6d`).
+- **Kbd-Fix:** `Cmd`/`Ctrl`-Tasten gewinnen gegen One-Dark-Pro-/Preview-Regeln
+  und bleiben Keycaps in der Preview-Palette.
+- **Tests:** 25/25; CSS-Regeln für die neuen HTML-Blöcke und Frontmatter.
+- **Doku:** README verlinkt das Kitchen-Sink-Beispiel.
+
 ## 0.15.0 — 2026-12-05
 
 - **Preview-Theme nur für Markdown:** Neue Einstellung

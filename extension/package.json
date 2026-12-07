@@ -1,8 +1,8 @@
 {
   "name": "markdown-layout",
   "displayName": "Markdown Layout & Design",
-  "description": "Referenz-Design f\u00fcr den VS-Code-Markdown-Preview: IBM Plex, ruhige Tabellen, gr\u00fcne Inline-Codes, Diagramm-Lightbox und draw.io-Bearbeitung.",
-  "version": "0.15.0",
+  "description": "Referenz-Design für den VS-Code-Markdown-Preview: IBM Plex, ruhige Tabellen, grüne Inline-Codes, Diagramm-Lightbox und draw.io-Bearbeitung.",
+  "version": "0.16.0",
   "publisher": "local",
   "private": true,
   "license": "MIT",

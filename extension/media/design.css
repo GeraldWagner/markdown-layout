@@ -19,7 +19,7 @@ body.vscode-light {
   --md-line-strong: #d2c8b5;
   --md-accent: #1d5ea8;
   --md-accent-soft: #e2ebf7;
-  --md-h1: #16202c;
+  --md-h1: #1d5ea8;
   --md-h2: #1d5ea8;
   --md-h3: #3d5a78;
   --md-h4: #586474;
@@ -28,8 +28,9 @@ body.vscode-light {
   --md-inline-code-bg: #f2f8f5;
   --md-inline-code-border: color-mix(in srgb, #2f7552 15%, transparent);
   --md-inline-code-ink: #2f7552;
-  --md-list-marker: #9a5b12;
+  --md-list-marker: #d98b6d;
   --md-table-head-bg: #ffffff;
+  --md-frontmatter-line: #cbb7df;
 }
 
 body.vscode-dark {
@@ -43,7 +44,7 @@ body.vscode-dark {
   --md-line-strong: #3a4757;
   --md-accent: #72a9ea;
   --md-accent-soft: #1b2a3d;
-  --md-h1: #e3e8ef;
+  --md-h1: #72a9ea;
   --md-h2: #72a9ea;
   --md-h3: #a9c3e0;
   --md-h4: #98a4b3;
@@ -94,15 +95,16 @@ body.vscode-body.md-force-light {
   --md-line-strong: #d2c8b5;
   --md-accent: #1d5ea8;
   --md-accent-soft: #e2ebf7;
-  --md-h1: #16202c;
+  --md-h1: #1d5ea8;
   --md-h2: #1d5ea8;
   --md-h3: #3d5a78;
   --md-h4: #586474;
   --md-inline-code-bg: #f2f8f5;
   --md-inline-code-border: color-mix(in srgb, #2f7552 15%, transparent);
   --md-inline-code-ink: #2f7552;
-  --md-list-marker: #9a5b12;
+  --md-list-marker: #d98b6d;
   --md-table-head-bg: #ffffff;
+  --md-frontmatter-line: #cbb7df;
   --md-code-bg: #ffffff;
   --md-code-border: #e4dccb;
 }
@@ -117,7 +119,7 @@ body.vscode-body.md-force-dark {
   --md-line-strong: #3a4757;
   --md-accent: #72a9ea;
   --md-accent-soft: #1b2a3d;
-  --md-h1: #e3e8ef;
+  --md-h1: #72a9ea;
   --md-h2: #72a9ea;
   --md-h3: #a9c3e0;
   --md-h4: #98a4b3;
@@ -258,7 +260,7 @@ body.vscode-body {
   --md-line-strong: #3a4757;
   --md-accent: #72a9ea;
   --md-accent-soft: #1b2a3d;
-  --md-h1: #e3e8ef;
+  --md-h1: #72a9ea;
   --md-h2: #72a9ea;
   --md-h3: #a9c3e0;
   --md-h4: #98a4b3;
@@ -586,20 +588,182 @@ body.vscode-body table:not(.frontmatter) thead th {
 }
 
 .vscode-body kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 1px 6px;
   border: 1px solid var(--md-line);
   border-radius: var(--md-radius-small);
+  background: color-mix(in srgb, var(--md-surface) 86%, var(--md-line) 14%);
+  box-shadow: inset 0 -1px 0 var(--md-line);
+  color: var(--md-body);
+  font-family: "IBM Plex Mono", var(--vscode-editor-font-family, ui-monospace), monospace;
+  font-size: 0.8em;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .vscode-body details {
   background: var(--md-surface);
   border: 1px solid var(--md-line);
   border-radius: var(--md-radius-card);
-  padding: 8px 12px;
+  padding: 10px 14px;
+}
+
+.vscode-body details summary {
+  color: var(--md-ink);
+  cursor: pointer;
+  font-weight: 600;
+  outline: none;
+}
+
+.vscode-body details summary::marker {
+  color: var(--md-accent);
+}
+
+.vscode-body details summary:focus-visible {
+  outline: 2px solid var(--md-accent);
+  outline-offset: 2px;
+}
+
+.vscode-body details[open] summary {
+  margin-bottom: 8px;
+}
+
+.vscode-body details > :last-child {
+  margin-bottom: 0;
 }
 
 .vscode-body mark {
+  padding: 0 3px;
+  border-radius: 2px;
   background: var(--md-accent-soft);
   color: inherit;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.vscode-body figure {
+  margin: 1.4em 0;
+  padding: 14px;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-radius-card);
+  background: var(--md-surface);
+}
+
+.vscode-body figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.vscode-body figcaption {
+  margin-top: 10px;
+  color: var(--md-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.vscode-body picture {
+  display: block;
+  max-width: 100%;
+}
+
+.vscode-body dl {
+  display: grid;
+  grid-template-columns: minmax(7rem, max-content) 1fr;
+  gap: 8px 18px;
+  margin: 1.4em 0;
+  padding: 14px 16px;
+  border: 1px solid var(--md-line);
+  border-radius: var(--md-radius-card);
+  background: var(--md-surface);
+}
+
+.vscode-body dt {
+  color: var(--md-ink);
+  font-weight: 600;
+}
+
+.vscode-body dd {
+  margin: 0;
+  color: var(--md-body);
+}
+
+.vscode-body aside {
+  margin: 1.4em 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--md-accent);
+  border-radius: var(--md-radius-small);
+  background: color-mix(in srgb, var(--md-surface) 90%, var(--md-accent) 10%);
+  color: var(--md-body);
+}
+
+.vscode-body ruby rt {
+  color: var(--md-muted);
+  font-size: 0.58em;
+  letter-spacing: 0.02em;
+}
+
+.vscode-body abbr[title] {
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: help;
+}
+
+.vscode-body caption {
+  caption-side: top;
+  padding: 0 0 8px;
+  color: var(--md-muted);
+  font-size: 12px;
+  text-align: left;
+}
+
+/* The built-in frontmatter renderer emits a bare <table class="frontmatter">.
+   It is deliberately excluded from .md-table-wrap, so it gets its own card. */
+.vscode-body table.frontmatter {
+  width: 100%;
+  margin: 1.4em 0;
+  border: 1px solid var(--md-frontmatter-line, var(--md-line));
+  border-radius: var(--md-radius-card);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  background: var(--md-surface);
+  font-family: var(--md-sans-font);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.vscode-body table.frontmatter th,
+.vscode-body table.frontmatter td {
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--md-frontmatter-line, var(--md-line));
+  text-align: left;
+  vertical-align: top;
+}
+
+.vscode-body table.frontmatter tr:last-child th,
+.vscode-body table.frontmatter tr:last-child td {
+  border-bottom: 0;
+}
+
+.vscode-body table.frontmatter th {
+  width: 1%;
+  white-space: nowrap;
+  color: var(--md-muted);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--md-surface) 92%, var(--md-accent) 8%);
+}
+
+.vscode-body table.frontmatter td {
+  color: var(--md-body);
+}
+
+.vscode-body table.frontmatter ul {
+  margin: 0;
+  padding-left: 1.2em;
 }
 
 /* Lightbox (Öffnen/Schließen kommt in Task B). */
@@ -914,4 +1078,25 @@ body.vscode-body[data-vscode-theme-name][class] .md-figure .md-zoom-button {
     border: 0 !important;
     padding: 6px 14px !important;
   }
+}
+
+/* One Dark Pro and the built-in preview both style <kbd> with high-specificity
+   selectors. Re-assert the keycap look so Cmd + K stays a light/dark chip that
+   follows the preview palette instead of a dark theme block. */
+body.vscode-body[data-vscode-theme-name][class] kbd {
+  display: inline-block !important;
+  min-width: 1.6em !important;
+  padding: 1px 6px !important;
+  border: 1px solid var(--md-line) !important;
+  border-bottom-color: var(--md-line-strong) !important;
+  border-radius: var(--md-radius-small) !important;
+  background: color-mix(in srgb, var(--md-surface) 86%, var(--md-line) 14%) !important;
+  box-shadow: inset 0 -1px 0 var(--md-line-strong) !important;
+  color: var(--md-ink) !important;
+  font-family: "IBM Plex Mono", var(--vscode-editor-font-family, ui-monospace), monospace !important;
+  font-size: 0.8em !important;
+  line-height: 1.5 !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  vertical-align: baseline !important;
 }

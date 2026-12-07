@@ -1,11 +1,11 @@
 # AGENTS.md — markdown-layout
 
-Aktueller Stand: **0.15.0** installiert
-(`local.markdown-layout@0.15.0`; Tag `v0.15.0`). Light/White-Basis,
-Dark-Variante und die Preview-Theme-Einstellung
-`markdownLayout.previewTheme` (`auto`/`light`/`dark`) sind umgesetzt; packaged
-QA grün. Offen: VS Code vollständig neu starten, öffentlicher
-GitHub-Push/Release.
+Aktueller Stand: **0.16.0** lokal installiert
+(`local.markdown-layout@0.16.0`); Commit/Tag/Push offen. Light/White-Basis,
+Dark-Variante, die Preview-Theme-Einstellung
+`markdownLayout.previewTheme` (`auto`/`light`/`dark`) und das Kitchen-Sink-
+HTML-Styling sind umgesetzt; packaged QA grün. Offen: VS Code vollständig neu
+starten, Commit/Tag/Push.
 
 ## Zuerst lesen
 

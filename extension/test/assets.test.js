@@ -42,7 +42,9 @@ test('design.css keeps the reference light and dark palettes', () => {
   );
   assert.match(light, /--md-inline-code-ink:\s*#2f7552/);
   // List markers use the reference palette's dormant orange.
-  assert.match(light, /--md-list-marker:\s*#9a5b12/);
+  assert.match(light, /--md-list-marker:\s*#d98b6d/);
+  assert.match(light, /--md-frontmatter-line:\s*#cbb7df/);
+  assert.match(light, /--md-h1:\s*#1d5ea8/);
   // The header is the surface, not a darker band.
   assert.match(light, /--md-table-head-bg:\s*#ffffff/);
 
@@ -69,7 +71,7 @@ test('design.css keeps the reference light and dark palettes', () => {
   assert.match(dark, /--md-list-marker:\s*#e2a55c/);
   assert.match(dark, /--md-table-head-bg:\s*#19202a/);
 
-  assert.match(dark, /--md-h1:\s*#e3e8ef/);
+  assert.match(dark, /--md-h1:\s*#72a9ea/);
   assert.match(dark, /--md-h2:\s*#72a9ea/);
   assert.match(dark, /--md-h3:\s*#a9c3e0/);
   assert.match(dark, /--md-h4:\s*#98a4b3/);
@@ -183,6 +185,40 @@ test('inline code uses Plex Mono on the green ext chip', () => {
     mobile,
     /\.vscode-body p code,\s*\.vscode-body li code\s*\{[^}]*overflow-wrap:\s*anywhere/s,
   );
+});
+
+test('design.css styles HTML building blocks and the frontmatter table', () => {
+  const css = readCss('design.css');
+  const details = rule(css, '.vscode-body details');
+  const kbd = rule(css, '.vscode-body kbd');
+  const mark = rule(css, '.vscode-body mark');
+  const figure = rule(css, '.vscode-body figure');
+  const figcaption = rule(css, '.vscode-body figcaption');
+  const dl = rule(css, '.vscode-body dl');
+  const aside = rule(css, '.vscode-body aside');
+  const frontmatter = rule(css, '.vscode-body table.frontmatter');
+
+  assert.match(details, /border-radius:\s*var\(--md-radius-card\)/);
+  assert.match(details, /background:\s*var\(--md-surface\)/);
+  assert.match(css, /\.vscode-body details summary\s*\{[^}]*font-weight:\s*600/s);
+  assert.match(css, /\.vscode-body details summary::marker\s*\{[^}]*color:\s*var\(--md-accent\)/s);
+  assert.match(kbd, /box-shadow:\s*inset 0 -1px 0 var\(--md-line\)/);
+  assert.match(kbd, /font-family:\s*"IBM Plex Mono"/);
+  // The final high-specificity keycap rule must beat One Dark Pro's kbd.
+  assert.match(
+    css,
+    /body\.vscode-body\[data-vscode-theme-name\]\[class\] kbd\s*\{[^}]*background:[^}]*!important[^}]*color:\s*var\(--md-ink\)[^}]*!important/s,
+  );
+  assert.match(mark, /padding:\s*0 3px/);
+  assert.match(figure, /border:\s*1px solid var\(--md-line\)/);
+  assert.match(figcaption, /color:\s*var\(--md-muted\)/);
+  assert.match(dl, /display:\s*grid/);
+  assert.match(css, /\.vscode-body dt\s*\{[^}]*font-weight:\s*600/s);
+  assert.match(aside, /border-left:\s*3px solid var\(--md-accent\)/);
+  assert.match(frontmatter, /border:\s*1px solid var\(--md-frontmatter-line, var\(--md-line\)\)/);
+  assert.match(frontmatter, /border-radius:\s*var\(--md-radius-card\)/);
+  assert.match(css, /\.vscode-body table\.frontmatter th,\s*\.vscode-body table\.frontmatter td\s*\{[^}]*border-bottom:\s*1px solid var\(--md-frontmatter-line, var\(--md-line\)\)/s);
+  assert.match(css, /\.vscode-body table\.frontmatter th\s*\{[^}]*color:\s*var\(--md-muted\)/s);
 });
 
 test('code blocks and blockquotes use quiet card surfaces', () => {
@@ -410,7 +446,7 @@ test('package manifest loads the design styles and preview script only', () => {
   assert.equal(pkg.contributes['markdown.markdownItPlugins'], undefined);
   assert.equal(pkg.main, './src/extension.js');
   assert.deepEqual(pkg.activationEvents, ['onStartupFinished']);
-  assert.equal(pkg.version, '0.15.0');
+  assert.equal(pkg.version, '0.16.0');
 
   const previewTheme = pkg.contributes.configuration.properties['markdownLayout.previewTheme'];
   assert.deepEqual(previewTheme.enum, ['auto', 'light', 'dark']);

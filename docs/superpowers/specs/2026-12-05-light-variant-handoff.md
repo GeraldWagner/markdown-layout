@@ -66,7 +66,8 @@ draw.io-Editor.
 | accent-soft | `#e2ebf7` |
 | ext | `#2f7552` |
 | ext-soft | `#e1f0e7` |
-| dormant | `#9a5b12` |
+| dormant | `#d98b6d` (Preview-Marker) / `#9a5b12` (Diagramm) |
+| frontmatter-line | `#cbb7df` (nur Frontmatter-Tabelle) |
 | dormant-soft | `#f7ecda` |
 | cms | `#6b4aa0` |
 | cms-soft | `#eee8f7` |

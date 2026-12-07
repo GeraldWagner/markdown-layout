@@ -32,8 +32,8 @@ VSIX (lokales Build-Artefakt):
 
 ```bash
 cd extension
-npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.15.0.vsix
-code --install-extension ../markdown-layout-0.15.0.vsix --force
+npx --yes @vscode/vsce package --no-dependencies --out ../markdown-layout-0.16.0.vsix
+code --install-extension ../markdown-layout-0.16.0.vsix --force
 ```
 
 Entfernen:
@@ -46,9 +46,9 @@ rm ~/.vscode/extensions/local.markdown-layout
 
 - **Flächen:** Light: `bg #f7f3e9` (warmes Papier), `surface #ffffff`, `line #e4dccb`, `line-strong #d2c8b5`, `accent #1d5ea8`, `accent-soft #e2ebf7`. Dark: `bg #11151b`, `surface #19202a`, `line #2e3845`, `line-strong #3a4757`, `ink #e3e8ef`, `body #d8e0ea`, `muted #98a4b3`, `accent #72a9ea`, `accent-soft #1b2a3d`. Dark entspricht exakt der Palette der Diagramm-SVGs.
 - **Radius:** 6px Karten / 3px klein.
-- **Schrift:** IBM Plex Sans 17px/1.7 für Fließtext, H1–H6 und Tabellen, Lesebreite 920px, Absätze max. 80ch. IBM Plex Mono 0.86em für Inline-Code. H1 `clamp(30px, 4vw, 42px)`, H2 24px, H3 18px, H4–H6 muted.
+- **Schrift:** IBM Plex Sans 17px/1.7 für Fließtext, H1–H6 und Tabellen, Lesebreite 920px, Absätze max. 80ch. IBM Plex Mono 0.86em für Inline-Code. H1 `clamp(30px, 4vw, 42px)` und H2 in Akzentblau, H3 18px, H4–H6 muted.
 - **Inline-Code:** sehr subtiler grüner `ext-soft`-Chip (Light `#f2f8f5`, Dark `color-mix(#6fc499 5%, surface)`), grüner `ext`-Text (Light `#2f7552`, Dark `#9fd6b9`), 1px leicht grün getönter Rahmen (Light 15%, Dark 30%), `padding: 0.5px 4px 1.5px`. Rechts 3px Abstand (`margin: 0 3px 0 0`), links 3px nur über `:not(:first-child)`; am Absatzanfang kein linker Versatz.
-- **Listen:** Marker von `ol` und `ul` (auch verschachtelt) in warmem Orange: Light `#9a5b12`, Dark `#e2a55c`, High Contrast `var(--vscode-textLink-foreground)`, `font-weight: 600`. Einrückung bleibt `padding-left: 1.5em`.
+- **Listen:** Marker von `ol` und `ul` (auch verschachtelt) in warmem Rot-Orange: Light `#d98b6d`, Dark `#e2a55c`, High Contrast `var(--vscode-textLink-foreground)`, `font-weight: 600`. Einrückung bleibt `padding-left: 1.5em`.
 - **Code-Blöcke:** `surface`, `line`-Rahmen, 6px Radius. Im Modus `auto` gehören die Syntaxfarben dem Theme (z. B. One Dark Pro); in `light`/`dark` nutzt die Preview eine passende eigene Code-Karte und Token-Palette.
 - **Tabellen:** zweischichtige Karte: `.md-table-wrap` außen (Rahmen, Radius, Clip), `.md-table-scroll` innen (horizontaler Scroll). Tabelle in IBM Plex Sans 14px, Header 13px/muted in Sentence Case auf `surface`, nur horizontale Trennlinien. Unter 720px Block-Layout mit `data-label` aus dem Header.
 - **Blockquote:** kein Vollrahmen; 2px Accent links auf `surface`-/Accent-Tint.
@@ -129,10 +129,10 @@ npm run verify:preview -- --theme=dark --preview-theme=light --color-theme="One 
 npm run verify:preview -- --theme=light --preview-theme=dark
 
 # verpackte VSIX prüfen
-node ../tools/verify-preview.mjs --theme=dark --color-theme="One Dark Pro" --vsix=../markdown-layout-0.15.0.vsix
+node ../tools/verify-preview.mjs --theme=dark --color-theme="One Dark Pro" --vsix=../markdown-layout-0.16.0.vsix
 ```
 
-`verify:preview` startet VS Code mit einem Wegwerf-Profil, öffnet `examples/03-markdown/index.md`, liest die berechneten Styles aus der echten Webview und schreibt Screenshots nach `/tmp/ml-preview/real/`. Aktuell: **24/24 Unit-Tests**; die packaged QA mit One Dark Pro und die Installation laufen mit 0.15.0. Geprüft werden unter anderem Plex-Fonts, Kontraste, grüne Inline-Code-Chips, Tabellenkarte, Mobile-Layout, Lightbox, die Light-Basis und Dark-Variante der Diagramme samt mitziehenden Edit-Links sowie die Preview-Theme-Modi `auto`, `light` und `dark`.
+`verify:preview` startet VS Code mit einem Wegwerf-Profil, öffnet `examples/03-markdown/index.md`, liest die berechneten Styles aus der echten Webview und schreibt Screenshots nach `/tmp/ml-preview/real/`. Aktuell: **25/25 Unit-Tests**; die packaged QA mit One Dark Pro und die Installation laufen mit 0.16.0. Geprüft werden unter anderem Plex-Fonts, Kontraste, grüne Inline-Code-Chips, Tabellenkarte, Mobile-Layout, Lightbox, die Light-Basis und Dark-Variante der Diagramme samt mitziehenden Edit-Links sowie die Preview-Theme-Modi `auto`, `light` und `dark`.
 
 ## Grenzen
 

@@ -2,15 +2,15 @@
 
 **Datum:** 2026-12-04
 **Repo:** `/Users/g-rald/Development/playground/markdown-layout`
-**Aktueller Quellstand:** `0.15.0` (committed, Tag `v0.15.0`; Light/White-Basis, Dark-Variante und `markdownLayout.previewTheme`)
-**Installiert:** `local.markdown-layout@0.15.0` (nur `~/.vscode/extensions/local.markdown-layout-0.15.0`, in `extensions.json` gepinnt, `.obsolete` bereinigt); nach dem Update VS Code einmal **vollständig beenden und neu öffnen**
-**Build-Artefakt:** `markdown-layout-0.15.0.vsix` mit default vsce link rewriting
+**Aktueller Quellstand:** `0.16.0` (Kitchen Sink, HTML-Styling, violetter Light-Akzent)
+**Installiert:** `local.markdown-layout@0.16.0` (nur `~/.vscode/extensions/local.markdown-layout-0.16.0`, in `extensions.json` gepinnt, `.obsolete` bereinigt); nach dem Update VS Code einmal **vollständig beenden und neu öffnen**
+**Build-Artefakt:** `markdown-layout-0.16.0.vsix` mit default vsce link rewriting
 **Diagramme:** zwei bewusste `.drawio.svg`-Dateien pro Diagramm (03): Light/White-Basis `<name>.drawio.svg` und Dark `<name>-dark.drawio.svg`; das HTML-`<picture>`-Beispiel (02) behält sein Sechser-Paar. `markdownLayout.previewTheme` (`auto`/`light`/`dark`) wählt die Preview-Variante unabhängig von der Workbench.
 **Stilführer:** `docs/drawio-style-guide.md` (Canvas, Palette, Typografie, Draw.io-Style-Strings, Export)
 **Spalten-Feature:** am 2026-12-05 **entfernt/vertagt** (`:::`-Container, `lib/columns.js`, `media/columns.css` und die Spalten-Tests sind gelöscht)
 **Screenshots:** `extension/media/screenshot-dark.png` und `-light.png` sind im VSIX enthalten; der VSIX-README nutzt absolute GitHub-raw-URLs (siehe §23.2).
-**Packaged QA:** 0.15.0 grün (92/92 forced light mit One Dark Pro, 91/91 forced dark gegen `markdown-layout-0.15.0.vsix`)
-**Letzter Commit:** Tag `v0.15.0` (Stand 0.15.0)
+**Packaged QA:** 0.16.0 grün (92/92 dev forced light, 91/91 light, 92/92 dark)
+**Letzter Commit:** Stand 0.16.0 (noch nicht getaggt)
 
 ## 1. Worum es geht
 
@@ -1088,3 +1088,47 @@ kurzen Abschnitt **Draw.io-Stil** mit Palettenübersicht.
   Fenster hält noch den Extension-Host der Vorgängerversion.
 - **GitHub:** weiterhin kein Remote und kein öffentliches Repo; Push/Tag/
   Release-Asset stehen aus.
+
+
+## 26. Kitchen Sink, HTML-Styling und violetter Light-Akzent — 0.16.0 (2026-12-06)
+
+### 26.1 Ergebnis
+
+- **Kitchen Sink:** `examples/04-markdown-features/index.md` zeigt
+  Standard-Markdown, GFM, HTML und Frontmatter; zwei lokale SVG-Assets für
+  Bild und `<picture>`.
+- **HTML-Styling:** `details/summary`, `kbd`, `mark`, `figure/figcaption`,
+  `picture`, `dl/dt/dd`, `aside`, `ruby`, `abbr`, `caption` und die
+  Frontmatter-Tabelle folgen der Preview-Palette.
+- **Lila Frontmatter-Linien:** Die Frontmatter-Tabelle nutzt `#cbb7df` für
+  Rahmen und Trennlinien. H1 und H2 sind beide im Akzentblau; Listenmarker
+  nutzen das pastellige Terrakotta `#d98b6d`.
+- **Kbd-Fix:** Eine letzte High-Specificity-Regel mit `!important` gewinnt
+  gegen One Dark Pro und die Built-in-Preview; `Cmd`/`Ctrl` bleiben Keycaps
+  in der Preview-Palette.
+
+### 26.2 Checks
+
+- `cd extension && npm test` → **25/25** grün.
+- `node tools/make-diagrams.mjs --check` → 12 Dateien.
+- `node tools/verify-preview.mjs --theme=light` → **91/91**.
+- `node tools/verify-preview.mjs --theme=dark --color-theme="One Dark Pro"`
+  → **92/92**.
+- `node tools/verify-preview.mjs --theme=dark --preview-theme=light
+  --color-theme="One Dark Pro"` → **92/92**.
+
+### 26.3 Release
+
+- `package.json`/`package-lock.json`: **`0.16.0`**.
+- **Artefakt:** `markdown-layout-0.16.0.vsix`, **1111593 Bytes (1085,54 KB)**,
+  24 VSIX-Einträge, SHA-256
+  `b5bbe62d380dd51cd0816d0059700c099bb41ef729a134aa24111aea4aef2e9e`.
+- Inhalts-Hashes (Quelle = VSIX): `package.json`
+  `fe28514c7e6c83ee66b4907f06af3384460790a3e475704a3f463c6a27df58b3`,
+  `design.css`
+  `d42d7d4915e741a447ba3ba353aedd2af6f35638ca6edf351e17126adc93823f`,
+  `preview.js`
+  `77f3ed1f5febc4e22d34d0ed0ce9de2767a34cfcecea51bd003f74f70754a864`.
+- **Installiert:** nur `~/.vscode/extensions/local.markdown-layout-0.16.0`,
+  `extensions.json` zeigt `0.16.0`, `.obsolete` bereinigt.
+- **Offen:** VS Code vollständig neu starten; Commit/Tag/Push nach Review.

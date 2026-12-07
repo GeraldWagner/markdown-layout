@@ -744,8 +744,8 @@ async function collectAndCheck(client, sessionId) {
     inlineCodeInk: dark ? '159,214,185' : '47,117,82',
     inlineCodeBorder: dark ? '159,214,185' : '47,117,82',
     // List markers use the reference palette's dormant orange.
-    listMarker: dark ? 'rgb(226, 165, 92)' : 'rgb(154, 91, 18)',
-    listMarkerToken: dark ? '#e2a55c' : '#9a5b12',
+    listMarker: dark ? 'rgb(226, 165, 92)' : 'rgb(217, 139, 109)',
+    listMarkerToken: dark ? '#e2a55c' : '#d98b6d',
   };
   const checks = [];
   const check = (name, ok, actual, expectedValue) => checks.push({ name, ok, actual, expected: expectedValue });
